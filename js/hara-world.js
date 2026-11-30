@@ -406,7 +406,17 @@
   // Paint one building in one state ("closed" / "open"). Returns its canvas and what the map needs.
   function paintHouse(b, state) {
     var Wc = b.Wc = WALLS[b.wall];
-    var fh = b.fh, rh = b.rh, HEAD = 20, w = b.w, h = HEAD + rh + fh;
+    // The things on the roof stand on its floor, a few steps behind the front parapet (never on the parapet itself),
+    // and the canvas grows upward until the tallest of them fits: a pigeon tower keeps its flag.
+    var items = b.roof || [], RR = rng(b.id.charCodeAt(0) * 13 + b.id.charCodeAt(1) * 5 + 501);
+    var feet = function (i) { return b.rh - 7 - ((i % 2) ? 3 : 0); };
+    var sprs = items.map(function (it) {
+      if (it === "laundry" || it === "chimney" || it === "kidsroof") return null;
+      return A.prop(it, { c: RR() < 0.5 ? "#2E2A30" : "#E8E6E0", w: 22 + ((RR() * 6) | 0), seed: (RR() * 50) | 0 });
+    });
+    var need = 20;
+    items.forEach(function (it, i) { var hg = it === "chimney" ? 21 : sprs[i] ? sprs[i].height : 0; need = Math.max(need, hg - feet(i) + 1); });
+    var fh = b.fh, rh = b.rh, HEAD = need, w = b.w, h = HEAD + rh + fh;
     var c = cv(w, h), P = Pt(c), R = rng(b.id.charCodeAt(0) * 31 + b.id.charCodeAt(1) * 7 + w);
     var top = HEAD + rh, base = h;
     var out = { win: [], glow: [], fire: [], tv: [], signs: [], decor: [], steam: [], note: null };
@@ -491,14 +501,13 @@
     if (!b.shop || b.door) out.decor.push({ k: "garland", x0: 0, x1: w, y: base - gH - 2, sag: 4 });
     (b.vine || []).forEach(function (v) { vineAt(P, v.x, top + 2, v.len, R, v.fl); });
     // roof things
-    var items = b.roof || [], step = w / (items.length + 1);
+    var step = w / (items.length + 1);
     items.forEach(function (it, i) {
-      var ix = Math.round(step * (i + 1)), iy = HEAD + rh - 3 - ((i % 2) ? 2 : 6);
-      if (rh < 26) iy = HEAD + rh - 3;
+      var ix = Math.round(step * (i + 1)), iy = HEAD + feet(i);
       if (it === "laundry") { out.decor.push({ k: "laundry", x0: Math.max(3, ix - 16), x1: Math.min(w - 3, ix + 16), y: HEAD + Math.max(8, rh - 14), seed: i + w }); return; }
       if (it === "chimney") { P.r(ix - 3, iy - 18, 7, 18, "#B8674A"); P.r(ix - 3, iy - 18, 7, 1, "#D9876A"); P.r(ix + 2, iy - 17, 2, 17, "#8C4A37"); P.r(ix - 4, iy - 19, 9, 2, "#6A4440"); out.decor.push({ k: "smoke", x: ix, y: iy - 20 }); return; }
       if (it === "kidsroof") { out.decor.push({ k: "kidsroof", x: ix, y: HEAD + rh - 8 }); return; }
-      var spr = A.prop(it, { c: R() < 0.5 ? "#2E2A30" : "#E8E6E0", w: 22 + ((R() * 6) | 0) });
+      var spr = sprs[i];
       if (!spr) return;
       var px = Math.max(1, Math.min(w - spr.width - 1, ix - (spr.width >> 1)));
       P.img(spr, px, iy - spr.height + 3);
@@ -714,9 +723,14 @@
         for (var i = 0; i < n; i++) {
           var kind = pick(R, ["tank", "tank", "dish", "dish", "plants", "junk", "coop", "hut", "rug", "laundry", "chair", "antenna", "bricks"]);
           var ix = x + 4 + ((R() * Math.max(1, w - 30)) | 0), iy = ry0 + rh - 3 - ((R() * Math.max(1, rh - 24)) | 0);
-          if (spots.some(function (s) { return Math.abs(s - ix) < 16; })) continue;
-          spots.push(ix);
           if (kind === "laundry") { ROOFS.laundry.push([x + 4, Math.min(x + w - 4, x + 4 + 30), ry0 + 12]); continue; }
+          // nothing stands on top of anything else: each thing keeps its own patch of roof
+          var byHand = kind === "rug" || kind === "chair" || kind === "antenna" || kind === "bricks";
+          var s = byHand ? null : A.prop(kind, { c: R() < 0.5 ? "#2E2A30" : "#E8E6E0", w: 20 + ((R() * 6) | 0), c2: Wc[1], wall: lt(Wc[0], 0.45) });
+          var iw = kind === "rug" ? 14 : kind === "chair" ? 6 : kind === "antenna" ? 9 : kind === "bricks" ? 16 : s ? s.width : 12;
+          if (ix + iw > x + w - 3) ix = x + w - 3 - iw;
+          if (spots.some(function (sp) { return ix < sp[1] + 3 && ix + iw > sp[0] - 3; })) continue;
+          spots.push([ix, ix + iw]);
           if (kind === "rug") { var rc = pick(R, ["#B8343A", "#2F5D9A", "#3F8F5F", "#8E4C9E"]); P.r(ix, iy - 9, 14, 9, rc); P.r(ix + 2, iy - 7, 10, 5, lt(rc, 0.25)); P.r(ix + 4, iy - 6, 6, 3, "#F2C14A"); continue; }
           if (kind === "chair") { P.r(ix, iy - 7, 6, 2, "#D8473C"); P.r(ix, iy - 5, 1, 5, "#B8372C"); P.r(ix + 5, iy - 5, 1, 5, "#B8372C"); P.r(ix + 4, iy - 11, 2, 6, "#D8473C"); continue; }
           if (kind === "antenna") { // an old TV aerial on a pole, taller than anything
@@ -728,7 +742,6 @@
             for (var bj = 0; bj < 3; bj++) for (var bi = 0; bi < 4 - bj; bi++) { P.r(ix + bi * 4 + bj * 2, iy - 3 - bj * 2, 4, 2, bj % 2 ? "#B85A3E" : "#C8684A"); P.p(ix + bi * 4 + bj * 2 + 3, iy - 3 - bj * 2, "#8C4030"); }
             continue;
           }
-          var s = A.prop(kind, { c: R() < 0.5 ? "#2E2A30" : "#E8E6E0", w: 20 + ((R() * 6) | 0), c2: Wc[1] });
           if (!s) continue;
           var sy = Math.max(ry0 + 2, iy - s.height);
           P.img(s, ix, sy);
@@ -920,7 +933,7 @@
     { k: "breadCage", o: { seed: 1 }, x: 224, y: 506, block: [24, 4] },
     { k: "breadCage", o: { seed: 4 }, x: 330, y: 508, block: [24, 4] },
     { k: "breadRack", o: { tiers: 3, seed: 1 }, x: 236, y: 496, block: [20, 4] },
-    { k: "sacks", x: 344, y: 524, block: [16, 4], look: "kitten" },
+    { k: "sacks", o: { cat: true }, x: 342, y: 524, block: [18, 4], look: "kitten" },
     { k: "bicycle", x: 200, y: 548, block: [24, 4] },
     { k: "qatayefStall", x: 248, y: 562, block: [40, 6], days: { from: DAYS.omyoussefStall }, steam: [10, -22], light: [20, -14, [255, 200, 130], 26] },
     { k: "mural", o: { w: 82 }, x: 196, y: 578, block: [82, 5], look: "mural", sign: { dx: 41, dy: -5, t: "رمضان كريم", h: 6, fg: "#FFE08A" } },
@@ -1192,7 +1205,7 @@
     tree: [{ t: "الجميزة دي أقدم من الحارة نفسها. الحاجة نعمات بتقول إنها كانت هنا قبل الجامع." }],
     mural: [{ t: "جدارية رمضان. العيال رسموها السنة اللي فاتت." }],
     plants: [{ t: "زرع الحاجة نعمات. ريحان وصبّار وجيرانيوم." }],
-    kitten: [{ t: "شوال الدقيق بيتحرك… لأ، دي قطة صغيرة نايمة." }],
+    kitten: [{ t: "قطة صغيرة متكورة على شوال الدقيق، نايمة في الدفا ومش ناوية تصحى قبل المغرب." }],
     gate: [{ minDay: DAYS.gardenOpen, t: "باب الجنينة مفتوح." }, { t: "باب حديد مقفول بجنزير. ورا السور أرض فاضية مليانة طوب وزرع ناشف." }],
     drinks: [{ t: "عربية عم مندور: كركديه وتمر هندي وسوبيا. الكوبايات بتخبط في بعض وهو بيغني." }],
     car: [{ t: "عربية قديمة مركونة من قبل ما {تتولد|تتولدي}. القطط عاملينها بيت." }]

@@ -843,12 +843,33 @@
     }, [0, 9, 14, 3, 0.25]);
   };
 
-  PROPS.sacks = function () {
-    return sprite(16, 12, function (P) {
-      P.el(1, 2, 8, 9, "#E8DFCB"); P.el(2, 3, 4, 5, "#F6F0E2"); P.r(3, 6, 3, 2, "#5A7AB0");
-      P.el(7, 1, 8, 10, "#DED3BC"); P.el(8, 2, 4, 5, "#F1EADB"); P.r(10, 5, 3, 2, "#5A7AB0");
-      P.r(3, 1, 3, 1, "#C9BDA6"); P.r(9, 0, 3, 1, "#C9BDA6");
-    }, [0, 9, 16, 3, 0.25]);
+  // Flour sacks from the mill: one standing with its neck tied with string, one lying on its side.
+  // o.cat: a ginger kitten curled asleep on top, warm from the oven next door.
+  PROPS.sacks = function (o) {
+    var kit = o && o.cat, t = kit ? 1 : 0;
+    return sprite(20, 16 + t, function (P) {
+      var c = "#E8DFCB", s = "#C9BCA2", l = "#F7F1E4";
+      // the one standing up: a fat bottom, tied neck, a printed label
+      P.r(3, t + 1, 4, 2, c); P.p(2, t, c); P.p(4, t, l); P.p(7, t, c);            // the gathered top
+      P.r(3, t + 3, 4, 1, "#8A6A44");                                              // the string
+      P.r(2, t + 4, 6, 1, c); P.r(1, t + 5, 8, 9, c); P.r(0, t + 7, 10, 6, c);
+      P.r(1, t + 5, 2, 8, l); P.r(8, t + 5, 1, 8, s); P.r(9, t + 7, 1, 6, s); P.r(1, t + 13, 8, 1, s);
+      P.r(4, t + 6, 1, 3, s);                                                       // a fold
+      P.r(2, t + 9, 6, 3, "#F6F0E2"); P.r(3, t + 10, 4, 1, "#C8443A"); P.p(3, t + 9, "#3F6FA6"); P.p(6, t + 11, "#3F6FA6");
+      // the one lying down behind it, tied end to the right
+      P.r(10, t + 6, 8, 8, "#DED3BC"); P.r(11, t + 5, 6, 1, "#DED3BC"); P.r(10, t + 13, 8, 1, s); P.r(11, t + 6, 5, 1, l);
+      P.r(18, t + 8, 1, 4, "#8A6A44"); P.r(19, t + 7, 1, 6, "#DED3BC");
+      P.r(12, t + 8, 5, 3, "#F1EADB"); P.r(13, t + 9, 3, 1, "#3F6FA6");
+      if (kit) {
+        P.map(9, t, [
+          "...b.b....",
+          "..bbbbb...",
+          ".bkbkbbbbd",
+          ".bbbnbbbbd",
+          "lbbbbbdbbd",
+          ".lllbbbdd."], { b: "#E8964A", d: "#C46E33", l: "#F7DDBB", k: "#7A3E1E", n: "#F09AA0" });
+      }
+    }, [0, 13 + t, 20, 3, 0.25]);
   };
 
   PROPS.planks = function () {
@@ -984,14 +1005,16 @@
   };
 
   /* roof things */
-  PROPS.tank = function (o) {
+  PROPS.tank = function (o) { // a plastic water tank on a little iron stand, the way every Cairo roof has one
     var col = o.c || "#2E2A30";
-    return sprite(12, 15, function (P) {
-      P.r(1, 10, 10, 3, "#8A8E94"); P.r(2, 13, 1, 1, "#6A6E74"); P.r(9, 13, 1, 1, "#6A6E74");
-      P.r(1, 2, 10, 9, col); P.r(1, 2, 3, 9, lt(col, 0.18)); P.r(8, 2, 3, 9, dk(col, 0.2));
-      P.el(1, 0, 10, 4, lt(col, 0.12)); P.el(3, 1, 6, 2, dk(col, 0.1));
-      P.r(1, 5, 10, 1, dk(col, 0.25));
-    }, [0, 11, 12, 3, 0.25]);
+    return sprite(14, 19, function (P) {
+      P.r(2, 14, 1, 4, "#5A5E66"); P.r(11, 14, 1, 4, "#5A5E66"); P.r(6, 14, 1, 4, "#4A4E56"); P.r(2, 15, 10, 1, "#6A6E74"); // the stand
+      P.r(1, 3, 12, 10, col); P.el(1, 10, 12, 5, col);                              // the drum
+      P.r(1, 3, 3, 10, lt(col, 0.2)); P.r(10, 3, 3, 10, dk(col, 0.22));
+      P.r(1, 6, 12, 1, dk(col, 0.18)); P.r(1, 10, 12, 1, dk(col, 0.18));            // ribs
+      P.el(1, 1, 12, 5, lt(col, 0.12)); P.el(4, 2, 6, 2, dk(col, 0.14)); P.r(6, 1, 2, 1, dk(col, 0.3)); // the shoulder and the lid
+      P.r(12, 8, 2, 1, "#8A8E94"); P.r(13, 8, 1, 8, "#8A8E94");                    // the pipe down to the house
+    }, [0, 15, 14, 3, 0.25]);
   };
   PROPS.dish = function () {
     return sprite(11, 11, function (P) {
@@ -1016,7 +1039,7 @@
     }, [3, 35, 16, 4, 0.25]);
   };
   PROPS.hut = function (o) { // a little room on the roof
-    var w = o.w || 24, wall = o.c || "#E6D7BC";
+    var w = o.w || 24, wall = o.wall || "#E6D7BC"; // always a pale plastered room, whatever colour the tank next to it is
     return sprite(w, 22, function (P) {
       P.r(1, 4, w - 2, 16, wall); P.r(1, 4, w - 2, 1, lt(wall, 0.4)); P.r(w - 4, 5, 3, 15, dk(wall, 0.18));
       P.r(0, 2, w, 3, "#A8987E"); P.r(0, 2, w, 1, "#CDBFA6");
@@ -1031,15 +1054,20 @@
       P.r(3, 3, 4, 3, "#9AA0A8");
     }, [0, 9, 18, 3, 0.2]);
   };
-  PROPS.plants = function () {
-    return sprite(16, 12, function (P) {
-      var R = rng(9);
-      [[1, "#D8473C"], [6, null], [11, "#F2C14A"]].forEach(function (p) {
-        P.r(p[0] + 1, 7, 4, 4, "#C9683E"); P.r(p[0], 6, 6, 2, "#DB7E50");
-        P.el(p[0], 1, 6, 6, LEAF[(R() * 2) | 0]); P.p(p[0] + 2, 2, LEAF[3]);
-        if (p[1]) { P.p(p[0] + 1, 2, p[1]); P.p(p[0] + 4, 1, p[1]); P.p(p[0] + 3, 4, p[1]); }
-      });
-    }, [0, 9, 16, 3, 0.2]);
+  PROPS.plants = function () { // three different pots on a roof, each with room to breathe: a geranium, an aloe in an old ghee tin, basil
+    return sprite(22, 17, function (P) {
+      // a geranium in a clay pot, red flowers all over
+      P.el(0, 1, 8, 9, LEAF[2]); P.el(1, 1, 6, 7, LEAF[0]); P.el(2, 2, 3, 3, LEAF[1]); P.p(3, 2, LEAF[3]);
+      [[1, 3], [5, 1], [2, 6], [6, 5], [4, 4]].forEach(function (f) { P.r(f[0], f[1], 2, 2, "#E8503F"); P.p(f[0], f[1], "#FF9A88"); });
+      P.r(0, 10, 8, 2, "#DB7E50"); P.r(1, 12, 6, 4, "#C9683E"); P.r(2, 12, 1, 4, "#E39466"); P.r(6, 12, 1, 4, "#A8502E");
+      // an aloe in an old ghee tin, spiky leaves fanning out
+      P.line(12, 9, 9, 3, LEAF[2]); P.line(12, 9, 11, 1, LEAF[0]); P.line(13, 9, 13, 0, "#7AA86A"); P.line(13, 9, 15, 2, LEAF[0]); P.line(13, 9, 16, 5, LEAF[2]);
+      P.line(12, 9, 10, 6, "#7AA86A"); P.p(11, 1, "#9BC88A");
+      P.r(10, 9, 6, 7, "#D6DADE"); P.r(10, 9, 6, 1, "#F2F4F6"); P.r(10, 11, 6, 3, "#3F6FA6"); P.r(11, 12, 2, 1, "#F2C14A"); P.r(15, 9, 1, 7, "#9CA0A6");
+      // basil with tiny white flowers in a small pot
+      P.el(17, 5, 5, 6, LEAF[0]); P.el(17, 5, 3, 3, LEAF[1]); P.p(18, 5, "#FFFFFF"); P.p(20, 7, "#FFFFFF"); P.p(18, 9, LEAF[3]);
+      P.r(17, 11, 5, 1, "#DB7E50"); P.r(17, 12, 5, 4, "#B8563A"); P.r(21, 12, 1, 4, "#8E3E28");
+    }, [0, 14, 22, 3, 0.2]);
   };
 
   // little sprites the map draws by hand

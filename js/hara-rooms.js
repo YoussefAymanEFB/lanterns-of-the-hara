@@ -438,12 +438,12 @@
         for (var x = 6; x < 76; x += 10) P.r(x + 1, 38, 4, 4, "#4F97C8");
         // shelf with jars
         P.r(8, 24, 22, 2, WOOD[2]); [["#E8503F", 9], ["#F2C14A", 14], ["#6EBE58", 19], ["#E8E2D6", 24]].forEach(function (j) { P.r(j[1], 19, 4, 5, j[0]); P.r(j[1], 18, 4, 1, "#C8963E"); });
-        // the photo, the clock is drawn live
-        frame(P, 84, 18, 16, 14, "#8A6224", "#C8B8A0"); P.r(87, 23, 4, 7, "#3A2E3A"); P.r(92, 22, 4, 8, "#F4EFE4"); P.r(92, 21, 4, 2, "#3A2E3A");
-        P.el(106, 16, 14, 14, "#8A6224"); P.el(107, 17, 12, 12, "#F4EFE4");
+        // the clock over the fridge (its hands are drawn live), the wedding photo over the TV
+        P.el(75, 15, 14, 14, "#8A6224"); P.el(76, 16, 12, 12, "#F4EFE4");
+        frame(P, 156, 17, 16, 14, "#8A6224", "#C8B8A0"); P.r(159, 22, 4, 7, "#3A2E3A"); P.r(164, 21, 4, 8, "#F4EFE4"); P.r(164, 20, 4, 2, "#3A2E3A");
         // the door up to the roof
-        doorAt(P, 134, 28, 18, 36, "#4F7FA0", { glass: true });
-        P.r(136, 22, 14, 4, "#F4EFE4");
+        doorAt(P, 132, 28, 18, 36, "#4F7FA0", { glass: true });
+        P.r(134, 22, 14, 4, "#F4EFE4");
       },
       seed: 1
     });
@@ -479,25 +479,26 @@
     return {
       id: "home", name: "بيتنا", sub: "ريحة شوربة لسان عصفور", W: W, HGT: HG, ground: s.c, bed: "homeIn", wall: WALL,
       props: [
-        { k: "stove", x: 8, y: 94, block: [20, 6], steam: [11, -26] },
-        { k: "sinkUnit", x: 32, y: 92, block: [26, 6] },
-        { k: "fridge", x: 60, y: 94, block: [16, 6] },
-        { k: "niche", x: 86, y: 96, block: [40, 6] },
-        { k: "tvCab", x: 150, y: 96, block: [28, 6], id: "tv" },
+        // the back row stands against the wall: kitchen under the window, the niche, the TV by the roof door
+        { k: "stove", x: 8, y: 74, block: [20, 6], steam: [11, -26] },
+        { k: "sinkUnit", x: 32, y: 73, block: [26, 6] },
+        { k: "fridge", x: 60, y: 74, block: [16, 6] },
+        { k: "niche", x: 90, y: 75, block: [40, 6] },
+        { k: "tvCab", x: 150, y: 75, block: [28, 6], id: "tv" },
         { k: "sofaBack", o: { w: 46 }, x: 134, y: 146, block: [46, 6] }, // facing the TV: mama's seat for the series
         { k: "tabliya", o: { set: 0 }, x: 79, y: 146, block: [28, 6], id: "tabliya", setBy: { pre: 1, maghrib: 2, night: 1 } },
         { k: "cushion", o: { c: "#2F5FB0" }, x: 62, y: 144, noblock: true },
         { k: "cushion", o: { c: "#1F7A54" }, x: 112, y: 144, noblock: true },
-        { k: "birdcage", x: 64, y: 72, z: 30, noblock: true },
+        { k: "birdcage", x: 62, y: 74, z: 46, noblock: true }, // hangs by the window, over the fridge
         { k: "plantPots", o: { n: 2, seed: 5 }, x: 150, y: 190, block: [16, 4] },
         { k: "shoes", x: 60, y: 192, noblock: true }
       ],
       fixtures: [
         { layer: "wall", draw: function (R) { // the clock, the window's basket, the TV
           var t = R.T, a1 = t * 0.05, a2 = t * 0.6;
-          R.rect(113, 23, 1, 1, "#3A2E3A");
-          for (var i = 1; i < 5; i++) R.rect(113 + Math.round(Math.cos(a1) * i * 0.7), 23 + Math.round(Math.sin(a1) * i * 0.7), 1, 1, "#3A2E3A");
-          for (var j = 1; j < 6; j++) R.rect(113 + Math.round(Math.cos(a2) * j * 0.85), 23 + Math.round(Math.sin(a2) * j * 0.85), 1, 1, "#C8443A");
+          R.rect(82, 22, 1, 1, "#3A2E3A");
+          for (var i = 1; i < 5; i++) R.rect(82 + Math.round(Math.cos(a1) * i * 0.7), 22 + Math.round(Math.sin(a1) * i * 0.7), 1, 1, "#3A2E3A");
+          for (var j = 1; j < 6; j++) R.rect(82 + Math.round(Math.cos(a2) * j * 0.85), 22 + Math.round(Math.sin(a2) * j * 0.85), 1, 1, "#C8443A");
           street(R);
           // Nemat's rope and basket come down from her balcony, outside the open window
           var k = R.st.basket || 0, rp = R.st.rope || 0;
@@ -518,22 +519,23 @@
           curtains(R);
         } }
       ],
-      over: function (R) { // the ceiling lamp on its cord
-        for (var y = 0; y < 36; y++) R.rect(96, y, 1, 1, "#3A2E36");
-        R.rect(90, 36, 13, 4, "#F2C14A"); R.rect(91, 36, 11, 1, "#FFE7A0"); R.rect(92, 40, 9, 1, "#C8963E");
+      over: function (R) { // the ceiling lamp on its cord, and the birdcage's hook
+        for (var y = 0; y < 10; y++) R.rect(110, y, 1, 1, "#3A2E36"); // a short cord: the lamp hangs high, clear of the niche
+        R.rect(67, 5, 1, 9, "#3A2E36");
+        R.rect(104, 10, 13, 4, "#F2C14A"); R.rect(105, 10, 11, 1, "#FFE7A0"); R.rect(106, 14, 9, 1, "#C8963E");
       },
-      walk: [[8, 94, W - 16, HG - 100], [80, HG - 8, 24, 6], [134, 66, 18, 30]],
+      walk: [[8, 76, W - 16, HG - 82], [80, HG - 8, 24, 6], [132, 66, 18, 12]],
       lights: [
         { x: 96, y: 60, r: 120, c: [255, 214, 150], when: "on", g: 0.5 },
-        { x: 18, y: 70, r: 26, c: [255, 150, 80], when: "always", g: 0.4, fl: 1 },
-        { x: 165, y: 76, r: 46, c: [140, 180, 255], when: "on", g: 0.5, fl: 2 }
+        { x: 18, y: 52, r: 26, c: [255, 150, 80], when: "always", g: 0.4, fl: 1 },
+        { x: 165, y: 56, r: 46, c: [140, 180, 255], when: "on", g: 0.5, fl: 2 }
       ],
       wins: [{ x: 32, y: 12, w: 24, h: 22 }],
-      exits: [exitAt(W, HG, "home"), { r: [134, 64, 18, 10], to: "roof" }],
-      spawn: { hara: [92, 176, 1], roof: [143, 78, 0] },
+      exits: [exitAt(W, HG, "home"), { r: [132, 64, 18, 10], to: "roof" }],
+      spawn: { hara: [92, 176, 1], roof: [141, 80, 0] },
       people: function (time) {
         var mama = { id: "mama", cast: "mama", name: "ماما", face: "mama" };
-        if (time === "asr") mama.at = [19, 102, 1];
+        if (time === "asr") mama.at = [19, 84, 1];
         else if (time === "pre") mama.at = [96, 136, 0];
         else if (time === "maghrib") mama.at = [66, 150, 3, "sit"];
         else { mama.at = [151, 137, 1, "sit"]; mama.talk = [126, 134]; } // on the kanaba, watching the series

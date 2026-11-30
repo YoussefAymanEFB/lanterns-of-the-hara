@@ -173,3 +173,16 @@
   .mp-task, .mp-qlist, .mp-ch, .mp-dlg, .mp-arrow.on, .mp-dlg.done .mp-dlg-more { animation: none !important; }
   .mp-place, .mp-place.on { transition: opacity 0.3s ease, visibility 0s; transform: none; }
 }
+
+/* the story's errands: one goal at a time, its small steps tucked under it, goals already done small and struck */
+.mp-qlist li.mq.now span { font-weight: 700; }
+.mp-qlist li.mq.done { font-size: 0.84rem; }
+.mp-qlist li.mq.done .ck { width: 18px; height: 18px; }
+.mp-qlist li.mq.done .ck::after { left: 4px; top: 1px; width: 5px; height: 9px; }
+.mp-qlist li.mq-sub { margin: -6px 0 0; padding-inline-start: 48px; font-size: 0.86rem; line-height: 1.4; }
+.mp-qlist li.mq-sub span::before { content: "• "; color: #C8963E; }
+.mp-qlist li.mq-sub .ck { width: 18px; height: 18px; border-radius: 5px; }
+.mp-qlist li.mq-sub.done .ck::after { left: 4px; top: 1px; width: 5px; height: 9px; }
+/* with auto-walk on, the arrow says what it does */
+.mp-arrow-k { display: none; position: absolute; top: 100%; left: 50%; transform: translate(-50%, 5px); padding: 1px 8px 2px; border-radius: 8px; background: var(--wood, #5A3624); color: #FFE3A0; font-size: 0.72rem; font-weight: 700; white-space: nowrap; }
+.mp-arrow.auto .mp-arrow-k { display: block; }

@@ -29,7 +29,7 @@
   function load(k) { try { return JSON.parse(localStorage.getItem(k)) || null; } catch (e) { return null; } }
   var saved = load(STORE) || {}, oldPrefs = (load("hara.walk.v1") || load("hara.v2") || {}).prefs || {};
   var S = {
-    prefs: Object.assign({ name: oldPrefs.name || "", gender: oldPrefs.gender || "", muted: !!oldPrefs.muted, noticeSeen: !!oldPrefs.noticeSeen }, saved.prefs || {}),
+    prefs: Object.assign({ name: oldPrefs.name || "", gender: oldPrefs.gender || "", muted: !!oldPrefs.muted, noticeSeen: !!oldPrefs.noticeSeen, autoWalk: false, walkTip: false }, saved.prefs || {}),
     done: saved.done || {},
     run: saved.run || null,
     after: saved.after || {}
@@ -110,7 +110,8 @@
   function startMap(o) {
     MAP.start(Object.assign({
       day: (EP && EP.day) || 1, fem: S.prefs.gender === "f", name: (S.prefs.name || "").trim(),
-      fmt: T, cond: cond, flags: flags, quests: quests,
+      fmt: T, cond: cond, flags: flags, quests: quests, autoWalk: S.prefs.autoWalk,
+      onArrow: function () { if (!arrowHinted) { arrowHinted = true; toast(T("{عايز|عايزة} السهم {يوديك|يوديكي} لوحده؟ {شغّل|شغّلي} «المشي التلقائي» من القائمة 📖")); } },
       onMove: function (loc) { if (S.run) { S.run.at = loc; } },
       onLoad: function (loc) { prestage(loc, true); },
       onFlag: function (k) { if (S.run) { S.run.flags[k] = true; save(); } }
@@ -194,10 +195,37 @@
       h("h2", { "class": "wl-h", text: "فوانيس الحارة" }),
       h("p", { "class": "wl-k", text: T(inStory ? "الحكاية بتتحفظ لوحدها. لما {ترجع|ترجعي} {هتكمّل|هتكمّلي} من نفس المشهد." : "الحارة {مستنياك|مستنياكي}.") }),
       h("button", { type: "button", "class": "wl-btn", text: "ارجع للحارة", onclick: closeSheet }),
+      walkSwitch(),
+      h("p", { "class": "wl-k wl-small", text: T("لو {عايز|عايزة} الحكاية بس من غير لف في الحارة، {شغّل|شغّلي} المشي التلقائي: {دوس|دوسي} على السهم الدهبي ويوديك على المهمة على طول.") }),
       PREVIEW && MAP.isOpen() ? h("button", { type: "button", "class": "wl-btn ghost", text: "غيّر الوقت · " + (CLOCKS[MAP.time()] || ""), onclick: nextTime }) : null,
       S.done[1] ? h("button", { type: "button", "class": "wl-btn ghost", text: "صفحة يومك", onclick: function () { journal(EPS[1], S.done[1], true); } }) : null,
       h("button", { type: "button", "class": "wl-btn ghost", text: "الشاشة الأولى", onclick: function () { closeSheet(); showTitle(); } })
     ])]);
+  }
+
+  // the auto-walk switch: off by default, so the hara is yours to wander; on, the arrow walks you to the story
+  var arrowHinted = false;
+  function walkLabel() { return "المشي التلقائي: " + (S.prefs.autoWalk ? "شغّال" : "مقفول"); }
+  function setAutoWalk(v) { S.prefs.autoWalk = !!v; save(); MAP.autoWalk(S.prefs.autoWalk); }
+  function walkSwitch() {
+    var b = h("button", { type: "button", "class": "wl-btn ghost wl-switch", "aria-pressed": String(!!S.prefs.autoWalk), text: walkLabel() });
+    b.addEventListener("click", function () { setAutoWalk(!S.prefs.autoWalk); b.textContent = walkLabel(); b.setAttribute("aria-pressed", String(S.prefs.autoWalk)); audio.tap(); });
+    return b;
+  }
+  // the first time you're sent somewhere: the arrow is shown, and how to make it walk you there if you'd rather not wander
+  function walkTip() {
+    if (S.prefs.walkTip) return;
+    S.prefs.walkTip = true; save();
+    setTimeout(function () {
+      if (!MAP.isOpen() || !layer.hidden) return;
+      sheet("wl-card wl-tip", [h("div", { "class": "wl-panel" }, [
+        h("h2", { "class": "wl-h", text: "السهم الدهبي" }),
+        h("p", { text: T("مهمتك مكتوبة فوق، والسهم الدهبي بيشاور على مكانها. {امشي|امشي} في الحارة براحتك، {وكلّم|وكلّمي} الناس، {ودوّر|ودوّري} على الخبايا.") }),
+        h("p", { text: T("ولو {عايز|عايزة} الحكاية بس من غير لف، {شغّل|شغّلي} «المشي التلقائي»: {دوس|دوسي} على السهم، ويوديك على المهمة لوحده. {وتقدر|وتقدري} {تغيّره|تغيّريه} في أي وقت من القائمة 📖.") }),
+        h("button", { type: "button", "class": "wl-btn", text: T("{هلف|هلف} بنفسي"), onclick: closeSheet }),
+        h("button", { type: "button", "class": "wl-btn ghost", text: T("{شغّل|شغّلي} المشي التلقائي"), onclick: function () { setAutoWalk(true); closeSheet(); toast(T("تمام. {دوس|دوسي} على السهم ويوديك.")); } })
+      ])]);
+    }, 1400);
   }
 
   /* ---------------- a day ---------------- */
@@ -252,6 +280,7 @@
       MAP.objective({ task: T(w.task), goals: [w.to], onReach: function () { walking = null; enterNode(id, true); } });
       if (w.follow) C.follow(w.follow, true);
       announce();
+      walkTip();
     });
   }
   // while you're on your way, the next scene's people already wait at their places (unless you'd see them pop there)
@@ -278,16 +307,21 @@
     }, 3200);
   }
   var announced = {};
+  // one goal at a time gets the banner; the small steps under it come with it (or, when one turns up later, a quieter note)
   function announce() {
     (EP.quests || []).forEach(function (q, i) {
-      if (announced[i] || !cond(q.if) || cond(q.done)) return;
-      announced[i] = true;
-      setTimeout(function () { MAP.banner("مهمة جديدة", T(q.t), "deed"); audio.chime(); }, 600 + i * 300);
+      if (!cond(q.if) || cond(q.done)) return;
+      var fresh = (q.subs || []).filter(function (x, j) { return cond(x.if) && !cond(x.done) && !announced[i + "." + j] && (announced[i + "." + j] = true); });
+      if (!announced[i]) { announced[i] = true; setTimeout(function () { MAP.banner("مهمة جديدة", T(q.t), "deed"); audio.chime(); }, 600); return; }
+      if (fresh.length) setTimeout(function () { MAP.banner("على السكة كمان", fresh.map(function (x) { return T(x.t); }).join(" · "), "deed"); }, 600);
     });
   }
   function quests() {
     if (!S.run || !EP) return [];
-    return (EP.quests || []).filter(function (q) { return cond(q.if); }).map(function (q) { return { t: T(q.t), face: q.from, done: cond(q.done) }; });
+    return (EP.quests || []).filter(function (q) { return cond(q.if); }).map(function (q) {
+      return { t: T(q.t), face: q.from, done: cond(q.done),
+        subs: (q.subs || []).filter(function (x) { return cond(x.if); }).map(function (x) { return { t: T(x.t), done: cond(x.done) }; }) };
+    });
   }
 
   function playNode(id, node, fromStart, arrived) {
@@ -555,7 +589,7 @@
     EP = EPS[1];
     var go = function () {
       if (fromTitle) startMap({ time: "night", loc: "hara", at: [300, 330, 0], freeTask: "الحارة بالليل. {اتمشى|اتمشي} {وسلّم|وسلّمي} على الجيران {وادخل|وادخلي} الأماكن.", hint: true });
-      else { if (inCut) { C.end(); inCut = false; } MAP.objective(null); MAP.start({ day: EP.day, fem: S.prefs.gender === "f", name: S.prefs.name, fmt: T, cond: cond, flags: flags, quests: quests, time: "night", loc: "hara", at: MAP.where().loc === "hara" ? [MAP.where().x, MAP.where().y, 0] : [300, 330, 0], freeTask: "الحارة بالليل. {اتمشى|اتمشي} {وسلّم|وسلّمي} على الجيران {وادخل|وادخلي} الأماكن.", hint: true }); }
+      else { if (inCut) { C.end(); inCut = false; } MAP.objective(null); MAP.start({ day: EP.day, fem: S.prefs.gender === "f", name: S.prefs.name, fmt: T, cond: cond, flags: flags, quests: quests, autoWalk: S.prefs.autoWalk, time: "night", loc: "hara", at: MAP.where().loc === "hara" ? [MAP.where().x, MAP.where().y, 0] : [300, 330, 0], freeTask: "الحارة بالليل. {اتمشى|اتمشي} {وسلّم|وسلّمي} على الجيران {وادخل|وادخلي} الأماكن.", hint: true }); }
       MAP.clock("بالليل");
     };
     if (fromTitle) C.fade(1, 400).then(function () { go(); return C.fade(0, 700); });

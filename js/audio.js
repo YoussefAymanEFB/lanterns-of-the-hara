@@ -208,6 +208,21 @@
       });
     },
     tap: function () { thump({ from: 640, to: 440, gain: 0.05, decay: 0.12 }); },
+    hammer: function () { // three taps of a small hammer on a table leg
+      var t = now() + 0.03;
+      [0, 0.32, 0.6].forEach(function (d, i) {
+        thump({ t: t + d, from: rnd(780, 900), to: 380, gain: 0.12 - i * 0.015, decay: 0.08, wave: "triangle" });
+        burst({ t: t + d, freq: 2600, q: 2, gain: 0.05, decay: 0.03 });
+      });
+    },
+    growl: function () { // an empty stomach, loud, at the worst moment
+      var t = now() + 0.03, o = ctx.createOscillator(), f = ctx.createBiquadFilter(), g = ctx.createGain(), lfo = ctx.createOscillator(), lg = ctx.createGain();
+      o.type = "sawtooth"; o.frequency.setValueAtTime(72, t); o.frequency.linearRampToValueAtTime(96, t + 0.5); o.frequency.linearRampToValueAtTime(58, t + 1.1);
+      lfo.frequency.value = 17; lg.gain.value = 30; lfo.connect(lg); lg.connect(o.frequency);
+      f.type = "lowpass"; f.frequency.value = 260; f.Q.value = 6;
+      g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(0.22, t + 0.12); g.gain.setValueAtTime(0.2, t + 0.8); g.gain.linearRampToValueAtTime(0.0001, t + 1.15);
+      o.connect(f); f.connect(g); g.connect(sfxBus); o.start(t); o.stop(t + 1.2); lfo.start(t); lfo.stop(t + 1.2);
+    },
     blip: function () { // one letter of dialogue on the map
       var t = now() + 0.005, o = ctx.createOscillator(), g = ctx.createGain();
       o.type = "triangle"; o.frequency.setValueAtTime(rnd(520, 620), t);

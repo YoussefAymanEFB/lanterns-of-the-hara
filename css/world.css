@@ -245,3 +245,5 @@ html:has(#app.world) { overflow: hidden; } /* the page itself never scrolls side
 .cin-btn { appearance: none; cursor: pointer; width: 100%; padding: 12px; border-radius: 12px; border: 2px solid #E8B65A; background: radial-gradient(circle at 50% 30%, #6A3A2A, #3A2018); color: #FFE7A0; font: 700 1.15rem "IBM Plex Sans Arabic", sans-serif; touch-action: manipulation; }
 .cin-btn.hit { animation: cinHit 0.18s; }
 @keyframes cinHit { 50% { transform: scale(0.96); } }
+.wl-small { font-size: 0.86rem; line-height: 1.6; }
+.wl-switch[aria-pressed="true"] { background: linear-gradient(180deg, #E8F6D8, #C8E8A8); border-color: #2E6A34; }

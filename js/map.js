@@ -51,6 +51,7 @@
   var HARA = null, LOC = "hara", RM = null, roomState = {}, groundTop = GROUND_TOP;   // the hara, or the room you're in
   var baseK = 3, zoom = 1, zoomGoal = 1, shot = null, liftNow = 0, shakeT = 0, shakeAmp = 0; // the camera of the scenes
   var OB = null, cutOn = false, autoGo = false, busy = false, clockTxt = "", lastClose = 0;
+  var autoWalk = false; // the player's setting (off by default): off, the arrow only points the way; on, a press walks you there
   var dlgOpts, dlgP, bars, fadeEl, flashEl, cardEl, cardK, cardT, cardS, clockEl;
   var itemImg = {}, busts = {}, says = [], pray = { t: 0, ph: "qiyam", last: -1 };
   var track = null, deedGo = null, hl = null, starImg = null; // the small deed you asked to see, a highlight on what you tapped
@@ -245,7 +246,13 @@
     arrow = el("button", "mp-arrow", ui); arrow.type = "button"; arrow.setAttribute("aria-label", "روح للمهمة");
     var ai = el("span", "mp-arrow-i", arrow);
     ai.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 L20 15 H14.5 V21 H9.5 V15 H4 Z" fill="#3A2418"/></svg>'; // constant markup
-    arrow.addEventListener("click", function (e) { e.stopPropagation(); var td = track && deedById(track); if (td) goDeed(td); else goTarget(); });
+    el("b", "mp-arrow-k", arrow).textContent = "خدني";
+    arrow.addEventListener("click", function (e) {
+      e.stopPropagation();
+      var td = track && deedById(track);
+      if (autoWalk) { if (td) goDeed(td); else goTarget(); return; }
+      showWay(td);
+    });
     choiceBox = el("div", "mp-choices", ui);
     hint = el("p", "mp-hint", ui); hint.textContent = "اضغط على أي حتة عشان تمشي، أو على حد عشان تكلّمه. في الحارة خبايا مستخبية ✦";
     // the dialogue box: the words, and the speaker's portrait in its own frame with the name under it
@@ -293,6 +300,7 @@
     itemImg.bread = A.sprite(14, 8, function (P) { P.el(1, 2, 7, 5, "#D9A25E"); P.el(6, 1, 7, 5, "#E0AE6A"); P.r(8, 2, 3, 1, "#F0C888"); P.r(3, 3, 2, 1, "#F0C888"); });
     itemImg.date = A.sprite(11, 8, function (P) { P.el(1, 3, 9, 4, "#F4EFE4"); P.el(3, 1, 5, 4, "#7A3A20"); P.p(4, 2, "#B86A3A"); });
     itemImg.juice = A.sprite(11, 10, function (P) { P.r(1, 2, 4, 7, "#E8E2D6"); P.r(1, 4, 4, 5, "#C8343A"); P.r(6, 2, 4, 7, "#E8E2D6"); P.r(6, 4, 4, 5, "#E8A040"); });
+    itemImg.hammer = A.sprite(12, 10, function (P) { P.line(2, 8, 7, 3, "#B98A55"); P.line(3, 8, 8, 3, "#8A5A3A"); P.r(6, 0, 3, 6, "#8A8E94"); P.r(6, 0, 3, 1, "#C8CED6"); P.r(9, 1, 2, 3, "#6A6E74"); P.r(4, 1, 2, 2, "#6A6E74"); });
     itemImg.plane = A.sprite(14, 8, function (P) { P.r(1, 3, 12, 3, "#B98A55"); P.r(1, 3, 12, 1, "#D9AA70"); P.r(3, 1, 3, 2, "#8A5A3A"); P.r(8, 2, 1, 4, "#B8C0C8"); });
     itemImg.coins = A.sprite(12, 8, function (P) { P.el(1, 3, 5, 4, "#C8963E"); P.el(5, 2, 5, 4, "#F2C76C"); P.el(3, 1, 5, 4, "#FFE08A"); });
     itemImg.plate = A.sprite(14, 9, function (P) { P.el(1, 3, 12, 5, "#F4EFE4"); P.el(3, 2, 8, 4, "#C8A060"); P.r(5, 2, 4, 1, "#E8503F"); P.p(7, 1, "#6EBE58"); });
@@ -989,6 +997,7 @@
     if (H.audio) H.audio.tap();
     var t = deedTarget(d);
     if (!t) { // out in the hara: go out the door first, then on
+      if (!autoWalk) { refreshQuests(); return; } // the arrow points at the door; you walk yourself
       var ex = myExits().filter(function (x) { return x.to === "hara"; })[0] || myExits()[0];
       if (!ex) return;
       deedGo = d.id;
@@ -998,12 +1007,23 @@
     hl = { r: t.r, t: T + 0.2, long: true };
     peek(t.x, t.y + 10).then(function () {
       var t2 = deedTarget(d);
-      if (!t2 || talk || cutOn) return;
+      if (!t2 || talk || cutOn || !autoWalk) return;
       if (t2.actor) approach(t2.actor);
       else if (t2.cat) { var c = t2.cat, to = { x: c.x + (player.x < c.x ? -12 : 12), y: c.y + 3 }; snap(to); walkTo(to.x, to.y, { cat: c }); }
       else if (hyp(player.x, player.y, t2.stand[0], t2.stand[1]) < 5) { player.dest = t2.dest; arrived(); }
       else walkTo(t2.stand[0], t2.stand[1], t2.dest);
     });
+  }
+  // the arrow without auto-walk: the camera glides to where you're going and back, and you walk there yourself
+  function showWay(td) {
+    if (!isOpen || talk || cutOn || busy) return;
+    var m = null;
+    if (td) { var t = deedTarget(td); if (t) m = { mark: [t.x, t.y] }; }
+    else { var g = OB && OB.goals.length === 1 ? OB.goals[0] : null; m = g && markOf(g); }
+    if (!m) return;
+    if (H.audio) H.audio.tap();
+    peek(m.mark[0], m.mark[1] + 20);
+    if (O && O.onArrow) O.onArrow(); // the story can remind you, once, that the arrow could walk you there
   }
   // the camera glides over to something and back, so you see where it is
   function peek(x, y) {
@@ -2343,13 +2363,16 @@
       else { var ex = myExits()[0]; m = ex ? { mark: [ex.r[0] + ex.r[2] / 2, ex.r[1]] } : null; }
     }
     arrow.classList.toggle("deed", !!td);
+    arrow.classList.toggle("auto", autoWalk);
     if (!m) { arrow.classList.remove("on"); return; }
     var gx = (m.mark[0] - cam.x) * K / dpr, gy = (m.mark[1] - 10 - cam.y) * K / dpr;
     var top = taskEl.offsetTop + taskEl.offsetHeight + 18, mg = 34;
     var bottom = dlg.hidden ? cssH - mg : dlg.offsetTop - 30;
-    if (gx > mg && gx < cssW - mg && gy > top && gy < bottom) { arrow.classList.remove("on"); return; }
-    var cx = cssW / 2, cy = (top + bottom) / 2, ang = Math.atan2(gy - cy, gx - cx);
-    var ax = clamp(gx, mg, cssW - mg), ay = clamp(gy, top + 4, bottom);
+    var cx = cssW / 2, cy = (top + bottom) / 2, ang, ax, ay;
+    if (gx > mg && gx < cssW - mg && gy > top && gy < bottom) {
+      if (!autoWalk) { arrow.classList.remove("on"); return; } // in view: the lantern over the place is enough
+      ax = cssW - mg; ay = top + 16; ang = Math.atan2(gy - ay, gx - ax); // docked at the side, pointing at it
+    } else { ang = Math.atan2(gy - cy, gx - cx); ax = clamp(gx, mg, cssW - mg); ay = clamp(gy, top + 4, bottom); }
     arrow.style.transform = "translate(" + ax.toFixed(0) + "px," + ay.toFixed(0) + "px)";
     arrow.firstChild.style.transform = "rotate(" + (ang * 180 / Math.PI + 90).toFixed(0) + "deg)";
     arrow.classList.add("on");
@@ -2360,10 +2383,12 @@
     qList.hidden = !v; qBtn.setAttribute("aria-expanded", String(!!v)); qBtn.classList.toggle("on", !!v);
     if (v && H.audio) H.audio.tap();
   }
-  // the errands list: the story's, then today's small deeds, then the secrets you've found
+  // the errands list: the story's one goal for now (with its small steps under it, and the goals you've done above it),
+  // then today's small deeds (if you feel like it), then the secrets you've found
   function refreshQuests() {
     var qs = O && O.quests ? O.quests() : [], ds = todaysDeeds();
-    var left = qs.filter(function (q) { return !q.done; }).length + ds.filter(function (d) { return !d.done; }).length;
+    var main = qs.filter(function (q) { return !q.done; }).length;
+    var left = main || (qs.length ? 0 : ds.filter(function (d) { return !d.done; }).length); // the story first; small deeds never nag
     qBtn.textContent = "مهامك";
     var badge = el("span", "mp-qn" + (left ? "" : " ok"), qBtn);
     badge.textContent = left ? ar(left) : "✓";
@@ -2373,13 +2398,18 @@
     var x0 = el("button", "mp-qx", top); x0.type = "button"; x0.setAttribute("aria-label", "اقفل المهام"); x0.textContent = "×";
     x0.addEventListener("click", function (e) { e.stopPropagation(); qOpen(false); });
     qs.forEach(function (q) {
-      var li = el("li", q.done ? "done" : "", qList);
-      if (q.face) { var fimg = el("img", "", li); fimg.src = "assets/faces/" + q.face + ".webp"; fimg.alt = ""; }
+      var li = el("li", "mq" + (q.done ? " done" : " now"), qList);
+      if (q.face && !q.done) { var fimg = el("img", "", li); fimg.src = "assets/faces/" + q.face + ".webp"; fimg.alt = ""; }
       var sp = el("span", "", li); sp.textContent = q.t;
       el("i", "ck", li).setAttribute("aria-hidden", "true");
+      if (!q.done) (q.subs || []).forEach(function (x) {
+        var sl = el("li", "mq-sub" + (x.done ? " done" : ""), qList);
+        el("span", "", sl).textContent = x.t;
+        el("i", "ck", sl).setAttribute("aria-hidden", "true");
+      });
     });
     if (ds.length) {
-      el("li", "mp-qh", qList).textContent = "خير صغير النهارده";
+      el("li", "mp-qh", qList).textContent = fmt("خير صغير، لو {فاضي|فاضية}");
       ds.forEach(function (x) {
         var li = el("li", "deed" + (x.done ? " done" : "") + (x.d.id === track ? " on" : ""), qList);
         el("b", "mp-qstar", li).textContent = "✦";
@@ -2416,7 +2446,7 @@
     var many = OB && OB.goals.length > 1;
     if (OB) { taskK.textContent = OB.key || (many ? fmt("{اختار|اختاري}") : "المهمة"); taskT.textContent = OB.task || ""; }
     else { taskK.textContent = (O && O.freeKey) || "الحارة"; taskT.textContent = O && O.freeTask ? fmt(O.freeTask) : ""; }
-    goBtn.hidden = !OB || many;
+    goBtn.hidden = !OB || many || !autoWalk;
     choiceBox.textContent = "";
     choiceBox.hidden = !many;
     if (many) OB.goals.forEach(function (g) {
@@ -2660,6 +2690,7 @@
     start: function (o) {
       if (!G) build();
       O = o || {}; isOpen = true; OB = null; cutOn = false; busy = false; autoGo = false; shot = null; zoom = zoomGoal = 1;
+      autoWalk = !!O.autoWalk;
       root.classList.remove("cut");
       setDay(URL_DAY || O.day || 1);
       player.sp = spr(O.fem ? "girl" : "boy");
@@ -2691,6 +2722,7 @@
     clock: function (t) { clockTxt = t || ""; refreshHud(); },
     // { task, key, goals: [{ loc, spot | at | zone | enter, label, pick }], onReach(goal) }; null clears it
     objective: function (o) { OB = o && o.goals && o.goals.length ? o : null; refreshHud(); },
+    autoWalk: function (v) { autoWalk = !!v; refreshHud(); },
     news: function () {
       var seen = load("hara.news") || {};
       if (WD.NEWS[day] && !seen[day]) { seen[day] = 1; save("hara.news", seen); showBanner("جديد في الحارة", fmt(WD.NEWS[day]), "news"); }
