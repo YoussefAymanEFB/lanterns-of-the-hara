@@ -323,7 +323,7 @@
     player = { id: "player", sp: null, x: 133, y: 676, dir: 0, frame: 0, dist: 0, speed: SPEED, kind: "player" };
   }
 
-  // Everything that depends on the day: open shops, the garden, the lantern of the days.
+  // Everything that depends on the day: open shops, the garden. (The lanterns of the days are in js/hara-darb.js.)
   function setDay(d) {
     day = d;
     if (dayBuilt === d) return;
@@ -400,23 +400,16 @@
     ((G.roofs && G.roofs.coops) || []).forEach(function (c) { for (var i = 0; i < 3; i++) coopBirds.push({ cx: c[0], cy: c[1] - 8, r: rnd(12, 20), a: rnd(0, 6.3), s: rnd(1.1, 1.6) * (i % 2 ? 1 : -1), ph: rnd(0, 1) }); });
   }
 
-  // strings of flags, lanterns, bulbs, the banner, and the lantern of the days
+  // strings of flags, lanterns, bulbs, and banners
   function makeStrings() {
     strings = G.strings.filter(function (s) { return WD.inDays(s.days, day) && timeOk(s); }).map(function (s, si) {
       var len = hyp(s.x0, s.y0, s.x1, s.y1), n = Math.ceil(len), pts = [], items = [];
       for (var i = 0; i <= n; i++) { var t = i / n; pts.push([s.x0 + (s.x1 - s.x0) * t, s.y0 + (s.y1 - s.y0) * t + s.sag * 4 * t * (1 - t)]); }
-      if (s.k === "days") {
-        for (var k = 0; k < 30; k++) {
-          var p0 = pts[Math.round((k + 0.5) / 30 * n)];
-          items.push({ x: p0[0], y: p0[1], c: A.GLASS[k % A.GLASS.length], ph: rnd(0, 6.3), lit: k < day, today: k === day - 1 });
-        }
-      } else {
-        var gap = s.k === "bulbs" ? 6 : s.k === "lanterns" ? 11 : 6;
-        for (var d = gap / 2, j = 0; d < n; d += gap, j++) {
-          if (s.k === "banner" && Math.abs(d / n - 0.5) < 0.26) continue;
-          var p = pts[Math.round(d)];
-          items.push({ x: p[0], y: p[1], c: s.k === "lanterns" ? A.GLASS[(j + si) % A.GLASS.length] : ["#E8503F", "#F2C14A", "#4CBF73", "#4F97E8", "#F4EFE4", "#B86BE0"][(j + si) % 6], ph: rnd(0, 6.3) });
-        }
+      var gap = s.k === "bulbs" ? 6 : s.k === "lanterns" ? 11 : 6;
+      for (var d = gap / 2, j = 0; d < n; d += gap, j++) {
+        if (s.k === "banner" && Math.abs(d / n - 0.5) < 0.26) continue;
+        var p = pts[Math.round(d)];
+        items.push({ x: p[0], y: p[1], c: s.k === "lanterns" ? A.GLASS[(j + si) % A.GLASS.length] : ["#E8503F", "#F2C14A", "#4CBF73", "#4F97E8", "#F4EFE4", "#B86BE0"][(j + si) % 6], ph: rnd(0, 6.3) });
       }
       return { k: s.k, t: s.t, pts: pts, items: items, x0: Math.min(s.x0, s.x1), x1: Math.max(s.x0, s.x1), y0: Math.min(s.y0, s.y1), y1: Math.max(s.y0, s.y1) + s.sag + 16 };
     });
@@ -465,7 +458,6 @@
     strings.forEach(function (s) {
       if (s.k === "flags" || s.k === "banner") return;
       s.items.forEach(function (it, i) {
-        if (s.k === "days") { if (it.lit) add(it.x, it.y + 6, it.today ? 22 : 14, A.rgb(it.c), "on", { g: it.today ? 1 : 0.8, item: it }); return; }
         if (s.k === "bulbs" && i % 3) return;
         add(it.x, it.y + 3, s.k === "bulbs" ? 9 : 14, A.rgb(s.k === "bulbs" ? "#FFE7A0" : it.c), "on", { g: s.k === "bulbs" ? 0.8 : 0.7, item: it });
       });
@@ -484,6 +476,8 @@
     G.houses.forEach(function (b) {
       if (b.cafe) looks.push({ id: "cafe", r: [b.x + b.shop.x, b.base - 40, b.shop.w, 40], stand: [b.x + b.shop.x + b.shop.w / 2, b.base + 16] });
     });
+    // things to tap that change with the days (the dark end of درب الفوانيس, its lit tiles): { id, r, stand } or a list
+    if (!RM) (WD.LOOKZ || []).forEach(function (f) { [].concat(f(day, time) || []).forEach(function (z) { var st = { x: z.stand[0], y: z.stand[1] }; snap(st); looks.push({ id: z.id, r: z.r, stand: [st.x, st.y] }); }); });
   }
 
   // soft leaf shadows on the ground under the big trees
@@ -2060,12 +2054,6 @@
           rect(lx, y + 1, 1, 1, "#8A6224"); rect(lx - 1, y + 2, 3, 1, "#C8963E");
           rect(lx - 1, y + 3, 3, 3, lightsOn > 0.3 ? A.lt(c, 0.35) : c); rect(lx, y + 4, 1, 1, A.lt(c, 0.6));
           rect(lx - 1, y + 6, 3, 1, "#8A6224");
-        } else if (s.k === "days") { // the lantern of the days: one more lit for every day of Ramadan
-          var dx = x + Math.round(sw * 0.8), lit = it.lit, gc = lit ? it.c : "#4A4458", br = lit ? "#C8963E" : "#7A6A58", brd = lit ? "#8A6224" : "#5A4E44";
-          rect(dx, y, 1, 2, brd); rect(dx - 1, y + 2, 3, 1, br); rect(dx - 2, y + 3, 5, 1, brd);
-          rect(dx - 2, y + 4, 5, 4, lit && lightsOn > 0.3 ? A.lt(gc, 0.4) : gc); rect(dx - 1, y + 5, 1, 2, lit ? A.lt(gc, 0.65) : "#6A6276"); rect(dx, y + 4, 1, 4, brd);
-          rect(dx - 2, y + 8, 5, 1, brd); rect(dx - 1, y + 9, 3, 1, br); rect(dx, y + 10, 1, 1, brd);
-          if (it.today) { var pulse = 0.5 + 0.5 * Math.sin(T * 3); ctx.globalAlpha = 0.25 + 0.4 * pulse; rect(dx - 3, y + 3, 7, 6, "#FFF0B0"); ctx.globalAlpha = 1; }
         } else rect(x, y + 1, 1, 1, lightsOn > 0.3 ? "#FFF2C0" : "#E8E0D0");
       });
     });
@@ -2223,6 +2211,7 @@
     if (buddy && !(O && O.title) && !player.hidden) list.push({ y: buddy.st === "shoulder" ? player.y + 0.3 : buddy.y + (buddy.z > 10 ? 40 : 0), bd: 1 });
     list.sort(function (a, b) { return a.y - b.y; });
     list.forEach(function (o) { if (o.s) o.s.draw(); else if (o.a) drawActor(o.a); else if (o.c) drawCat(o.c); else if (o.p) drawPigeon(o.p); else if (o.q) drawPickup(o.q); else if (o.bd) drawBuddy(); else drawBall(); });
+    if (!RM) (WD.OVER || []).forEach(function (f) { f(RA()); }); // over the people: the dark of درب الفوانيس and its lit lanterns
     drawCanopies(dt);
     drawStrings();
     if (RM && RM.over) RM.over(RA());

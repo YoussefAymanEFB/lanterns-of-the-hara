@@ -271,11 +271,14 @@
   };
 
   /* ---------------- the kids' mural wall ---------------- */
+  // A real wall: a stone coping you see from above, a pillar at each end with its cap, plastered faces, and the
+  // kids' painting on the plaster. The painted panel keeps its old coordinates; the wall grew around it.
   PROPS.mural = function (o) {
     var w = o.w || 80, h = 34;
-    return sprite(w, h, function (P) {
+    var c = cv(w + 4, h + 8), Q = Pt(c), R0 = rng(w + 11);
+    var inner = sprite(w, h, function (P) {
       var R = rng(w + 3);
-      P.r(0, 2, w, h - 2, "#E8D6B4"); P.r(0, 2, w, 2, "#F4E6C8"); P.r(0, 4, w, 1, "#C9B08A");
+      P.r(0, 2, w, h - 2, "#E8D6B4"); P.r(0, 2, w, 2, "#E8D6B4"); P.r(0, 4, w, 1, "#E8D6B4");
       // the painted panel: a night sky, a big crescent, lanterns, kids
       P.r(4, 6, w - 8, h - 10, "#2C3A7A");
       for (var y = 6; y < h - 4; y++) P.r(4, y, w - 8, 1, mix("#2C3A7A", "#6A4A8A", (y - 6) / (h - 10)));
@@ -291,6 +294,18 @@
       // chipped paint
       P.dots(0, 2, w, h - 2, ["#D8C29C", "#B89A74"], w / 3 | 0, R);
     });
+    Q.img(inner, 2, 4);
+    Q.r(0, 2, 6, h + 5, "#D8C29A"); Q.r(w - 2, 2, 6, h + 5, "#CDB68E"); // the end pillars
+    Q.r(0, 2, 6, 1, "#F4E6C8"); Q.r(w - 2, 2, 6, 1, "#EADBB8"); Q.r(5, 3, 1, h + 4, "#B89E78"); Q.r(w + 3, 3, 1, h + 4, "#A88E68");
+    Q.r(0, 0, 6, 3, "#C9B08A"); Q.r(0, 0, 6, 1, "#F0E2C2"); Q.r(w - 2, 0, 6, 3, "#C9B08A"); Q.r(w - 2, 0, 6, 1, "#F0E2C2"); // their caps
+    Q.r(6, 3, w - 8, 3, "#F0E2C2"); Q.r(6, 3, w - 8, 1, "#FFF4DC"); Q.r(6, 6, w - 8, 1, "#B89E78"); // the coping, seen from above
+    for (var cx = 10; cx < w - 4; cx += 9) Q.p(cx, 4, "#D8C6A2");
+    Q.r(6, h + 4, w - 8, 2, "#B39A76"); Q.dots(6, h + 3, w - 8, 3, ["#C8B08A", "#A88E6C"], w / 3 | 0, R0); // the plinth, worn
+    outline(c, 0.5);
+    var o2 = cv(c.width, c.height + 3), S = Pt(o2);
+    S.r(2, c.height - 1, c.width - 2, 3, "rgba(46,24,52,0.22)"); // its shade on the dirt
+    S.img(c, 0, 0);
+    return o2;
   };
 
   /* ---------------- goals of stones, an old tyre ---------------- */

@@ -3,3 +3,6 @@
 artifact.html
 # Original generated sheets (large); the game uses the cut versions in assets/scenes and assets/faces
 assets/raw/
+
+# Playwright MCP logs from testing
+.playwright-mcp/

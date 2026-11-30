@@ -41,6 +41,29 @@ HARA.worldEpisodes[1] = {
       { t: "{ودّي|ودّي} له الرغيفين", done: "at_steps" }] }
   ],
 
+  // The end of the day, in درب الفوانيس below the kids' lot (js/hara-darb.js): Nourah hangs the first lantern of the
+  // month over the tile she painted of Saber, and the dark goes back a step. The rest of the lane stays dark.
+  lanternStage: [["spawn", "nourah", "nourah+l", 346, 772, 1]],
+  lantern: [
+    ["wait", 500],
+    "تحت قوس الدرب، نورة {مستنياك|مستنياكي}، وفانوسها في إيدها.",
+    ["face", "nourah", "me"],
+    { who: "nourah", t: "«{تعالى|تعالي} بسرعة! أول فانوس في الدرب لازم ينوّر الليلة.»" },
+    ["face", "nourah", 1],
+    "شبّت على صوابع رجليها، وولّعت الفانوس المتعلّق من شمعة فانوسها.",
+    ["jump", "nourah", 450],
+    ["darbLight"],
+    ["cam", "nourah+me", 2.3, 700], ["face", "nourah", "me"], ["emote", "nourah", "♪", 400],
+    { who: "nourah", t: "«{شفت|شفتي} البلاطة؟ ده عم صابر! أنا اللي راسماه.»" },
+    { who: "me", t: "«شبهه بجد… حتى الضحكة.»" },
+    { who: "nourah", t: "«الحاجة نعمات بتقول زمان، كل ليلة في رمضان، الحارة كانت بتعلّق فانوس هنا فوق صورة حد اتساعد في اليوم ده. لحد ما الدرب كله ينوّر.»" },
+    { who: "me", t: "«وآخر الدرب فيه إيه؟»" },
+    ["face", "nourah", 2], ["face", "me", 2],
+    ["cam", [204, 748], 1.6, 2800],
+    { who: "nourah", t: "«محدش فاكر! بتقول اللي هينوّر التلاتين… هيشوف.»" },
+    "فانوس واحد نوّر. وبعده، الدرب ضلمة كحل… لسه تسعة وعشرين."
+  ],
+
   nodes: {
 
     /* ---------- 1 · HOME ---------- */

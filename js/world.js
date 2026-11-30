@@ -5,8 +5,8 @@
   is a scene in the world, written in episodes/wNN.js. People walk in, turn, react; the camera moves in close;
   the words come in a dialogue box with the speaker's portrait. Between scenes you walk the hara yourself.
   Choices are asked in the dialogue box, or by walking to one of the places. Giving opens a small card in the
-  world, and the money goes through COH (js/coh-bridge.js). The day ends with its lantern lighting up over the
-  hara, and a page of your day.
+  world, and the money goes through COH (js/coh-bridge.js). The day ends with its lantern lighting up in
+  درب الفوانيس (js/hara-darb.js), and a page of your day.
 
   Scene lines (episodes/wNN.js):
     "words"                                narration, no portrait
@@ -195,6 +195,7 @@
       h("h2", { "class": "wl-h", text: "فوانيس الحارة" }),
       h("p", { "class": "wl-k", text: T(inStory ? "الحكاية بتتحفظ لوحدها. لما {ترجع|ترجعي} {هتكمّل|هتكمّلي} من نفس المشهد." : "الحارة {مستنياك|مستنياكي}.") }),
       h("button", { type: "button", "class": "wl-btn", text: "ارجع للحارة", onclick: closeSheet }),
+      h("p", { "class": "wl-darb" }, ["درب الفوانيس: ", h("b", { text: ar(H.darbLit()) + " من ٣٠" }), H.darbLit() ? " فانوس منوّر." : T(" فانوس منوّر. كل يوم {تساعد|تساعدي} فيه حد، فانوس بينوّر.")]),
       walkSwitch(),
       h("p", { "class": "wl-k wl-small", text: T("لو {عايز|عايزة} الحكاية بس من غير لف في الحارة، {شغّل|شغّلي} المشي التلقائي: {دوس|دوسي} على السهم الدهبي ويوديك على المهمة على طول.") }),
       PREVIEW && MAP.isOpen() ? h("button", { type: "button", "class": "wl-btn ghost", text: "غيّر الوقت · " + (CLOCKS[MAP.time()] || ""), onclick: nextTime }) : null,
@@ -412,6 +413,7 @@
       case "flash": C.flash(c[1], c[2]); break;
       case "shake": C.shake(c[1], c[2]); break;
       case "burst": C.burst(c[1], c[2], c[3]); break;
+      case "darbLight": p = lightLantern(); break; // the day's lantern lights in درب الفوانيس (endDay)
       // someone already in view walks to their place; behind a fade, or out of sight, they're simply there
       case "spawn": p = C.stage(c[1], c[2], c[3], c[4], c[5], c[6], C.dark()); break;
       case "gone": C.gone(c[1]); break;
@@ -535,8 +537,22 @@
     btn.addEventListener("keyup", function (e) { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); cancel(); } });
   }
 
-  /* ---------------- the end of a day: its lantern lights up over the hara ---------------- */
-  function lanternAt(n) { var t = (n - 0.5) / 30; return [353 + 223 * t, 168 + 28 * t + 80 * t * (1 - t) + 6]; }
+  /* ---------------- the end of a day: its lantern lights up in درب الفوانيس ---------------- */
+  // The lane below the kids' lot (js/hara-darb.js) has thirty niches. Each finished day hangs a lantern over one,
+  // above a tile the kids painted of whoever was helped, and its light pushes the dark back a little further down
+  // the lane. ep.lanternStage places the cast while the screen is dark; ep.lantern plays the moment, with
+  // ["darbLight"] where the lantern lights (without one, it just lights).
+  // How many are lit: the days you've finished (a preview of day N counts the days before it).
+  H.darbLit = function () { var n = Object.keys(S.done).length; return URL_DAY ? Math.max(n, URL_DAY - 1) : n; };
+  var lightingDay = 0;
+  function lightLantern() {
+    var D = H.darb;
+    if (!D || D.lit() >= lightingDay) return Promise.resolve();
+    var N = D.niche(lightingDay);
+    D.release(); MAP.rebuild();
+    audio.chime(); C.burst("twinkle", [N.cx, N.cy], 16);
+    return wait(1100);
+  }
   function endDay() {
     var ep = EP, run = S.run, gifts = (run.gifts || []).slice(), log = run.log.slice();
     var total = gifts.reduce(function (a, g) { return a + (g.status === "paid" ? g.price : 0); }, 0);
@@ -545,18 +561,22 @@
     S.run = null;
     save();
     COH.track("episode_complete", { episode: ep.id, options: gifts.map(function (g) { return g.key; }), total: total });
-    var L = lanternAt(ep.day);
+    var D = H.darb, N = D ? D.niche(ep.day) : { cx: 300, cy: 330 };
+    lightingDay = ep.day;
+    if (D) D.hold(ep.day - 1); // today's lantern stays dark until it's lit on screen
     return C.fade(1, 900).then(function () {
-      return C.go("hara", [300, 340, 1], { keepDark: true });
+      return C.go("hara", D ? [D.entry[0], D.entry[1], 2] : [300, 340, 1], { keepDark: true });
     }).then(function () {
       C.time("night", true); C.repopulate();
-      C.cam({ on: [L[0], L[1] + 20], zoom: 1.3, ms: 0 });
-      return C.fade(0, 1200);
-    }).then(function () { return C.cam({ on: [L[0], L[1] + 4], zoom: 2.4, ms: 2600 }); }).then(function () {
-      audio.chime(); C.burst("twinkle", L, 14); C.burst("confetti", L, 10);
-      setTimeout(function () { audio.music("end"); }, 600);
-      return C.card({ k: "اليوم " + ar(ep.day), t: ep.endTitle, ms: 3400 });
-    }).then(function () { journal(ep, S.done[ep.id], false); });
+      C.cam({ on: [N.cx - 4, 754], zoom: 2.2, ms: 0 });
+      return lines(ep.lanternStage || []);
+    }).then(function () { return C.fade(0, 1200); })
+      .then(function () { return lines(ep.lantern || [["wait", 700], ["darbLight"]]); })
+      .then(lightLantern)
+      .then(function () {
+        setTimeout(function () { audio.music("end"); }, 300);
+        return C.card({ k: "اليوم " + ar(ep.day), t: ep.endTitle, ms: 3400 });
+      }).then(function () { journal(ep, S.done[ep.id], false); });
   }
   function journal(ep, rec, fromMenu) {
     var gifts = rec.gifts || [], total = rec.total || 0, free = total === 0;
@@ -577,6 +597,7 @@
       h("h2", { "class": "wl-h", text: ep.endTitle }),
       h("p", { "class": "wl-j-sec", text: "حكايتك النهارده" }), recap,
       giftCard, share,
+      h("p", { "class": "wl-darb" }, ["درب الفوانيس: ", h("b", { text: ar(Object.keys(S.done).length) + " من ٣٠" }), T(" فانوس منوّر. لما التلاتين ينوّروا، {هتشوف|هتشوفي} آخره.")]),
       h("p", { "class": "wl-counter" }, ["الليلة في الحارة: ", h("b", { text: ar(SAMPLE_COUNTER) }), " جار اتساعدوا ", h("span", { text: "(رقم تجريبي)" })]),
       next,
       h("button", { type: "button", "class": "wl-btn", text: fromMenu ? "ارجع للحارة" : "امشي في الحارة بالليل", onclick: function () { if (fromMenu) closeSheet(); else freeRoam(false); } }),

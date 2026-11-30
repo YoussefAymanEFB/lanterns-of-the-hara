@@ -3,7 +3,7 @@
    Three-quarter view: every building faces south and you see its roof above the front wall.
 
    The hara is a ring of small places, each with its own ground, light, sound and people:
-     ساحة الجامع   the mosque square: limestone, palms, the sabil, the mercy table, the lantern of the days
+     ساحة الجامع   the mosque square: limestone, palms, the sabil, the mercy table
      سوق الحارة    the market lane: ful cart, koshari, kebab smoke, fruit and dates under awnings
      فرن عم حسن    the bakery: the oven's glow, bread cooling in palm trays, the queue
      قهوة الحارة   the café under the old sycamore, with the kiosk on the corner
@@ -66,7 +66,7 @@
     // neighbours who pass by
     w1: { skin: SK.fair, head: { kind: "hijab", c: "#8E5AA8" }, top: { kind: "robe", c: "#5A4A7A" } },
     w2: { skin: SK.tan, head: { kind: "hijab", c: "#F2C14A" }, top: { kind: "robe", c: "#3E78C2" } },
-    w3: { skin: SK.mid, head: { kind: "khimar", c: "#6A3A4A" }, top: { kind: "robe", c: "#6A3A4A" } },
+    w3: { skin: SK.mid, head: { kind: "khimar", c: "#3A5A4E" }, top: { kind: "robe", c: "#3A5A4E" } }, // (green, so she isn't Om Soad's twin from behind)
     w4: { skin: SK.deep, head: { kind: "hijab", c: "#3F9A62" }, top: { kind: "robe", c: "#C8B07A" } },
     m1: { skin: SK.tan, hair: { style: "short", c: "#2B1F26" }, top: { kind: "shirt", c: "#C9773E" }, legs: "#3D4266", mus: "#2B1F26" },
     m2: { build: "thin", skin: SK.deep, hair: { style: "grey", c: "#8A8480" }, head: { kind: "taqiyah" }, top: { kind: "robe", c: "#B9A88A" }, beard: "#D8D2C8" },
@@ -76,7 +76,11 @@
     k1: { kid: true, skin: SK.deep, hair: { style: "short", c: "#1F1619" }, top: { kind: "tee", c: "#3F9A62" }, legs: "#E8E2D6", shoes: "#2A2224" },
     k2: { kid: true, skin: SK.fair, hair: { style: "braids", c: "#2B1F26" }, top: { kind: "dress", c: "#F2C14A" }, shoes: "#D8473C" },
     k3: { kid: true, skin: SK.tan, hair: { style: "curly", c: "#2B1F26" }, top: { kind: "tee", c: "#3E78C2" }, legs: "#2A2234", shoes: "#F2F0EA" },
-    k4: { kid: true, skin: SK.mid, head: { kind: "hijab", c: "#E86AA0" }, top: { kind: "dress", c: "#4CBF73" }, shoes: "#F2F0EA" }
+    k4: { kid: true, skin: SK.mid, head: { kind: "hijab", c: "#E86AA0" }, top: { kind: "dress", c: "#4CBF73" }, shoes: "#F2F0EA" },
+    // the mercy table's volunteers, and a grandmother who waits for maghrib in the square
+    vol1: { build: "thin", skin: SK.tan, hair: { style: "curly", c: "#2B1F26" }, top: { kind: "tee", c: "#3F8F7A" }, apron: "#F1EDE4", legs: "#3A3550", shoes: "#F2F0EA" },
+    vol2: { build: "fat", skin: SK.mid, hair: { style: "grey", c: "#A8A29A" }, head: { kind: "taqiyah", c: "#F1EDE4" }, top: { kind: "robe", c: "#B8A27A" }, mus: "#A8A29A", shoes: "#4A3328" },
+    w7: { skin: SK.tan, head: { kind: "khimar", c: "#4A3A5A" }, top: { kind: "robe", c: "#4A3A5A" }, glasses: true, shoes: "#3A2A26" }
   };
 
   /* ================= colours ================= */
@@ -395,6 +399,8 @@
   }
   function roofBand(P, b, x, y, w, h, R) {
     concreteRoof(P, x, y, w, h, b.Wc, R, { front: true });
+    // where the back of the roof meets the street behind it: a dark lip, so the roof reads as high up, not as a patch of ground
+    P.r(x, y - 1, w, 1, "rgba(24,12,28,0.45)"); P.r(x, y - 2, w, 1, "rgba(24,12,28,0.2)");
     if (R() < 0.4 && h > 20) {
       [x + 3, x + w - 9].forEach(function (px) {
         P.r(px, y + 6, 6, 7, "#B8674A"); P.r(px, y + 6, 6, 1, "#D9876A"); P.r(px + 4, y + 7, 2, 6, "#8C4A37"); P.r(px, y + 9, 6, 1, "#E2C9A6");
@@ -519,7 +525,7 @@
   /* ================= the mosque and its minaret ================= */
   var MOSQUE = { x: 148, w: 192, fh: 100, base: 236 };
   function paintMosque() {
-    var m = MOSQUE, w = m.w, HEAD = 62, rh = 20, fh = m.fh, h = HEAD + rh + fh;
+    var m = MOSQUE, w = m.w, HEAD = 66, rh = 20, fh = m.fh, h = HEAD + rh + fh;
     var c = cv(w, h), P = Pt(c), R = rng(77), top = HEAD + rh, base = h;
     var out = { win: [], glow: [], fire: [], tv: [], signs: [], decor: [], steam: [] };
     var cream = "#ECDDBB", rose = "#D69A82", creamS = "#CDB892", roseS = "#B47A66";
@@ -527,13 +533,26 @@
     var dcx = 124;
     P.r(dcx - 24, HEAD - 6, 48, 20, cream); P.r(dcx - 24, HEAD - 6, 48, 1, "#F6ECD4"); P.r(dcx + 16, HEAD - 5, 8, 19, creamS);
     for (var dw = dcx - 20; dw < dcx + 20; dw += 8) { P.r(dw, HEAD - 2, 3, 8, "#3A2838"); P.r(dw, HEAD - 3, 3, 1, "#F6ECD4"); }
-    P.el(dcx - 22, HEAD - 46, 44, 48, cream);
-    for (var zy = 0; zy < 42; zy += 4) for (var zx = -22; zx < 22; zx += 4) { var px = dcx + zx + ((zy / 4) % 2 ? 2 : 0), py = HEAD - 44 + zy; P.p(px, py, rose); P.p(px + 1, py + 1, rose); }
-    P.el(dcx + 4, HEAD - 42, 16, 40, "rgba(120,70,80,0.22)");
-    P.el(dcx - 16, HEAD - 42, 9, 15, "rgba(255,250,235,0.35)");
-    P.r(dcx - 1, HEAD - 54, 2, 9, "#C8963E"); P.el(dcx - 2, HEAD - 51, 4, 4, "#F2C76C");
-    P.p(dcx - 2, HEAD - 58, "#F2C76C"); P.p(dcx - 1, HEAD - 59, "#F2C76C"); P.p(dcx, HEAD - 59, "#F2C76C"); P.p(dcx + 1, HEAD - 58, "#F2C76C"); P.p(dcx - 2, HEAD - 57, "#F2C76C");
-    out.dome = { x: dcx, y: HEAD - 22 };
+    // the dome: carved stone in zigzag bands, the way the old Mamluk domes of Cairo are, lit from the left
+    var DT = HEAD - 50, DB = HEAD - 5, DR = 21, TONES = ["#FBF1DA", "#EDDDBB", "#D9C49E", "#BFA27E", "#9E8064"];
+    for (var y3 = DT; y3 < DB; y3++) {
+      var t3 = (y3 - DT) / (DB - DT), hw3 = DR * Math.pow(Math.max(0, 1 - Math.pow(1 - t3, 1.7)), 0.55);
+      if (hw3 < 0.6) continue;
+      var xa3 = Math.round(dcx - hw3), xb3 = Math.round(dcx + hw3);
+      P.r(xa3 - 1, y3, xb3 - xa3 + 2, 1, "#7A6250"); // its edge
+      for (var x3 = xa3; x3 < xb3; x3++) {
+        var u3 = Math.max(-1, Math.min(1, (x3 + 0.5 - dcx) / hw3)), lit3 = 0.62 - 0.55 * u3 - 0.25 * (1 - t3) * (u3 > 0 ? 1 : 0) + (t3 > 0.92 ? -0.25 : 0);
+        var k3 = lit3 > 0.95 ? 0 : lit3 > 0.55 ? 1 : lit3 > 0.15 ? 2 : lit3 > -0.25 ? 3 : 4;
+        var ph3 = Math.asin(u3) / (Math.PI / 2) * 6, zig3 = Math.abs(((ph3 % 2) + 2) % 2 - 1) * 3;
+        if (((y3 - DT + Math.round(zig3)) % 6) === 0 && t3 > 0.08) k3 = Math.min(4, k3 + 1); // the carved line
+        else if (((y3 - DT + Math.round(zig3)) % 6) === 1 && t3 > 0.08 && k3 > 0) k3 -= 1;    // the lit lip under it
+        P.p(x3, y3, TONES[k3]);
+      }
+    }
+    P.el(dcx - 15, DT + 9, 6, 9, "rgba(255,252,240,0.45)"); // a soft gleam
+    P.r(dcx - 1, HEAD - 58, 2, 9, "#C8963E"); P.el(dcx - 2, HEAD - 55, 4, 4, "#F2C76C");
+    P.p(dcx - 2, HEAD - 62, "#F2C76C"); P.p(dcx - 1, HEAD - 63, "#F2C76C"); P.p(dcx, HEAD - 63, "#F2C76C"); P.p(dcx + 1, HEAD - 62, "#F2C76C"); P.p(dcx - 2, HEAD - 61, "#F2C76C");
+    out.dome = { x: dcx, y: HEAD - 26 };
     for (var y = top; y < base; y++) P.r(0, y, w, 1, ((y - top) % 12) < 6 ? cream : rose);
     for (var y2 = top; y2 < base; y2++) P.r(w - 3, y2, 3, 1, ((y2 - top) % 12) < 6 ? creamS : roseS);
     P.dots(0, top, w, fh, ["#F6ECD4", "#C9B08A"], 300, R);
@@ -689,6 +708,21 @@
     P.p(x + 60, y - 4, yl); P.p(x + 60, y + 7, yl); P.p(x + 54, y + 2, yl); P.p(x + 65, y + 2, yl);
     P.map(x + 68, y + 6, [".p.p.", "ppppp", ".ppp.", "..p.."], { p: p });
   }
+  // The alley between the kebab shop and the bakery is the square's own paving running on south between the two
+  // buildings (seen from above, it's ground like the rest, not a wall): the same slabs, the shade of both walls
+  // deepening as it goes, a wet patch, weeds at the foot of the walls.
+  function alleyFloor(P, x0, y0, w, h, R) {
+    slabs(P, x0, y0, w, h, R);
+    for (var i = 0; i < h; i++) {
+      var k = Math.min(1, i / 40);
+      P.r(x0, y0 + i, w, 1, "rgba(40,22,46," + (0.14 * k).toFixed(3) + ")");
+      P.r(x0, y0 + i, 4, 1, "rgba(40,22,46," + (0.16 * k).toFixed(3) + ")");
+      P.r(x0 + w - 3, y0 + i, 3, 1, "rgba(40,22,46," + (0.12 * k).toFixed(3) + ")");
+    }
+    P.el(x0 + 8, y0 + 44, 12, 4, "rgba(70,90,110,0.16)"); // a wet patch where someone washed their step
+    tufts(P, x0 + 1, x0 + 4, y0 + 30, R, 2); tufts(P, x0 + w - 4, x0 + w - 1, y0 + 50, R, 2);
+    leaves(P, x0 + 2, y0 + 6, w - 4, h - 10, R, 6);
+  }
   function stepsDown(P, x, y, w, n) { // stone steps going down to the south
     for (var s = 0; s < n; s++) { var yy = y + s * 5; P.r(x, yy, w, 5, s % 2 ? "#D2BE9A" : "#DECAA6"); P.r(x, yy, w, 1, "#F2E4C6"); P.r(x, yy + 4, w, 1, "#A8906C"); }
   }
@@ -779,19 +813,24 @@
     ROOFS.wins = []; ROOFS.coops = []; ROOFS.laundry = [];
     // the rooftops to the south fill in behind everything first
     rooftops(P, 0, 176, 742, HGT, R);
-    rooftops(P, 176, 384, 724, HGT, R);
+    rooftops(P, 176, 384, 800, HGT, R); // (درب الفوانيس runs along the top of these, js/hara-darb.js)
     rooftops(P, 384, W, 838, HGT, R);
     // the mosque square: slabs, a patterned border, the inlaid star
-    slabs(P, 0, 236, W, 130, R);
+    // (the square runs on behind the market roofs and the bakery, so no bare earth shows between them)
+    slabs(P, 0, 236, W, 172, R);
     for (var bx = 0; bx < W; bx += 6) { P.r(bx, 240, 6, 5, (bx / 6) % 2 ? "#C66E47" : "#3F8C8C"); P.p(bx + 2, 242, "#F2E6C8"); P.p(bx + 3, 242, "#F2E6C8"); }
     star(P, MOSQUE.x + MOSQUE.w / 2, 296);
+    // a low stone step runs along the whole front of the mosque: where people sit and wait for maghrib
+    P.r(MOSQUE.x + 3, 236, MOSQUE.w - 6, 7, "#DCC9A6"); P.r(MOSQUE.x + 3, 236, MOSQUE.w - 6, 1, "#F6EBD2"); P.r(MOSQUE.x + 3, 241, MOSQUE.w - 6, 1, "#B9A27E");
+    P.r(MOSQUE.x + 3, 242, MOSQUE.w - 6, 1, "#A08A68"); P.r(MOSQUE.x + 3, 243, MOSQUE.w - 6, 2, "rgba(40,22,46,0.16)");
+    P.r(MOSQUE.x + 3, 236, 2, 7, "#C9B48E"); P.r(MOSQUE.x + MOSQUE.w - 5, 236, 2, 7, "#B9A27E");
+    for (var mj = MOSQUE.x + 14; mj < MOSQUE.x + MOSQUE.w - 8; mj += 17) P.r(mj, 237, 1, 4, "#C9B48E");
     var sx = MOSQUE.x + (MOSQUE.w >> 1) - 30, sw = 60;
     for (var s = 0; s < 3; s++) { P.r(sx - s * 3, 236 + s * 4, sw + s * 6, 4, s % 2 ? "#DCC9A6" : "#E8D8B8"); P.r(sx - s * 3, 236 + s * 4, sw + s * 6, 1, "#F6EBD2"); P.r(sx - s * 3, 236 + s * 4 + 3, sw + s * 6, 1, "#B9A27E"); }
     // the alley under the arch: dark old setts
-    setts(P, 192, 352, 30, 124, R, 0.45);
-    P.r(192, 352, 2, 124, "rgba(40,22,46,0.3)"); P.r(219, 352, 3, 124, "rgba(40,22,46,0.2)");
+    alleyFloor(P, 192, 412, 30, 66, R); // (rows line up with the square's, which reach 411)
     // the market lane: worn cobbles, straw, a puddle by the ful cart, peel and crushed mint
-    setts(P, 0, 470, 196, 90, R, 0.15, "#C9A878");
+    setts(P, 0, 470, 196, 98, R, 0.15, "#C9A878");
     P.dots(0, 480, 196, 70, ["#E8C870", "#D8B050", "#F08A2A", "#6AAA4A"], 70, R);
     P.el(46, 540, 22, 6, "#8FA6B0"); P.el(49, 541, 14, 3, "#B6CCD4"); P.p(52, 541, "#E8F2F6");
     P.el(150, 482, 34, 7, "rgba(40,30,30,0.16)");
@@ -800,7 +839,7 @@
     P.dots(220, 494, 130, 40, ["#EFE6D6", "#F6F0E4", "#E6DCC8"], 220, R);
     P.el(240, 500, 90, 26, "rgba(246,240,228,0.35)");
     // under the sycamore: packed earth with fallen leaves, the café's tiled terrace
-    earth(P, 356, 340, 220, 200, R, "#C8A47A");
+    earth(P, 356, 340, 220, 222, R, "#C8A47A"); // down to the roofs of Saber's yard
     cementTiles(P, 392, 452, 184, 64, R);
     P.r(392, 516, 184, 2, "#A89474"); P.r(392, 518, 184, 2, "rgba(40,22,46,0.16)");
     leaves(P, 300, 380, 150, 150, R, 260);
@@ -836,7 +875,7 @@
     // manholes
     [[90, 512], [300, 548], [470, 690], [120, 720]].forEach(function (m) { P.el(m[0], m[1], 10, 5, "#7E7468"); P.el(m[0] + 1, m[1] + 1, 8, 3, "#968A7C"); P.r(m[0] + 2, m[1] + 2, 6, 1, "#7E7468"); });
     // the houses to the south are tall: the street at their feet lies in their shade
-    [[0, 176, 742], [176, 384, 724]].forEach(function (e) {
+    [[0, 176, 742]].forEach(function (e) {
       for (var i = 1; i <= 14; i++) P.r(e[0], e[2] - 2 - i, e[1] - e[0], 1, "rgba(44,24,50," + (0.3 * Math.pow(1 - i / 15, 1.6)).toFixed(3) + ")");
     });
     return c;
@@ -899,7 +938,7 @@
   // light: [dx, dy, rgb, radius]. days: { from, to }. canopy: drawn over people. place: the place it belongs to.
   var PROPS = [
     // ---- the mosque square ----
-    { k: "tent", o: { w: 116 }, x: 4, y: 268, block: [116, 6] },
+    { k: "tent", o: { w: 116 }, x: 4, y: 268, block: [116, 6], sign: { dx: 58, dy: -35.5, t: "مائدة الرحمن", h: 6, fg: "#FFD98A" } },
     { k: "iftarTable", o: { w: 96 }, x: 12, y: 300, block: [96, 10], id: "table1" },
     { k: "iftarTable", o: { w: 96 }, x: 12, y: 330, block: [96, 10], id: "table2" },
     { k: "fanousStall", x: 132, y: 300, block: [44, 6], light: "own" },
@@ -936,7 +975,7 @@
     { k: "sacks", o: { cat: true }, x: 342, y: 524, block: [18, 4], look: "kitten" },
     { k: "bicycle", x: 200, y: 548, block: [24, 4] },
     { k: "qatayefStall", x: 248, y: 562, block: [40, 6], days: { from: DAYS.omyoussefStall }, steam: [10, -22], light: [20, -14, [255, 200, 130], 26] },
-    { k: "mural", o: { w: 82 }, x: 196, y: 578, block: [82, 5], look: "mural", sign: { dx: 41, dy: -5, t: "رمضان كريم", h: 6, fg: "#FFE08A" } },
+    { k: "mural", o: { w: 82 }, x: 194, y: 581, block: [82, 5], look: "mural", sign: { dx: 43, dy: -12, t: "رمضان كريم", h: 6, fg: "#FFE08A" } },
     { k: "lowWall", o: { w: 34, h: 18, pots: true }, x: 312, y: 578, block: [34, 5] },
     // ---- the café under the sycamore ----
     { k: "bigTrunk", x: 338, y: 504, block: [16, 6], look: "tree" },
@@ -960,7 +999,7 @@
     { k: "smallTrunk", x: 336, y: 600, block: [10, 4] },
     { k: "smallCanopy", o: { w: 74, h: 52 }, x: 310, y: 578, canopy: true, sway: true },
     { k: "bench", x: 236, y: 716, block: [26, 4] },
-    { k: "lamp", x: 352, y: 718, block: [6, 3], light: [5, -40, [255, 214, 140], 56] },
+    { k: "lamp", x: 286, y: 712, block: [6, 3], light: [5, -40, [255, 214, 140], 56] },
     { k: "swing", x: 270, y: 640, block: [36, 5], days: { from: DAYS.eid }, sway: true },
     { k: "balloons", x: 220, y: 616, block: [8, 3], days: { from: DAYS.eid }, sway: true },
     // ---- home ----
@@ -998,11 +1037,12 @@
     { k: "bigLantern", x: 444, y: 820, block: [14, 5], light: [11, -26, [255, 200, 120], 46], days: { from: DAYS.gardenGreen } }
   ];
 
-  // strings across the places: flags, lanterns, bulbs, a banner. "days" is the lantern of the days.
+  // strings across the places: flags, lanterns, bulbs. (The month's thirty lanterns hang in درب الفوانيس, js/hara-darb.js.)
   var STRINGS = [
-    { k: "banner", x0: 0, y0: 196, x1: 148, y1: 192, sag: 10, t: "رمضان كريم" },
-    { k: "days", x0: 353, y0: 168, x1: 576, y1: 196, sag: 20 },
-    { k: "bulbs", x0: 353, y0: 70, x1: 148, y1: 150, sag: 14 },
+    { k: "bulbs", x0: 353, y0: 70, x1: 148, y1: 150, sag: 14 }, // a fan of lights from the minaret's top, the Ramadan way
+    { k: "bulbs", x0: 353, y0: 70, x1: 226, y1: 132, sag: 10 },
+    { k: "bulbs", x0: 353, y0: 70, x1: 470, y1: 128, sag: 12 },
+    { k: "lanterns", x0: 190, y0: 404, x1: 224, y1: 413, sag: 7 }, // across the alley, roof to roof
     { k: "flags", x0: 0, y0: 430, x1: 192, y1: 424, sag: 12 },
     { k: "lanterns", x0: 0, y0: 452, x1: 192, y1: 448, sag: 10 },
     { k: "bulbs", x0: 222, y0: 462, x1: 360, y1: 458, sag: 10 },
@@ -1040,7 +1080,7 @@
       pos: { asr: [0, 0, 0, "balcony"], pre: [0, 0, 0, "balcony"], maghrib: [0, 0, 0, "balcony"], night: [112, 674, 0, "sit"] },
       say: [
         { when: "night", if: "nemat", t: "«الكنافة اللي {جبتها|جبتيها} طلعت عسل! تسلم إيدك يا {name}.»" },
-        { when: "night", t: "«{تعالى اقعد|تعالي اقعدي} جنبي شوية يا {name}. الحارة بالليل ليها طعم تاني.»" },
+        { when: "night", t: "«{شفت|شفتي} درب الفوانيس اللي تحت ملعب العيال؟ زمان، كل ليلة في رمضان، كنا بنعلّق فيه فانوس… لحد ما ينوّر كله ليلة العيد. آخر مرة نوّر، كان الحاج عبده الله يرحمه ماسك إيدي.»" },
         { when: "maghrib", t: "«تقبّل الله يا {name}!»" },
         { if: "dodged", t: "«أنا {شايفاك|شايفاكي} من فوق على فكرة!»" },
         { if: "nemat&at_steps", t: "«صابر خد الرغيفين؟ ربنا يجبر بخاطرك يا {name}.»" },
@@ -1104,6 +1144,12 @@
     { cast: "kebabgi", name: "الكبابجي", at: [176, 484, 0], times: ["night"], say: ["«الطابور وصل للشارع! كفتة ولا كباب؟»"] },
     { cast: "fakahani", name: "عم عوض الفكهاني", at: [80, 538, 0], times: ["asr", "pre", "night"], hideAt: ["suhoor"], say: ["«البرتقال ده عسل! {خد|خدي} كيلو للفطار.»", "«الجوافة دي جاية من الغيط على طول.»"] },
     { cast: "w4", name: "أم هاني", at: [130, 540, 0], times: ["asr", "pre"], say: ["«بلح وقمر الدين وزبيب. كل حاجة للخشاف.»"] },
+    // the first mercy table of the month going up: Moamen carries the plates, Hagg Reda worries about the wobbly table
+    { cast: "vol1", name: "مؤمن", at: [18, 312, 3], hold: "plate", loop: [[18, 312, 3], [104, 312, 3], [104, 344, 2], [18, 344, 2]], pause: [0.8, 2], speed: 0.42, times: ["asr", "pre"],
+      say: ["«أول يوم مائدة! الأطباق دي كلها لازم تتحط قبل المدفع بربع ساعة.»", "«إمبارح كنا عشرين كرسي. النهارده هنبقى أربعين… والكراسي لسه عشرين.»"] },
+    { cast: "vol2", name: "الحاج رضا", at: [116, 304, 2], times: ["asr"], say: ["«الترابيزة دي بتعرج من السنة اللي فاتت. حطّينا تحت رجلها كرتونة… ربنا يستر على الشوربة.»", "«المائدة دي بقالها عشرين سنة. عمرها ما فضيت، ولا مرة.»"] },
+    { cast: "vol2", name: "الحاج رضا", at: [116, 304, 2], times: ["pre"], say: ["«التمر في النص، والمية على الأطراف! يلا يا مؤمن، المدفع مش هيستنانا.»"] },
+    { cast: "w7", name: "الحاجة زينب", at: [292, 341, 0, "sit"], times: ["asr"], say: ["«قاعدة أستنى المغرب هنا. البيت حرّ، والساحة فيها هوا وناس.»", "«أول يوم رمضان دايمًا طويل… وبعدين الأيام تجري.»"] },
     { cast: "fawzy", name: "عم فوزي الفوانيسي", at: [188, 300, 2], times: ["asr", "pre", "night"], say: ["«فانوس بالشمعة ولا بالحجارة؟ اللي بالحجارة بيغني كمان!»", "«ده فانوس جدي. مش للبيع.»"] },
     { cast: "bashir", name: "عم بشير", at: [384, 530, 0], behind: [517, 534.5], times: ["asr", "pre", "maghrib", "night"], say: ["«عندي كل حاجة: لبان، بسكوت، كارت شحن، وحكايات ببلاش.»", "«{خد|خدي} مصاصة للفطار. هدية من عم بشير.»"] },
     { cast: "maalem", name: "المعلم سعيد", at: [468, 464, 0], times: ["asr", "pre"], say: ["«الكنكة مستنية المدفع! {اقعد|اقعدي} {يا بطل|يا ست البنات}.»", "«التلفزيون ده شاف ماتشات أكتر من أي حد في الحارة.»"] },
@@ -1119,7 +1165,7 @@
     { cast: "k4", name: "هنا", at: [206, 672, 3, "sit"], times: ["asr", "pre"], say: ["«أنا الحَكَم! الجون ده تسلل!»"] },
     { cast: "k1+l", name: "زياد", at: [236, 664, 3], times: ["night"], hideAt: ["suhoor"], say: ["«وحوي يا وحوي، إيوحا!»", "«{تعالى|تعالي} نلف الحارة بالفوانيس!»"] },
     { cast: "k2+l", name: "جنى", at: [262, 668, 2], times: ["night"], hideAt: ["suhoor"], say: ["«فانوسي بيغني! {اسمع|اسمعي}!»"] },
-    { cast: "k1", name: "زياد", at: [352, 690, 2], times: ["asr", "pre"], days: { to: DAYS.workshopOpen - 1 }, say: ["«أنا مستني دوري في الماتش…»"] },
+    { cast: "k1", name: "زياد", at: [352, 690, 2], times: ["asr", "pre"], days: { to: DAYS.workshopOpen - 1 }, say: ["«أنا مستني دوري في الماتش…»", "«{بتخاف|بتخافي} تنزل درب الفوانيس؟ أنا نزلت لحد الدرجة التالتة بس… وطلعت جري!»"] },
     { cast: "w2", name: "أم كريم", at: [250, 522, 1], times: ["asr", "pre"], role: "queue", say: ["«خمسة أرغفة بس يا عم حسن الله يخليك.»"] },
     { cast: "m1", name: "كريم", at: [276, 528, 1], times: ["asr", "pre"], role: "queue", say: ["«الطابور ده مش بيتحرك ليه؟»"] },
     { cast: "sheikh", name: "الشيخ عبد الله", at: [222, 252, 0], times: ["maghrib", "night"], say: ["«تقبّل الله يا {ابني|بنتي}.»", "«التراويح بعد العشا، {متتأخرش|متتأخريش}.»"] },
@@ -1174,7 +1220,7 @@
   var FIELD = { x0: 190, y0: 600, x1: 360, y1: 712 };
   // Kids flying kites from the rooftops in the afternoon: where they stand, which way the wind takes the kite
   var KITES = [
-    { cast: "k3", at: [300, 768], to: [-60, -230], c: "#E8503F" },
+    { cast: "k3", at: [300, 838], to: [-60, -296], c: "#E8503F" },
     { cast: "k2", at: [64, 800], to: [70, -250], c: "#4F97E8" }
   ];
 
@@ -1270,7 +1316,7 @@
     [356, 458, W - 356, 78],          // the café terrace
     [344, 532, 48, 112],              // the east alley and its steps
     [182, 584, 184, 136],             // the kids' lot
-    [0, 666, 184, 72],                // home
+    [0, 666, 184, 52], [0, 718, 168, 20], // home (its far corner is the top of درب الفوانيس's west pier)
     [366, 646, W - 366, 76],          // Saber's yard
     { r: [452, 716, 22, 26], days: { from: DAYS.gardenOpen } },   // the garden gate, once it opens
     { r: [388, 742, 184, 88], days: { from: DAYS.gardenOpen } }   // the garden

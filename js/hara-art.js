@@ -987,20 +987,29 @@
     }, [0, 23, 30, 5, 0.25]);
   };
 
-  PROPS.tent = function (o) { // a khayameya backdrop for the iftar tables
-    var w = o.w || 100;
-    return sprite(w, 34, function (P) {
+  // A khayameya backdrop for the iftar tables, and over it, on a rope between the poles, the table's own banner
+  // (the words are written on it by the map: the prop's sign).
+  PROPS.tent = function (o) {
+    var w = o.w || 100, T = 12;
+    return sprite(w, 34 + T, function (P) {
       var cols = ["#C8443A", "#2F5D9A", "#F2C14A", "#3F8F5F"];
-      P.r(1, 4, w - 2, 26, "#F1E3C0");
+      P.r(1, T + 4, w - 2, 26, "#F1E3C0");
       for (var x = 1; x < w - 1; x += 12) {
         var c1 = cols[(x / 12 | 0) % 4], c2 = cols[((x / 12 | 0) + 2) % 4];
-        P.r(x, 6, 12, 22, c1);
-        P.el(x + 2, 9, 8, 14, "#F1E3C0"); P.el(x + 4, 12, 4, 8, c2); P.p(x + 5, 15, "#F1E3C0"); P.p(x + 6, 16, "#F1E3C0");
-        P.r(x, 6, 12, 1, "#F2C14A"); P.r(x, 27, 12, 1, "#F2C14A");
-        P.r(x, 6, 1, 22, "#F1E3C0");
+        P.r(x, T + 6, 12, 22, c1);
+        P.el(x + 2, T + 9, 8, 14, "#F1E3C0"); P.el(x + 4, T + 12, 4, 8, c2); P.p(x + 5, T + 15, "#F1E3C0"); P.p(x + 6, T + 16, "#F1E3C0");
+        P.r(x, T + 6, 12, 1, "#F2C14A"); P.r(x, T + 27, 12, 1, "#F2C14A");
+        P.r(x, T + 6, 1, 22, "#F1E3C0");
       }
-      for (var s = 1; s < w - 1; s += 4) { P.r(s, 1, 4, 3, s % 8 ? "#C8443A" : "#2F5D9A"); P.p(s + 1, 4, s % 8 ? "#C8443A" : "#2F5D9A"); P.p(s + 2, 4, s % 8 ? "#C8443A" : "#2F5D9A"); }
-      P.r(0, 0, 2, 32, "#7A5236"); P.r(w - 2, 0, 2, 32, "#7A5236");
+      for (var s = 1; s < w - 1; s += 4) { P.r(s, T + 1, 4, 3, s % 8 ? "#C8443A" : "#2F5D9A"); P.p(s + 1, T + 4, s % 8 ? "#C8443A" : "#2F5D9A"); P.p(s + 2, T + 4, s % 8 ? "#C8443A" : "#2F5D9A"); }
+      // the poles, taller than the cloth, a rope across, and the banner hanging from it
+      P.r(0, 0, 2, T + 32, "#7A5236"); P.r(w - 2, 0, 2, T + 32, "#7A5236"); P.p(0, 0, "#F2C76C"); P.p(w - 1, 0, "#F2C76C");
+      var bw = Math.min(64, w - 24), bx = (w - bw) >> 1;
+      for (var rx = 2; rx < w - 2; rx++) { var t = (rx - 2) / (w - 4), ry = Math.round(1 + 3 * 4 * t * (1 - t)); if (rx < bx || rx >= bx + bw) P.p(rx, ry, "#5A4A3A"); }
+      P.r(bx, 3, bw, 9, "#2A2560"); P.r(bx, 3, bw, 1, "#F2C14A"); P.r(bx, 11, bw, 1, "#F2C14A");
+      P.r(bx, 3, 1, 9, "#F2C14A"); P.r(bx + bw - 1, 3, 1, 9, "#F2C14A");
+      for (var i = 1; i < bw - 1; i += 3) P.r(bx + i, 12, 2, 1, i % 6 ? "#C8443A" : "#F2C14A"); // the fringe
+      P.r(bx + 3, 6, 2, 2, "#F2C14A"); P.r(bx + bw - 5, 6, 2, 2, "#F2C14A");
     });
   };
 

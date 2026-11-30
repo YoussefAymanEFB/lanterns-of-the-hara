@@ -341,8 +341,12 @@
       // an air conditioner on every window (the café says he has more of them than windows)
       [[10, 8], [56, 8], [70, 34]].forEach(function (a) {
         var x = a[0], y = a[1];
-        P.r(x, y, 11, 8, "#ECEAE4"); P.r(x, y, 11, 1, "#FFFFFF"); P.r(x + 1, y + 2, 9, 1, "#A8A6A0"); P.r(x + 1, y + 4, 9, 1, "#A8A6A0"); P.r(x + 10, y + 1, 1, 7, "#C8C6C0");
-        P.r(x + 4, y + 8, 1, 5, "#5A5A5A"); P.p(x + 4, y + 13, "#7AB8E0");
+        // a window unit: a beige box with its grille and fan, on two little brackets, dripping
+        P.r(x, y, 12, 9, "#D8D4CA"); P.r(x, y, 12, 1, "#F4F2EC"); P.r(x + 11, y, 1, 9, "#A8A49A"); P.r(x, y + 8, 12, 1, "#8E8A80");
+        for (var vy = y + 2; vy < y + 7; vy += 2) P.r(x + 1, vy, 5, 1, "#6E6A62");
+        P.el(x + 6, y + 2, 5, 5, "#8A867E"); P.el(x + 7, y + 3, 3, 3, "#6E6A62"); P.p(x + 8, y + 4, "#B8B4AA");
+        P.r(x + 1, y + 9, 1, 2, "#4A4A50"); P.r(x + 10, y + 9, 1, 2, "#4A4A50");
+        P.r(x + 4, y + 9, 1, 5, "#5A5A5A"); P.p(x + 4, y + 14, "#7AB8E0");
       });
       // a little camera over the door, and a brass plate with two letters
       P.r(2, 38, 6, 3, "#E8E6E0"); P.r(7, 39, 2, 1, "#3A3A44"); P.r(3, 41, 1, 3, "#8A8A90"); P.p(8, 39, "#E8303A");

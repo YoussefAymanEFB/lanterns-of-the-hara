@@ -179,6 +179,8 @@ html:has(#app.world) { overflow: hidden; } /* the page itself never scrolls side
 .wl-gift-main { font-weight: 700; color: var(--red); }
 .wl-gift-sub { font-size: 0.86rem; color: #6A4A34; }
 .wl-gifts { margin: 0; padding: 0 18px 0 0; font-size: 0.9rem; }
+.wl-darb { text-align: center; font-size: 0.9rem; color: #4A3060; background: #F6EAD0; border: 1px dashed #C8A060; border-radius: 10px; padding: 8px 10px; }
+.wl-darb b { color: #8A5A10; }
 .wl-counter { text-align: center; font-size: 0.9rem; color: #6A4A34; }
 .wl-counter b { color: var(--red); }
 .wl-counter span { font-size: 0.75rem; color: #8A7060; }
