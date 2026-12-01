@@ -199,6 +199,7 @@
   // the musaharati's round: where he stops, and the name he calls up at the windows there
   WD.MESA = {
     cast: "mesa", name: "عم زينهم المسحراتي",
+    off: function (day) { return day === 2; }, // Day 2's suhoor is the story's: it walks him through the lane itself
     say: [
       "«تلاتين سنة بلف الحارة دي بالطبلة. بعرف اسم كل عيل فيها… حتى {إنت|إنتي}!»",
       "«الطبلة دي ورثتها من أبويا. ولا ليلة نامت قبل الفجر.»",
@@ -208,8 +209,11 @@
       [128, 532, "«يا عم سيد! خلّيلي طبق فول… وخبّيه من حمو!»"],
       [270, 540, "«يا عم حسن! الفرن صاحي قبلي النهارده!»"],
       [250, 640, "«يا ولاد الحارة… اللي صاحي يقول رمضان كريم!»"],
-      [134, 690, "«{اصحى|اصحي} يا {name}! السحور يا {حبيب|حبيبة} أمك!»"],
-      [36, 690, "«يا حاجة نعمات… اصحي يا ست الكل! الزرع سهران معاكي!»"],
+      [160, 690, "«{اصحى|اصحي} يا {name}! السحور يا {حبيب|حبيبة} أمك!»"],      // under our window
+      [128, 690, "«يا حاجة نعمات… اصحي يا ست الكل! الزرع سهران معاكي!»"],      // under her balcony, over our door
+      // Om Youssef's window: before Day 2 he lets her kids sleep, as she asked (the drum goes soft and he walks on);
+      // after the lane's suhoor on Day 2 (episodes/w02.js) he calls them by name every night
+      [46, 690, function (day) { return day >= 3 ? "«يا يوسف! يا نورة! اصحوا يا حبايب أمكم… السحور!»" : ""; }],
       [370, 600, "«رمضان كريم يا حارة… والله أكرم!»"],
       [440, 690, "«يا عم صابر… اصحى يا أطيب قلب في الحارة!»"],
       [470, 500, "«يا أهل القهوة… السحور قبل الدور الجاي!»"],
@@ -520,7 +524,7 @@
           if (d < 90) { api.sfx("squeak", 1 - d / 110); if (Math.random() < 0.5) api.sfx("kids", 0.5); }
         }
       },
-      people: function () {
+      people: function (time, day) {
         S.t0 = null; S.last = ""; S.spin = 0; S.lastT = null;
         var out = [
           // the stage: the dancer in the middle, the band around him
@@ -554,8 +558,9 @@
           { cast: "m8", name: "أشرف", at: [146, 104, 2, "sit"], react: 1, say: ["«هصوّره وأبعته لأخويا في الكويت. هيموت من الغيظ.»"] },
           { cast: "w4", name: "أم هاني", at: [160, 102, 2, "sit"], react: 1, say: ["«كل سنة وإنتو طيبين… والخيمة دي كل سنة!»"] },
           // the puppet booth, with Om Youssef's kids in front of it
-          { id: "youssef", cast: "youssef", name: "يوسف", face: "youssef", at: [16, 194, 1], say: [{ t: "«الأراجوز ضرب الشاويش تلات مرات! والشاويش لسه مش فاهم!»" }] },
-          { id: "nourah", cast: "nourah", name: "نورة", face: "nourah", at: [30, 196, 1], say: [{ t: "«أنا مش خايفة من الأراجوز… بس {امسك|امسكي} إيدي شوية.»" }] },
+          // (on Day 2 they're asleep at home: their mother lets them sleep through suhoor, episodes/w02.js)
+          day === 2 ? null : { id: "youssef", cast: "youssef", name: "يوسف", face: "youssef", at: [16, 194, 1], say: [{ t: "«الأراجوز ضرب الشاويش تلات مرات! والشاويش لسه مش فاهم!»" }] },
+          day === 2 ? null : { id: "nourah", cast: "nourah", name: "نورة", face: "nourah", at: [30, 196, 1], say: [{ t: "«أنا مش خايفة من الأراجوز… بس {امسك|امسكي} إيدي شوية.»" }] },
           { id: "hoda", cast: "k5", name: "حودة", at: [44, 194, 1, "sit"], say: [{ t: "«بيتكلم إزاي كده؟ صوته زي الصفارة!»" }] }
         ];
         // the two tables: who sits where, and what they say
@@ -577,10 +582,11 @@
             out.push(e);
           });
         });
-        return out;
+        return out.filter(Boolean);
       }
     };
     return room;
   }
   H.rooms.add("tent", makeTent, "tent", { room: "tent", spot: "tent", when: SUHOOR });
+  H.sahra = { drawDancer: drawDancer };
 })();

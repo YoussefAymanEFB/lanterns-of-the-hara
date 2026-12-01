@@ -121,7 +121,7 @@ Day 1 ends on a promise. Whatever you give, you treat Saber to iftar as thanks f
 
 ## What the engine needs for this (not built yet)
 
-- **Suhoor as a time of day**: the lighting, the musaharati walking with his drum and calling names, and the tent are built. Still to do: people on the rooftops, the imsak and fajr sounds, and the sky turning grey-pink at the end of a suhoor scene.
+- **Suhoor as a time of day**: the lighting, the musaharati walking with his drum and calling names, the tent, the imsak cannon, the fajr call and the sky turning grey then pink (`fajr`, Day 2) are built. Still to do: people on the rooftops.
 - **What you own**: a list saved with your progress (`S.owned`), and what you're wearing changing your sprite and what you carry.
 - **Coins**: earned from each good deed and saved with your progress, with a small counter on the errands card.
 - **A small shop card**: the same style as the giving card, but clearly paid in coins.

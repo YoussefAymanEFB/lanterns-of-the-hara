@@ -30,9 +30,9 @@ for (const f of files) vm.runInContext(fs.readFileSync(path.join(dir, f), "utf8"
 
 const PLACES = ["home", "alley", "bakery", "steps", "table", "steps_iftar", "fulcart", "koshari", "kebab", "mosque", "roof", "workshop"];
 const TIMES = ["asr", "pre", "maghrib", "night"];
-const WTIMES = TIMES.concat(["suhoor"]); // the world version also has suhoor (2–3 AM); the classic story screens don't
+const WTIMES = TIMES.concat(["suhoor", "fajr"]); // the world version also has suhoor (2–3 AM) and fajr; the classic story screens don't
 // places on the walkable map (SPOTS in js/hara-world.js) and painted faces (assets/faces)
-const SPOTS = ["home", "roof", "kids", "bakery", "workshop", "fulcart", "koshari", "kebab", "square", "steps", "mosque", "cafe", "tent"];
+const SPOTS = ["home", "omdoor", "roof", "kids", "bakery", "workshop", "fulcart", "koshari", "kebab", "square", "steps", "mosque", "cafe", "tent"];
 const FACES = ["saber", "saber_smile", "nemat", "hassan", "mama", "omyoussef", "youssef", "nourah", "rizq"];
 let failed = false;
 
@@ -140,7 +140,8 @@ if (!files.length) { console.log("No episode files found in episodes/"); failed 
 const ROOMS = ["home", "bakery", "mosque", "koshari", "kebab", "workshop", "roof"];
 const LOCS = ["hara"].concat(ROOMS);
 const CMDS = ["cam", "track", "free", "walk", "step", "face", "emote", "jump", "pose", "item", "shiver", "wait", "sfx", "fx", "music", "bed", "hush", "time",
-  "repop", "fade", "flash", "shake", "burst", "spawn", "gone", "place", "clearAt", "follow", "prop", "tween", "count", "go", "says", "ball", "card", "crowd", "pray", "cannon", "flag", "fn"];
+  "repop", "fade", "flash", "shake", "burst", "spawn", "gone", "place", "clearAt", "follow", "prop", "tween", "count", "go", "says", "ball", "card", "crowd", "pray", "cannon", "flag", "fn",
+  "banner", "sfxv", "drum", "dancer", "imsak", "adhan", "darbLight", "calm"];
 sandbox.HARA.worldEpisodes = {};
 const wfiles = fs.readdirSync(dir).filter((f) => /^w\d+\.js$/.test(f)).sort();
 for (const f of wfiles) vm.runInContext(fs.readFileSync(path.join(dir, f), "utf8"), sandbox, { filename: f });

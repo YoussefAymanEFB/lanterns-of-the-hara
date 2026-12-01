@@ -25,9 +25,11 @@
     maghrib: { amb: [188, 136, 176], on: 1, glow: 0.75 },
     night: { amb: [80, 86, 156], on: 1, glow: 0.9, moths: 1 },
     // two or three in the morning, before fajr: the deepest blue of the night, every lamp in the hara still on
-    suhoor: { amb: [62, 70, 146], on: 1, glow: 1, moths: 1 }
+    suhoor: { amb: [62, 70, 146], on: 1, glow: 1, moths: 1 },
+    // fajr: the call to prayer, and the sky over the roofs going grey, then pink; the lamps still on, but paler
+    fajr: { amb: [150, 138, 180], on: 0.6, glow: 0.55 }
   };
-  var CLOUD = { asr: ["#FFFFFF", "#E2ECF4"], pre: ["#FFE9C8", "#F2C49A"], maghrib: ["#F2A0A0", "#B86A8A"], night: ["#3A3E74", "#2A2C5A"], suhoor: ["#2C3068", "#20224E"] };
+  var CLOUD = { asr: ["#FFFFFF", "#E2ECF4"], pre: ["#FFE9C8", "#F2C49A"], maghrib: ["#F2A0A0", "#B86A8A"], night: ["#3A3E74", "#2A2C5A"], suhoor: ["#2C3068", "#20224E"], fajr: ["#B8A8C4", "#E8B4B8"] };
   var DIGITS = "٠١٢٣٤٥٦٧٨٩";
   function ar(n) { return String(n).replace(/\d/g, function (d) { return DIGITS[d]; }); }
 
@@ -40,7 +42,7 @@
   var O = null, isOpen = false, raf = 0, lastT = 0, T = 0;
   var time = "asr", TM = TIMES.asr, lightsOn = 0, amb = TIMES.asr.amb.slice();
   var day = 1, dayBuilt = 0, skyKey = "";
-  var sky = null, skyOld = null, skyFade = 1;
+  var sky = null, skyOld = null, skyFade = 1, skyRate = 0.4, ambRate = 0.9; // how fast the light changes (slow for the dawn)
   var grid, GW, GH;
   var props = [], canopies = [], statics = [], strings = [], lights = [], looks = [], emitters = [], dapples = [];
   var player = null, actors = [], cats = [], pigeons = [], coopBirds = [], parts = [], clouds = [], skyBirds = [], ball = null, rings = [], kites = [];
@@ -48,15 +50,15 @@
   var skyMask = null, shadowImg, ballImg, heartImg, markerImg, bubbles = {}, catSprites = {}, pigeonSpr, zImg, noteImg;
   var place = null, placeCand = null, placeT = 0, bannerQ = [], bannerTimer = 0, bannerSeen = {};
   var memories = load("hara.memories") || {}, deeds = load("hara.deeds") || {};
-  var HARA = null, LOC = "hara", RM = null, roomState = {}, groundTop = GROUND_TOP;   // the hara, or the room you're in
+  var HARA = null, LOC = "hara", RM = null, roomState = {}, haraSt = {}, startDay = 0, groundTop = GROUND_TOP;   // the hara, or the room you're in
   var baseK = 3, zoom = 1, zoomGoal = 1, shot = null, liftNow = 0, shakeT = 0, shakeAmp = 0; // the camera of the scenes
   var OB = null, cutOn = false, autoGo = false, busy = false, clockTxt = "", lastClose = 0;
   var autoWalk = false; // the player's setting (off by default): off, the arrow only points the way; on, a press walks you there
   var dlgOpts, dlgP, bars, fadeEl, flashEl, cardEl, cardK, cardT, cardS, clockEl;
   var itemImg = {}, busts = {}, says = [], pray = { t: 0, ph: "qiyam", last: -1 };
   var track = null, deedGo = null, hl = null, starImg = null; // the small deed you asked to see, a highlight on what you tapped
-  var AMB_IN = { asr: [246, 238, 224], pre: [248, 220, 190], maghrib: [164, 136, 160], night: [122, 112, 152], suhoor: [116, 106, 150] };
-  var ON_IN = { asr: 0.35, pre: 0.5, maghrib: 1, night: 1, suhoor: 1 };
+  var AMB_IN = { asr: [246, 238, 224], pre: [248, 220, 190], maghrib: [164, 136, 160], night: [122, 112, 152], suhoor: [116, 106, 150], fajr: [176, 158, 184] };
+  var ON_IN = { asr: 0.35, pre: 0.5, maghrib: 1, night: 1, suhoor: 1, fajr: 0.7 };
   var NAMES = { mama: "ماما", sheikh: "الشيخ عبد الله", abuyasser: "أبو ياسر", sayed: "عم سيد", kebabgi: "الكبابجي", bashir: "عم بشير", sobhy: "صبحي", mesa: "عم زينهم المسحراتي",
     hassan: "عم حسن", saber: "عم صابر", hamo: "حمو", tayyar: "مصطفى الطيار", nemat: "الحاجة نعمات", youssef: "يوسف", nourah: "نورة", omyoussef: "أم يوسف", rizq: "المعلم رزق", m3: "أستاذ عادل", zaki: "عم زكي" };
   var FACES = { mama: "mama", hassan: "hassan", saber: "saber", nemat: "nemat", youssef: "youssef", nourah: "nourah", omyoussef: "omyoussef", rizq: "rizq" };
@@ -74,13 +76,15 @@
   function save(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
   // Suhoor is the end of the night: anything set for "night" is still there then, unless it says hideAt: ["suhoor"].
   // Something only for suhoor says times: ["suhoor"] (or when: "suhoor" for a line), and comes first in its list.
-  function dark() { return time === "night" || time === "suhoor"; }
-  function isNow(w) { return w === time || (w === "night" && time === "suhoor"); }
+  // Fajr is the end of suhoor: the same people and things, in the first light (hideAt: ["suhoor"] hides them at fajr too).
+  function late() { return time === "fajr" ? "suhoor" : time; }
+  function dark() { return time === "night" || time === "suhoor" || time === "fajr"; }
+  function isNow(w) { var t = late(); return w === time || w === t || (w === "night" && t === "suhoor"); }
   function timeOk(o) {
-    if (o.hideAt && o.hideAt.indexOf(time) >= 0) return false;
+    if (o.hideAt && (o.hideAt.indexOf(time) >= 0 || o.hideAt.indexOf(late()) >= 0)) return false;
     return !o.times || o.times.some(isNow);
   }
-  function setOf(by) { return by[time] != null ? by[time] : time === "suhoor" && by.night != null ? by.night : 0; }
+  function setOf(by) { var t = late(); return by[time] != null ? by[time] : by[t] != null ? by[t] : t === "suhoor" && by.night != null ? by.night : 0; }
   function doorNow(d) { return !d.when || d.when.indexOf(time) >= 0; }
   function pickLine(list) {
     for (var i = 0; i < (list || []).length; i++) {
@@ -426,7 +430,7 @@
     G.houses.forEach(function (b) {
       var o = b.out;
       o.win.forEach(function (w) {
-        if (!w.glow) return;
+        if (!w.glow || w.ctrl) return;
         var c = w.glow === "tv" ? [140, 180, 255] : [255, 196, 120];
         add(b.x + w.x + w.w / 2, b.y + w.y + w.h / 2, w.glow === "slit" ? 10 : 16, c, "on", { fl: w.glow === "tv" ? 2 : 0, g: 0.45 });
       });
@@ -505,7 +509,7 @@
     player.hidden = false;
     placeBuddy();
     if (RM) { populateRoom(); return; }
-    var tm = time, nematH = houseBy("nemat"), homeH = houseBy("home");
+    var tm = late(), nematH = houseBy("nemat"), homeH = houseBy("home");
     WD.PEOPLE.forEach(function (p) {
       // at suhoor people stay where they were at night, unless their pos says suhoor (null: not out in the hara)
       if (p.awayIf && p.awayIf(day, tm)) return; // somewhere else tonight (at the cinema)
@@ -550,7 +554,7 @@
       actors.push(a);
     });
     // at suhoor the musaharati walks the whole hara with his drum, calling people by name, two kids behind him
-    if (tm === "suhoor" && WD.MESA) {
+    if (time === "suhoor" && WD.MESA && !(WD.MESA.off && WD.MESA.off(day, flags()))) { // (a story can walk him itself)
       var M = WD.MESA, r0 = M.route[0], ms = actor(M.cast, r0[0], r0[1], 3);
       ms.kind = "extra"; ms.name = M.name; ms.lines = M.say; ms.cast = M.cast; ms.homeDir = 0;
       ms.route = { i: 0, wait: 2, first: true }; ms.speed = SPEED * 0.42;
@@ -576,7 +580,7 @@
         }
       });
     }
-    var n = { asr: 4, pre: 9, maghrib: 1, night: 11, suhoor: 12 }[tm] || 4;
+    var n = time === "fajr" ? 3 : { asr: 4, pre: 9, maghrib: 1, night: 11, suhoor: 12 }[tm] || 4;
     // nobody walks around while they're also standing, sitting or flying a kite somewhere on screen
     var here = {};
     actors.forEach(function (a) { if (a.sid) here[a.sid.replace(/\+l$/, "")] = 1; if (a.name) here[a.name] = 1; });
@@ -615,7 +619,7 @@
   // the people of a room, from js/hara-rooms.js, for this hour
   function populateRoom() {
     kites = []; pigeons = []; ball = null;
-    var rt = RM.suhoor || time !== "suhoor" ? time : "night"; // rooms that don't know suhoor yet keep their night
+    var lt0 = late(), rt = RM.suhoor ? lt0 : lt0 === "suhoor" ? "night" : time; // rooms that don't know suhoor yet keep their night
     (RM.people ? RM.people(rt, day, flags()) : []).forEach(function (e) {
       var a = actor(e.cast, e.at[0], e.at[1], e.at[2]);
       a.cid = e.id || null; a.cast = e.cast.replace(/\+l$/, ""); a.name = e.name || NAMES[a.cast] || ""; a.face = e.face || null; a.homeDir = e.at[2];
@@ -1259,7 +1263,7 @@
     var D = WD.DAYS, sub = P.sub, bed = P.bed;
     if (P.id === "workshop" && day >= D.workshopOpen) { sub = P.subOpen; bed = P.bedOpen; }
     if (P.id === "garden" && day >= D.gardenOpen) sub = day >= D.gardenGreen ? P.subGreen : P.subOpen;
-    if (time === "suhoor") { if (P.subSuhoor) sub = P.subSuhoor; if (P.bedSuhoor) bed = P.bedSuhoor; }
+    if (late() === "suhoor") { if (P.subSuhoor) sub = P.subSuhoor; if (P.bedSuhoor) bed = P.bedSuhoor; }
     if (P.fn) { var o = P.fn(day, time); if (o) { sub = o.sub || sub; bed = o.bed || bed; } } // a place that changes with the days (the fair's alley)
     return { name: P.name, sub: sub, bed: bed };
   }
@@ -1273,7 +1277,7 @@
       if (!P) return;
       var info = placeText(P), a = audio();
       if (a && a.scene) a.scene(info.bed, time);
-      if (intro || (bannerSeen[id] && T - bannerSeen[id] < 45)) return;
+      if (intro || (bannerSeen[id] && T - bannerSeen[id] < (cutOn ? 180 : 45))) return; // in a scene, coming back to the street it's in isn't news
       bannerSeen[id] = T;
       showBanner(info.name, fmt(info.sub), "");
     }
@@ -1315,7 +1319,8 @@
       // the musaharati stops, looks up at the windows and calls the names of the people who live there
       r.wait = 3.6; a.dir = 1;
       says = says.filter(function (s) { return s.a !== a; });
-      if (pts[r.i][2]) says.push({ a: a, t: fmt(pts[r.i][2]), until: T + 3.2 });
+      var call = typeof pts[r.i][2] === "function" ? pts[r.i][2](day, flags()) : pts[r.i][2];
+      if (call) says.push({ a: a, t: fmt(call), until: T + 3.2 });
       actors.forEach(function (k) { if (k.trail && k.trail.lead === a && Math.random() < 0.7) { k.jv = 70; k.emote = { k: "♪", t: 0 }; } });
     }
     if (r.first) { r.first = false; stop(); return; }
@@ -1683,7 +1688,7 @@
 
   // what a room's own drawings get to paint with, in art pixels
   var RAo = { rect: function (x, y, w, h, c) { rect(x, y, w, h, c); }, img: function (c, x, y) { img(c, x, y); }, text: function (t, x, y, h, fg, f) { text(t, x, y, h, fg, f); }, alpha: function (a) { ctx.globalAlpha = a; } };
-  function RA() { RAo.T = T; RAo.on = lightsOn; RAo.time = time; RAo.day = day; RAo.st = RM ? RM.st : {}; RAo.me = player; RAo.spr = spr; RAo.wear = drawWear; RAo.K = K; return RAo; }
+  function RA() { RAo.T = T; RAo.on = lightsOn; RAo.time = time; RAo.day = day; RAo.st = RM ? RM.st : haraSt; RAo.me = player; RAo.spr = spr; RAo.wear = drawWear; RAo.K = K; return RAo; }
   // what a room's tick (RM.tick) may do with its people: the crowd in the tent cheers the dancer
   var roomApi = {
     actors: function () { return actors; },
@@ -1744,7 +1749,7 @@
     if (lightsOn > 0.02) {
       ctx.globalAlpha = Math.min(1, lightsOn * 1.1);
       o.win.forEach(function (w, i) {
-        if (!w.glow) return;
+        if (!w.glow || w.ctrl) return;
         var x = b.x + w.x, y = b.y + w.y;
         if (w.glow === "tv") rect(x + 2, y + 1, w.w - 4, w.h - 1, ["#9EC8FF", "#C8E0FF", "#7AA8F0", "#E0F0FF"][((T * 3 + i) | 0) % 4]);
         else if (w.glow === "slit") { for (var j = 1; j < w.h; j += 2) rect(x, y + j, w.w, 1, "#FFC86A"); }
@@ -2266,7 +2271,7 @@
       if (k <= 0.01) return;
       var fl = L.fl === 1 ? 0.82 + 0.18 * Math.sin(T * 13 + i) * Math.sin(T * 7.3 + i * 2) : L.fl === 2 ? 0.7 + 0.3 * Math.sin(T * 5 + i) : 1;
       var x = L.x, c = L.c;
-      if (L.dyn) { var dy = L.dyn(T, RM ? RM.st : null); if (!dy || dy[0] <= 0.01) return; fl *= dy[0]; if (dy[1]) c = dy[1]; } // a light that pulses or changes colour (the stage)
+      if (L.dyn) { var dy = L.dyn(T, RM ? RM.st : haraSt); if (!dy || dy[0] <= 0.01) return; fl *= dy[0]; if (dy[1]) c = dy[1]; } // a light that pulses or changes colour (the stage)
       if (L.item) x += Math.sin(T * 1.6 + L.item.ph) * 0.7;
       light(x, L.y, L.r, c, k * 0.9 * fl, k * gl * L.g * fl * 0.75);
     });
@@ -2324,10 +2329,10 @@
     var dt = lastT ? Math.min(TURBO ? 0.5 : 0.05, (t - lastT) / 1000) : 0.016;
     lastT = t; T += dt;
     if (root.clientWidth !== cssW || root.clientHeight !== cssH) measure();
-    var f = 1 - Math.exp(-dt * 0.9), ag = ambGoal();
+    var f = 1 - Math.exp(-dt * ambRate), ag = ambGoal();
     lightsOn += (onGoal() - lightsOn) * f;
     for (var i = 0; i < 3; i++) amb[i] += (ag[i] - amb[i]) * f;
-    if (skyFade < 1) skyFade = Math.min(1, skyFade + dt * 0.4);
+    if (skyFade < 1) skyFade = Math.min(1, skyFade + dt * skyRate);
     if (player.path && (cutOn || !talk)) { if (moveActor(player, dt)) arrived(); }
     else if (!talk && player.dest && !cutOn && !busy) arrived(); // an empty path still counts as getting there
     checkTrigger();
@@ -2591,11 +2596,11 @@
       var a = findActor(id);
       if (!a) return;
       a.scripted = true;
-      a.sit = p === "sit"; a.sortY = p === "sit" ? a.y + 1.3 : null;
+      a.sit = p === "sit" || p === "doze"; a.sortY = a.sit ? a.y + 1.3 : null; // doze: asleep where they sit
       a.pray = p === "pray" ? "row" : null;
       a.prayPose = ["qiyam", "ruku", "sujood", "jalsa"].indexOf(p) >= 0 ? p : null;
       a.work = p === "work" ? 1 : 0;
-      a.sleepZ = p === "sleep" ? 1 : 0;
+      a.sleepZ = p === "sleep" || p === "doze" ? 1 : 0;
       if (p === "kick") a.kick = 0.35;
     },
     item: function (id, k) {
@@ -2617,7 +2622,7 @@
     ask: function (o) { return new Promise(function (res) { var t = talkSpec(o); t.opts = o.options; openTalk(t, res); }); },
     fade: fade,
     go: function (loc, at, o) { o = o || {}; o.quiet = o.quiet !== false; return goLoc(loc, at, o); },
-    time: function (t, instant) { setTime(t, instant); },
+    time: function (t, instant, slow) { setTime(t, instant, slow); },
     repopulate: function () {
       var keep = actors.filter(function (a) { return a.scripted && a !== player; });
       populate();
@@ -2643,7 +2648,7 @@
     bed: function (name) { var a = audio(); if (a && a.scene) a.scene(name, time); },
     hush: function () { var a = audio(); if (a && a.hush) a.hush(); },
     burst: function (k, at, n) { var p = pointOf(at); if (p) burst(k, p.x, p.y, n); },
-    prop: function (key, v) { if (!RM) return; RM.st[key] = v; if (key === "notes") RM.st.noteT = T; },
+    prop: function (key, v) { if (!RM) { haraSt[key] = v; return; } RM.st[key] = v; if (key === "notes") RM.st.noteT = T; }, // in the hara: what a story sets out in the street (js/hara-lane.js)
     card: function (o) {
       cardK.textContent = o.k || ""; cardT.textContent = o.t || ""; cardS.textContent = o.s || "";
       cardK.hidden = !o.k; cardS.hidden = !o.s;
@@ -2653,10 +2658,20 @@
     says: function (id, t, ms) { var a = findActor(id); if (a) says.push({ a: a, t: t, until: T + (ms || 1800) / 1000 }); },
     ball: ballCmd,
     loc: function () { return LOC; },
+    // the musaharati's drum, by hand: n beats, soft or loud (v), his arm coming down on each
+    drum: function (id, v, n, gap) {
+      var a = findActor(id), q = Promise.resolve();
+      for (var i = 0; i < (n || 1); i++) q = q.then(function () { if (a) a.kick = 0.22; var au = audio(); if (au && au.fxv) au.fxv("baza", v == null ? 1 : v); return wait(gap || 650); });
+      return q;
+    },
+    // someone drawn by hand every frame (the tanoura dancer out in the lane): fn(R, x, y, a), or null for their sprite again
+    calm: function () { actors = actors.filter(function (a) { return a.kind !== "walker"; }); }, // a scene of its own: the passers-by go home
+    custom: function (id, fn) { var a = findActor(id); if (a) { a.custom = fn || null; a.noTurn = !!fn; } },
     close: closeTalk
   };
-  function setTime(t, instant) {
+  function setTime(t, instant, slow) {
     var nt = TIMES[t] ? t : "asr", key = nt + "|" + day;
+    skyRate = slow ? 0.09 : 0.4; ambRate = slow ? 0.22 : 0.9; // slow: the night lifting off the roofs at fajr, over ten seconds or so
     if (key !== skyKey) {
       skyOld = instant ? null : sky; skyFade = instant || !sky ? 1 : 0; skyKey = key;
       sky = HARA.sky(nt, day);
@@ -2688,7 +2703,9 @@
       O = o || {}; isOpen = true; OB = null; cutOn = false; busy = false; autoGo = false; shot = null; zoom = zoomGoal = 1;
       autoWalk = !!O.autoWalk;
       root.classList.remove("cut");
-      setDay(URL_DAY || O.day || 1);
+      var d0 = URL_DAY || O.day || 1;
+      if (d0 !== startDay || O.fresh) { startDay = d0; roomState = {}; haraSt = {}; } // a new day, or the day played again
+      setDay(d0);
       player.sp = spr(O.fem ? "girl" : "boy");
       loadLoc(O.loc || "hara");
       setTime(O.time || "asr", true);
@@ -2725,6 +2742,7 @@
     },
     banner: function (n, s, k, now) { if (now) { bannerQ = []; clearTimeout(bannerTimer); } showBanner(n, s, k || ""); },
     roomState: function (id, patch) {
+      if (id === "hara") { Object.assign(haraSt, patch || {}); return; }
       var key = id + "|" + (id === "workshop" && day >= WD.DAYS.workshopOpen ? "open" : "");
       if (!roomState[key] && H.rooms && H.rooms.has(id)) roomState[key] = H.rooms.build(id, day).st;
       if (roomState[key]) Object.assign(roomState[key], patch || {});
@@ -2750,6 +2768,6 @@
     where: function () { return { loc: LOC, x: player.x, y: player.y, dir: player.dir }; },
     isOpen: function () { return isOpen; },
     // for checking things from the browser console
-    _dbg: function () { return { pray: pray, cam: cam, player: player, actors: actors, day: day, place: place, loc: LOC, RM: RM, OB: OB, zoom: zoom, setFree: function (x, y) { camFree = true; cam.x = x; cam.y = y; clampCam(); }, walk: walkTo, path: findPath, T: T, go: goLoc }; }
+    _dbg: function () { return { pray: pray, cam: cam, player: player, actors: actors, day: day, st: haraSt, place: place, loc: LOC, RM: RM, OB: OB, zoom: zoom, setFree: function (x, y) { camFree = true; cam.x = x; cam.y = y; clampCam(); }, walk: walkTo, path: findPath, T: T, go: goLoc }; }
   };
 })();

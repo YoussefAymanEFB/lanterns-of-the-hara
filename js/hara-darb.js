@@ -301,7 +301,7 @@
       sub: n === 0 ? "ضلمة… لسه محدش علّق فيه فانوس" : n >= 30 ? "الدرب كله منوّر" : "منوّر فيه " + ar(n) + " من ٣٠ فانوس",
       W: W, HGT: HG, ground: s.c, bed: "darbIn", wall: WALL, suhoor: true, zoom: 1.5,
       // a covered lane: dim at noon, dark at night; the lanterns are what light it
-      amb: { asr: [104, 92, 104], pre: [100, 84, 94], maghrib: [74, 62, 86], night: [50, 44, 78], suhoor: [46, 40, 74] },
+      amb: { asr: [104, 92, 104], pre: [100, 84, 94], maghrib: [74, 62, 86], night: [50, 44, 78], suhoor: [46, 40, 74], fajr: [56, 50, 82] },
       props: [
         { k: "bench", x: 400, y: 128, block: [26, 4] }, // in front of the frames of the first week: you find it as the light gets there
         { k: "plantPots", o: { n: 2, seed: 31 }, x: 520, y: 136, block: [14, 4] }

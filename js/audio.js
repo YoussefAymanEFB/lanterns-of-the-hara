@@ -325,8 +325,55 @@
       tune.forEach(function (f, i) { metal({ t: t + i * 0.28, base: f, ratios: [1, 4.1], gain: 0.03 * (v || 1), decay: 0.6, dest: dest }); });
     },
     hush: function () { A.hush(); },
-    cannon: function () { A.cannon(); }
+    cannon: function () { A.cannon(); },
+    // three knuckles on a wooden house door
+    doorknock: function (dest, v) {
+      var t = now() + 0.02;
+      [0, 0.2, 0.4].forEach(function (d, i) {
+        thump({ t: t + d, from: rnd(180, 210), to: 120, gain: 0.16 * (v || 1) * (i === 2 ? 1.1 : 1), decay: 0.09, dest: dest });
+        burst({ t: t + d, freq: 1400, q: 1.5, gain: 0.05 * (v || 1), decay: 0.03, dest: dest });
+      });
+    },
+    // the imsak cannon, far off over the roofs: the last minutes to eat and drink before fajr (no music after it)
+    imsak: function () {
+      var t = now() + 0.02;
+      thump({ t: t, from: 80, to: 28, gain: 0.45, attack: 0.02, decay: 2 });
+      burst({ t: t, freq: 500, sweep: 60, type: "lowpass", gain: 0.3, attack: 0.02, decay: 1.8 });
+    },
+    // the fajr adhan from the mosque, heard from the lane: a voice far off between the houses (a stand-in for a recording)
+    adhan: function () { adhanCall(now() + 0.1); }
   };
+  // One phrase of a call to prayer, sung far away: a voice-like tone (two formants), long held notes with a slow vibrato
+  // and small turns between them, very quiet, mostly reverb. Two phrases, rising, then settling.
+  function adhanCall(t0) {
+    var PH = [
+      [[294, 0.5], [330, 0.45], [349, 1.5], [330, 0.3], [349, 0.3], [330, 0.35], [294, 1.6]],
+      [[349, 0.45], [392, 0.5], [440, 1.9], [392, 0.3], [440, 0.3], [392, 0.4], [349, 0.5], [330, 1.8]]
+    ];
+    var t = t0;
+    PH.forEach(function (ph, pi) {
+      var dur = ph.reduce(function (a, n) { return a + n[1]; }, 0), o = ctx.createOscillator(), o2 = ctx.createOscillator();
+      var lfo = ctx.createOscillator(), lg = ctx.createGain(), f1 = ctx.createBiquadFilter(), f2 = ctx.createBiquadFilter(), lp = ctx.createBiquadFilter(), g = ctx.createGain(), dry = ctx.createGain();
+      o.type = "sawtooth"; o2.type = "triangle";
+      lfo.frequency.value = 5.2; lg.gain.value = 4.5; lfo.connect(lg); lg.connect(o.frequency); lg.connect(o2.frequency);
+      f1.type = "bandpass"; f1.frequency.value = 720; f1.Q.value = 5;
+      f2.type = "bandpass"; f2.frequency.value = 1150; f2.Q.value = 6;
+      lp.type = "lowpass"; lp.frequency.value = 1700;
+      var tt = t;
+      ph.forEach(function (n, i) {
+        if (i === 0) { o.frequency.setValueAtTime(n[0], tt); o2.frequency.setValueAtTime(n[0] * 1.003, tt); }
+        else { o.frequency.setTargetAtTime(n[0], tt, 0.06); o2.frequency.setTargetAtTime(n[0] * 1.003, tt, 0.06); }
+        tt += n[1];
+      });
+      g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(0.05, t + 0.35);
+      g.gain.setValueAtTime(0.05, t + dur - 0.8); g.gain.linearRampToValueAtTime(0.0001, t + dur + 0.4);
+      o.connect(f1); o.connect(f2); o2.connect(f1);
+      f1.connect(lp); f2.connect(lp); lp.connect(g);
+      dry.gain.value = 0.55; g.connect(dry); dry.connect(sfxBus); g.connect(reverb); // far off: more room than voice
+      [o, o2, lfo].forEach(function (x) { x.start(t); x.stop(t + dur + 0.6); });
+      t += dur + (pi ? 0 : 1.1);
+    });
+  }
 
   /* ---------------- ambience per place ---------------- */
   // air: [lowpass Hz, level]. murmur: level of the crowd bed. roar/sizzle/hum: extra beds.

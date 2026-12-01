@@ -123,7 +123,8 @@
     { id: "cf", x: 392, w: 98, base: 452, fh: 76, rh: 22, wall: "terra", dado: "#7A3E2E", shop: { x: 8, w: 82, kind: "cafe" }, sign: { x: 30, w: 62, t: "قهوة الحارة", bg: "#1F4A3A", fg: "#FFE7A0" }, awn: "khayameya", roof: ["tank", "junk"], cafe: true },
     { id: "c2", x: 490, w: 86, base: 452, fh: 86, rh: 20, wall: "lilac", dado: "#76658E", door: { x: 8, c: "blue", arch: true }, balcony: { x: 30, w: 40, f: 2, kind: "wood", rug: "#B8343A" }, vine: [{ x: 4, len: 44, fl: "jasmine" }], roof: ["coop", "plants"] },
     // ---- home ----
-    { id: "h1", x: 0, w: 92, base: 660, fh: 86, rh: 22, wall: "pink", dado: "#9E5E56", door: { x: 12, c: "green", arch: true }, balcony: { x: 36, w: 46, f: 1, kind: "wood", rug: "#3F8C5C" }, vine: [{ x: 88, len: 50 }], roof: ["laundry", "tank", "plants"] },
+    // Om Youssef's: she lives on the ground floor with Youssef and Nourah; her window is lit by her story (js/hara-lane.js)
+    { id: "h1", x: 0, w: 92, base: 660, fh: 86, rh: 22, wall: "pink", dado: "#9E5E56", door: { x: 12, c: "green", arch: true }, gwin: { w: 14, h: 12, ctrl: "omyoussef" }, balcony: { x: 36, w: 46, f: 1, kind: "wood", rug: "#3F8C5C" }, vine: [{ x: 88, len: 50 }], roof: ["laundry", "tank", "plants"] },
     // our house: we're on the ground floor, and Nemat's flat is right over ours (her basket comes down past our window)
     { id: "h2", x: 92, w: 84, base: 660, fh: 72, rh: 22, wall: "ochre", dado: "#8C4A37", door: { x: 34, c: "blue", arch: true, home: true }, balcony: { x: 22, w: 46, f: 1, nemat: true }, roof: ["kidsroof"], home: true, nemat: true },
     // ---- Saber's yard ----
@@ -480,7 +481,11 @@
       out.glow.push({ x: dx + dw / 2, y: base - dh - 5, r: 18, c: [255, 210, 140], k: "door" });
       out.door = { x: dx + dw / 2, y: base };
       var gwx = dx > w / 2 ? dx - 18 : dx + dw + 13;
-      if (gwx > 3 && gwx + 12 < w - 3 && !b.door.home) windowAt(P, gwx, gy + 10, 10, 11, Wc, R, { grille: true }, out);
+      var gw = b.gwin || {}, gww = gw.w || 10, gwh = gw.h || 11;
+      if (gwx > 3 && gwx + gww + 2 < w - 3 && !b.door.home) {
+        windowAt(P, gwx, gy + 21 - gwh, gww, gwh, Wc, R, { grille: true }, out);
+        if (gw.ctrl) { var lw = out.win[out.win.length - 1]; lw.ctrl = gw.ctrl; out.ctrlWin = lw; }
+      }
       if (b.door.home) {
         windowAt(P, dx + dw + 14, gy + 10, 10, 11, Wc, R, { grille: true, cur: "#E8D7A8" }, out);
         P.r(dx - 11, base - 20, 8, 19, "#5A3A2C"); P.r(dx - 10, base - 19, 6, 18, "#7A4A31"); P.r(dx - 11, base - 21, 8, 1, Wc[1]); // the door to the roof stairs
@@ -890,7 +895,9 @@
     maghrib: { g: ["#433878", "#9A4E86", "#EE7E62", "#FFBE6A"], far: "#8A527A", near: "#6E3E6A", sun: [30, 72, 12, "#FF8A4A"] },
     night: { g: ["#0C1034", "#151A48", "#202660", "#2C2E6E"], far: "#262A5C", near: "#1C1F4A" },
     // suhoor: the deepest hour, with the first grey of fajr just showing low in the east
-    suhoor: { g: ["#070A26", "#0E1238", "#1A1D4E", "#3A3A6E"], far: "#22265A", near: "#181B46" }
+    suhoor: { g: ["#070A26", "#0E1238", "#1A1D4E", "#3A3A6E"], far: "#22265A", near: "#181B46" },
+    // fajr: the night lifting off the roofs, grey over the minarets and pink low in the east
+    fajr: { g: ["#2C3468", "#5A5F92", "#A894B4", "#F0B4A4"], far: "#6A6488", near: "#544E74" }
   };
   // The moon follows the days of Ramadan: a thin crescent on Day 1, full in the middle, waning at the end.
   function moon(P, mx, my, r, day, skyCol) {
@@ -912,6 +919,7 @@
     }
     if (S.sun) { var s = S.sun; P.el(s[0] - s[2] * 2, s[1] - s[2] * 2, s[2] * 4, s[2] * 4, "rgba(255,240,200,0.18)"); P.el(s[0] - s[2], s[1] - s[2], s[2] * 2, s[2] * 2, s[3]); }
     if (time === "maghrib" && day <= 6) moon(P, 92, 40, 6, day, mix(S.g[0], S.g[1], 0.4)); // the new crescent, low in the west
+    if (time === "fajr") for (var kf = 0; kf < 26; kf++) { var fx = (R() * W) | 0, fy = (R() * 46) | 0; P.p(fx, fy, "#D8DAF4"); } // the last stars
     if (time === "night" || time === "suhoor") {
       for (var k = 0; k < 120; k++) { var sx = (R() * W) | 0, sy = (R() * 110) | 0; P.p(sx, sy, R() < 0.2 ? "#FFF2C0" : "#C9CDF0"); }
       moon(P, day < 15 ? 120 : W - 100, 26 + Math.abs(15 - day), 8, day, S.g[0]);
@@ -928,7 +936,7 @@
     }
     skyline(S.far, 92, 4, true);
     skyline(S.near, 104, 8, false);
-    if (time === "night" || time === "maghrib" || time === "suhoor") { // lit windows in the far city (all of Cairo is up for suhoor)
+    if (time === "night" || time === "maghrib" || time === "suhoor" || time === "fajr") { // lit windows in the far city (all of Cairo is up for suhoor)
       var r2 = rng(5);
       for (var n = 0; n < 60; n++) P.p((r2() * W) | 0, 96 + ((r2() * 50) | 0), r2() < 0.5 ? "#FFD98A" : "#FFC064");
     }
@@ -955,6 +963,8 @@
     // Days 2–11: Saber mends the mosque's chairs out front: his sawhorse and open toolbox, the mended chairs by the wall,
     // and the old chairs' wood he won't throw away (it becomes your cart on Day 8, MONTH.md)
     { k: "sawhorse", x: 272, y: 271, block: [20, 3], times: ["asr", "pre"], days: { from: 2, to: 11 } },
+    { k: "sawhorse", x: 272, y: 271, block: [20, 3], times: ["fajr"], days: { from: 2, to: 2 } }, // Day 2: he sets it up in the first light, after fajr
+    { k: "toolbox", o: { open: true }, x: 254, y: 272, noblock: true, look: "saberTools", times: ["fajr"], days: { from: 2, to: 2 } },
     { k: "toolbox", o: { open: true }, x: 254, y: 272, noblock: true, look: "saberTools", times: ["asr", "pre"], days: { from: 2, to: 11 } },
     { k: "chair", o: { f: 0, c: "#A8714A" }, x: 334, y: 252, block: [8, 3], times: ["asr", "pre"], days: { from: 2, to: 11 }, look: "mosqueChairs" },
     { k: "chair", o: { f: 0, c: "#A8714A" }, x: 345, y: 252, block: [8, 3], times: ["asr", "pre"], days: { from: 4, to: 11 }, look: "mosqueChairs" },
@@ -1070,6 +1080,7 @@
   // stand: where the player stops. mark: where the errand lantern floats. zone: passing through counts (for "trigger").
   var SPOTS = {
     home: { name: "البيت", stand: [133, 676], mark: [133, 622], tap: [124, 630, 20, 30] },
+    omdoor: { name: "بيت أم يوسف", stand: [30, 680], mark: [19, 616], tap: [10, 630, 20, 32] },
     roof: { name: "السطوح", stand: [118, 678], mark: [128, 560], tap: [96, 556, 80, 24] },
     kids: { name: "ملعب العيال", stand: [268, 652], mark: [268, 606], zone: [182, 584, 184, 136] },
     bakery: { name: "فرن عم حسن", stand: [292, 514], mark: [292, 452], tap: [246, 458, 92, 34] },
@@ -1088,6 +1099,7 @@
   var PEOPLE = [
     { id: "nemat", name: "الحاجة نعمات", face: "nemat",
       pos: { asr: [0, 0, 0, "balcony"], pre: [0, 0, 0, "balcony"], maghrib: [0, 0, 0, "balcony"], night: [112, 674, 0, "sit"] },
+      posLater: { from: 2, to: 2, at: [0, 0, 0, "balcony"], times: ["suhoor"] },
       say: [
         { when: "night", if: "nemat", t: "«الكنافة اللي {جبتها|جبتيها} طلعت عسل! تسلم إيدك يا {name}.»" },
         { when: "night", t: "«{شفت|شفتي} درب الفوانيس اللي تحت ملعب العيال؟ زمان، كل ليلة في رمضان، كنا بنعلّق فيه فانوس… لحد ما ينوّر كله ليلة العيد. آخر مرة نوّر، كان الحاج عبده الله يرحمه ماسك إيدي.»" },
@@ -1110,8 +1122,13 @@
         { t: "«الكورة دي بتاعتي على فكرة، مش بتاعة يوسف.»" }] },
     { id: "omyoussef", name: "أم يوسف", face: "omyoussef",
       pos: { asr: [262, 520, 1], pre: [262, 520, 1] },
-      posLater: { from: DAYS.omyoussefStall, at: [268, 556, 0], times: ["asr", "pre", "night"] },
+      posLater: [
+        { from: 2, to: 2, at: null, times: ["asr", "pre"] }, // Day 2: home, her qatayef going round the lane (episodes/w02.js)
+        { from: 3, to: DAYS.omyoussefStall - 1, at: [34, 678, 0], times: ["asr", "pre"] },
+        { from: DAYS.omyoussefStall, at: [268, 556, 0], times: ["asr", "pre", "night"] }],
       say: [
+        { minDay: 3, maxDay: DAYS.omyoussefStall - 1, t: "«الطبق لسه عندي يا {name}. وهيرجعلك… بس مش فاضي. ده أصول.»" },
+        { minDay: 3, maxDay: DAYS.omyoussefStall - 1, if: "teaOut", t: "«الشاي بتاع السحور لسه في البراد. {تعالى|تعالي} الليلة، الترابيزة في الزقاق.»" },
         { minDay: DAYS.omyoussefStall, t: "«قطايف بالقشطة والمكسرات! أول طبق {ليك|ليكي} هدية يا {name}.»" },
         { if: "at_bakery", t: "«ربنا يجبر بخاطرك يا {ابني|بنتي}.»" },
         { t: "«الطابور طويل النهارده…»" }] },
@@ -1320,7 +1337,8 @@
 
   // Which places a story scene leaves you at
   var PLACE_SPOT = { home: "home", alley: "kids", bakery: "bakery", steps: "steps", table: "square", steps_iftar: "steps",
-    fulcart: "fulcart", koshari: "koshari", kebab: "kebab", mosque: "mosque", roof: "roof", workshop: "workshop" };
+    fulcart: "fulcart", koshari: "koshari", kebab: "kebab", mosque: "mosque", roof: "roof", workshop: "workshop",
+    omdoor: "omdoor", lane: "home", market: "fulcart" };
 
   /* ================= walkable ground ================= */
   // Rectangles you can walk on. Props carve holes. days: only on those days.

@@ -35,6 +35,15 @@
     after: saved.after || {}
   };
   function save() { try { localStorage.setItem(STORE, JSON.stringify(S)); } catch (e) {} }
+  // the days whose stories are written, in order; the day you're on is the one in progress, else the first you haven't
+  // finished, else the last one. (Here the next day opens as soon as you finish one; in COH it opens with the calendar.)
+  var IDS = Object.keys(EPS).map(Number).sort(function (a, b) { return a - b; });
+  function dayEp() {
+    if (S.run && EPS[S.run.ep]) return EPS[S.run.ep];
+    for (var i = 0; i < IDS.length; i++) if (!S.done[IDS[i]]) return EPS[IDS[i]];
+    return EPS[IDS[IDS.length - 1]];
+  }
+  function lastDone() { var d = IDS.filter(function (i) { return S.done[i]; }); return d.length ? EPS[d[d.length - 1]] : null; }
 
   var DIGITS = "٠١٢٣٤٥٦٧٨٩";
   function ar(n) { return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, "٬").replace(/\d/g, function (d) { return DIGITS[d]; }); }
@@ -124,21 +133,26 @@
   var CLOCKS = { asr: "العصر", pre: "قبل المغرب", maghrib: "المغرب", night: "بالليل", suhoor: "السحور · ٢:٣٠" };
   function showTitle() {
     mode("title");
-    EP = EPS[1];
+    EP = dayEp();
     var sahra = URL_TIME === "suhoor";
     startMap({ title: true, time: sahra ? "suhoor" : "night", loc: "hara", at: [300, 330, 0] });
-    var done = !!S.done[1], inProg = S.run && S.run.ep === 1, lit = Object.keys(S.done).length;
-    var go = h("button", { type: "button", "class": "wl-btn" + (sahra ? "" : " big"), text: inProg ? "نكمّل الحكاية" : done ? "نلعب اليوم تاني" : "يلا نبدأ", onclick: function () { begin(); } });
+    var done = !!S.done[EP.id], inProg = !!S.run, lit = Object.keys(S.done).length, ep = EP;
+    var go = h("button", { type: "button", "class": "wl-btn" + (sahra ? "" : " big"), text: inProg ? "نكمّل الحكاية" : done ? "نلعب اليوم تاني" : lit ? "يلا على اليوم " + ar(ep.day) : "يلا نبدأ", onclick: function () { begin(ep.id); } });
+    // the days you've finished, to play again (not while a day is half way: that would lose it)
+    var again = inProg ? [] : IDS.filter(function (i) { return S.done[i] && i !== ep.id; }).map(function (i) {
+      return h("button", { type: "button", "class": "wl-link", text: T("{العب|العبي} اليوم ") + ar(EPS[i].day) + " تاني · " + EPS[i].title, onclick: function () { begin(i); } });
+    });
     var kids = [
       h("p", { "class": "wl-t-k", text: "حكاية كل يوم في رمضان" }),
       h("h1", { "class": "wl-t-logo", text: "فوانيس الحارة" }),
       h("p", { "class": "wl-t-sub", text: "كل يوم، حد في الحارة محتاجك." + (lit ? T(" {نوّرت|نوّرتي} ") + ar(lit) + " من " + ar(TOTAL) + " فانوس." : "") }),
+      lit && !sahra ? h("p", { "class": "wl-t-k", text: "اليوم " + ar(ep.day) + " · " + ep.title }) : null,
       h("div", { "class": "wl-t-acts" }, [
         sahra ? h("button", { type: "button", "class": "wl-btn big", text: "ليلة سحور في الحارة", onclick: function () { audioOn(); suhoorNight(); } }) : null,
         PREVIEW && !sahra ? h("button", { type: "button", "class": "wl-btn big", text: "امشي في الحارة · يوم " + ar(URL_DAY || 1) + " رمضان", onclick: function () { audioOn(); preview(); } }) : null,
         go,
-        done && !sahra ? h("button", { type: "button", "class": "wl-btn", text: "امشي في الحارة بالليل", onclick: function () { audioOn(); freeRoam(true); } }) : null
-      ]),
+        lit && !sahra && !inProg ? h("button", { type: "button", "class": "wl-btn", text: (lastDone() && lastDone().roam ? lastDone().roam.label : "امشي في الحارة بالليل"), onclick: function () { audioOn(); freeRoam(true); } }) : null
+      ].concat(again)),
       h("div", { "class": "wl-t-links" }, [
         h("button", { type: "button", "class": "wl-link", text: "اسمك وطريقة الكلام", onclick: function () { profile(showTitle); } }),
         h("button", { type: "button", "class": "wl-link", "data-sound": "1", text: S.prefs.muted ? "الصوت: مقفول" : "الصوت: شغّال", onclick: function () { audioOn(); toggleMute(); } }),
@@ -199,7 +213,7 @@
       walkSwitch(),
       h("p", { "class": "wl-k wl-small", text: T("لو {عايز|عايزة} الحكاية بس من غير لف في الحارة، {شغّل|شغّلي} المشي التلقائي: {دوس|دوسي} على السهم الدهبي ويوديك على المهمة على طول.") }),
       PREVIEW && MAP.isOpen() ? h("button", { type: "button", "class": "wl-btn ghost", text: "غيّر الوقت · " + (CLOCKS[MAP.time()] || ""), onclick: nextTime }) : null,
-      S.done[1] ? h("button", { type: "button", "class": "wl-btn ghost", text: "صفحة يومك", onclick: function () { journal(EPS[1], S.done[1], true); } }) : null,
+      lastDone() ? h("button", { type: "button", "class": "wl-btn ghost", text: "صفحة يومك", onclick: function () { var ld = lastDone(); journal(ld, S.done[ld.id], true); } }) : null,
       h("button", { type: "button", "class": "wl-btn ghost", text: "الشاشة الأولى", onclick: function () { closeSheet(); showTitle(); } })
     ])]);
   }
@@ -230,16 +244,16 @@
   }
 
   /* ---------------- a day ---------------- */
-  function begin() {
+  function begin(id) {
     audioOn();
     var steps = [];
     if (!S.prefs.noticeSeen) steps.push(notice);
     if (!S.prefs.gender) steps.push(profile);
-    (function run(i) { if (i < steps.length) steps[i](function () { run(i + 1); }); else startDay(); })(0);
+    (function run(i) { if (i < steps.length) steps[i](function () { run(i + 1); }); else startDay(id); })(0);
   }
   var inCut = false;
-  function startDay() {
-    EP = EPS[1];
+  function startDay(id) {
+    EP = EPS[id] || dayEp();
     var resume = S.run && S.run.ep === EP.id;
     if (!resume) S.run = { ep: EP.id, node: EP.start, flags: { fem: S.prefs.gender === "f" }, log: [], gifts: [], room: {} };
     S.run.flags.fem = S.prefs.gender === "f";
@@ -249,7 +263,7 @@
     mode("play");
     var first = EP.nodes[S.run.node];
     C.fade(1, 500).then(function () {
-      startMap({ time: first.time, loc: first.walkFrom || first.loc || "hara", at: first.at || null, freeTask: null });
+      startMap({ time: first.time, loc: first.walkFrom || first.loc || "hara", at: first.at || null, freeTask: null, fresh: !resume });
       Object.keys(S.run.room || {}).forEach(function (id) { MAP.roomState(id, S.run.room[id]); });
       C.begin(); inCut = true;
       MAP.clock(T(first.clock));
@@ -407,7 +421,7 @@
       case "music": audio.music(c[1]); break;
       case "bed": C.bed(c[1]); break;
       case "hush": C.hush(); break;
-      case "time": C.time(c[1], c[2]); break;
+      case "time": C.time(c[1], c[2], c[3]); break; // ["time", t, instant, slow]
       case "repop": C.repopulate(); break;
       case "fade": p = C.fade(c[1], c[2]); break;
       case "flash": C.flash(c[1], c[2]); break;
@@ -437,6 +451,12 @@
       case "flag": S.run.flags[c[1]] = c[2] !== false; save(); break; // remember something mid-scene, e.g. for the errands list
       case "fn": p = c[1](C, MAP); break;
       case "banner": MAP.banner(T(c[1]), T(c[2] || ""), c[3], true); break; // a place's name card, as when you walk into it, shown now
+      case "sfxv": audio.fxv(c[1], c[2]); break; // a sound at a volume (far off, or close)
+      case "drum": p = C.drum(c[1], c[2], c[3], c[4]); break; // the musaharati's drum: who, how loud, how many beats, the gap
+      case "dancer": C.custom(c[1], c[2] === false ? null : H.sahra && H.sahra.drawDancer); break; // someone spins a tanoura (js/hara-sahra.js)
+      case "imsak": audio.fx("imsak"); COH.haptic("light"); C.shake(500, 0.6); p = wait(900); break; // the imsak cannon, far off
+      case "adhan": audio.fx("adhan"); break; // the fajr call to prayer from the mosque
+      case "calm": C.calm(); break; // nobody passing through: the scene is the street's (a suhoor in the lane)
     }
     return par || !p ? Promise.resolve() : p;
   }
@@ -570,13 +590,13 @@
     var out = ep.toDarb && (ep.toDarb[C.loc()] || ep.toDarb.hara);
     var walk = !out ? Promise.resolve() : C.fade(1, 800)
       .then(function () { return C.go("hara", out.at, { keepDark: true }); })
-      .then(function () { C.time("night", true); C.repopulate(); return lines(out.stage || []); })
+      .then(function () { C.time(ep.endTime || "night", true); C.repopulate(); return lines(out.stage || []); })
       .then(function () { return C.fade(0, 900); })
       .then(function () { return lines((out.lines || []).concat(ep.toDarb.walk || [])); });
     return walk.then(function () { return C.fade(1, 900); }).then(function () {
       return C.go(D ? D.room : "hara", D ? [D.entry[0], D.entry[1], 2] : [300, 340, 1], { keepDark: true });
     }).then(function () {
-      C.time("night", true); C.repopulate();
+      C.time(ep.endTime || "night", true); C.repopulate();
       C.cam({ on: [N.cx + 8, 66], zoom: 2.4, ms: 0 });
       return lines(ep.lanternStage || []);
     }).then(function () { return C.fade(0, 1200); })
@@ -592,11 +612,12 @@
     var recap = h("ol", { "class": "wl-recap" }, (rec.log || []).map(function (l) { return h("li", { text: T(l) }); }));
     var giftList = h("ul", { "class": "wl-gifts" }, gifts.map(function (g) { return h("li", null, [T(g.t), " · ", h("b", { text: g.price && g.status === "paid" ? ar(g.price) + " جنيه" : "ببلاش" })]); }));
     var giftCard = h("div", { "class": "wl-gift" }, [
-      h("p", { "class": "wl-gift-main", text: free ? T("{اخترت|اخترتي} تنادي الحارة، مرتين.") : "تبرعاتك النهارده: " + ar(total) + " جنيه" }),
+      h("p", { "class": "wl-gift-main", text: free ? T(ep.freeLine || "{اخترت|اخترتي} تنادي الحارة، مرتين.") : "تبرعاتك النهارده: " + ar(total) + " جنيه" }),
       h("p", { "class": "wl-gift-sub", text: free ? T("الدالّ على الخير كفاعله. {ابعت|ابعتي} الحكاية لحد يكمّلها.") : T("راحت لحملات EFB في رمضان. الرقم ده بيظهر {ليك انت|ليكي انتي} بس، ومش بيظهر في المشاركة.") }),
       giftList
     ]);
     var share = h("button", { type: "button", "class": "wl-btn" + (free ? "" : " ghost"), text: "شارك الحكاية", onclick: function () { COH.track("share", { episode: ep.id }); COH.share({ episode: ep.id, title: "فوانيس الحارة", text: ep.shareText }); } });
+    var nextEp = ep.next && EPS[ep.next.id];
     var next = ep.next ? h("div", { "class": "wl-next" }, [
       ep.next.face ? h("img", { src: "assets/faces/" + ep.next.face + ".webp", alt: "" }) : null,
       h("div", null, [h("p", { "class": "wl-next-k", text: "بكرة · الحلقة " + ar(ep.next.id) }), h("p", { "class": "wl-next-t", text: ep.next.title }), h("p", { "class": "wl-next-b", text: ep.next.teaser })])
@@ -609,18 +630,21 @@
       h("p", { "class": "wl-darb" }, ["درب الفوانيس: ", h("b", { text: ar(Object.keys(S.done).length) + " من ٣٠" }), T(" فانوس منوّر. لما التلاتين ينوّروا، {هتشوف|هتشوفي} آخره.")]),
       h("p", { "class": "wl-counter" }, ["الليلة في الحارة: ", h("b", { text: ar(SAMPLE_COUNTER) }), " جار اتساعدوا ", h("span", { text: "(رقم تجريبي)" })]),
       next,
-      h("button", { type: "button", "class": "wl-btn", text: fromMenu ? "ارجع للحارة" : "امشي في الحارة بالليل", onclick: function () { if (fromMenu) closeSheet(); else freeRoam(false); } }),
-      h("button", { type: "button", "class": "wl-btn ghost", text: T("{العب|العبي} اليوم تاني باختيارات تانية"), onclick: function () { S.run = null; save(); closeSheet(); begin(); } })
+      nextEp && !S.run ? h("button", { type: "button", "class": "wl-btn", text: "يلا على اليوم " + ar(nextEp.day) + " · " + nextEp.title, onclick: function () { closeSheet(); begin(nextEp.id); } }) : null,
+      h("button", { type: "button", "class": "wl-btn" + (nextEp && !S.run ? " ghost" : ""), text: fromMenu ? "ارجع للحارة" : (ep.roam ? ep.roam.label : "امشي في الحارة بالليل"), onclick: function () { if (fromMenu) closeSheet(); else freeRoam(false, ep); } }),
+      S.run ? null : h("button", { type: "button", "class": "wl-btn ghost", text: T("{العب|العبي} اليوم تاني باختيارات تانية"), onclick: function () { closeSheet(); begin(ep.id); } })
     ])]);
   }
   // after the story, the hara at night is yours: walk, talk, go into places, find the secrets
-  function freeRoam(fromTitle) {
+  function freeRoam(fromTitle, ep) {
     closeSheet(); mode("play");
-    EP = EPS[1];
+    EP = ep || lastDone() || EPS[1];
+    var R0 = EP.roam || {}, tm = R0.time || "night", task = R0.task || "الحارة بالليل. {اتمشى|اتمشي} {وسلّم|وسلّمي} على الجيران {وادخل|وادخلي} الأماكن.";
     var go = function () {
-      if (fromTitle) startMap({ time: "night", loc: "hara", at: [300, 330, 0], freeTask: "الحارة بالليل. {اتمشى|اتمشي} {وسلّم|وسلّمي} على الجيران {وادخل|وادخلي} الأماكن.", hint: true });
-      else { if (inCut) { C.end(); inCut = false; } MAP.objective(null); MAP.start({ day: EP.day, fem: S.prefs.gender === "f", name: S.prefs.name, fmt: T, cond: cond, flags: flags, quests: quests, autoWalk: S.prefs.autoWalk, time: "night", loc: "hara", at: MAP.where().loc === "hara" ? [MAP.where().x, MAP.where().y, 0] : [300, 330, 0], freeTask: "الحارة بالليل. {اتمشى|اتمشي} {وسلّم|وسلّمي} على الجيران {وادخل|وادخلي} الأماكن.", hint: true }); }
-      MAP.clock("بالليل");
+      if (fromTitle) startMap({ time: tm, loc: "hara", at: [300, 330, 0], freeTask: task, hint: true, fresh: true });
+      else { if (inCut) { C.end(); inCut = false; } MAP.objective(null); MAP.start({ day: EP.day, fem: S.prefs.gender === "f", name: S.prefs.name, fmt: T, cond: cond, flags: flags, quests: quests, autoWalk: S.prefs.autoWalk, time: tm, loc: "hara", at: MAP.where().loc === "hara" ? [MAP.where().x, MAP.where().y, 0] : [300, 330, 0], freeTask: task, hint: true, fresh: true }); }
+      if (R0.street) MAP.roomState("hara", R0.street);
+      MAP.clock(R0.clock || "بالليل");
     };
     if (fromTitle) C.fade(1, 400).then(function () { go(); return C.fade(0, 700); });
     else go();

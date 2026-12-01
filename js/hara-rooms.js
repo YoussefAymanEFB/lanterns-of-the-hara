@@ -206,11 +206,19 @@
       P.r(36, 2, 4, 3, "#E8DCC0"); P.r(36, 2, 4, 1, "#F6EEDA"); // a paper cone
     }, [0, 20, 46, 4, 0.28]);
   };
-  PR.tabliya = function (o) { // the low round table where iftar happens; o.set 0 bare, 1 half laid, 2 iftar
+  PR.tabliya = function (o) { // the low round table where iftar happens; o.set 0 bare, 1 half laid, 2 iftar, 3 suhoor
     var set = o.set || 0;
     return sprite(32, 16, function (P) {
       P.el(1, 2, 30, 10, "#B8862E"); P.el(2, 2, 28, 8, "#E0B050"); P.el(5, 3, 22, 5, "#EAC064");
       P.r(5, 11, 2, 4, WOOD[2]); P.r(25, 11, 2, 4, WOOD[2]); P.r(15, 11, 2, 4, WOOD[3]);
+      if (set === 3) { // suhoor: ful with oil, two fried eggs, white cheese with tomato, yoghurt, a stack of bread
+        P.el(3, 3, 8, 5, "#F4EFE4"); P.el(4, 4, 6, 3, "#9A6A3A"); P.p(6, 4, "#E8C040"); P.p(7, 5, "#C8443A");
+        P.el(12, 2, 8, 4, "#F4EFE4"); P.el(13, 3, 3, 2, "#FFFFFF"); P.p(14, 3, "#F2B020"); P.el(16, 3, 3, 2, "#FFFFFF"); P.p(17, 3, "#F2B020");
+        P.r(22, 3, 6, 3, "#F4EFE4"); P.r(23, 3, 4, 2, "#F8F4EA"); P.p(25, 3, "#E8503F");
+        P.r(12, 7, 4, 3, "#F4EFE4"); P.r(12, 7, 4, 1, "#FFFFFF");
+        P.el(18, 6, 8, 4, "#D9A25E"); P.el(20, 5, 6, 3, "#E0AE6A"); P.p(22, 6, "#F0C888");
+        return;
+      }
       if (set >= 1) {
         P.el(4, 3, 7, 4, "#F4EFE4"); P.el(5, 4, 5, 2, "#E89A3A"); // soup
         P.el(21, 3, 7, 4, "#F4EFE4"); P.el(22, 4, 5, 2, "#E89A3A");
@@ -451,9 +459,9 @@
     windowAt(P, 32, 12, 24, 22, { sky: "#A9DAEE", shutters: "#4F97A0", open: true });
     P.r(27, 9, 35, 1, "#8A6224"); P.r(27, 8, 2, 3, "#C8963E"); P.r(60, 8, 2, 3, "#C8963E"); // the curtain rod
     // the street through the open window, by the hour: sky, the house across, the zeena, Nemat's rope and basket
-    var SKY = { asr: ["#8EC8E8", "#CFE9F3"], pre: ["#F0A070", "#FFD9A0"], maghrib: ["#6E4A8E", "#F08A5A"], night: ["#141C3C", "#26305A"], suhoor: ["#10163A", "#222C58"] };
+    var SKY = { asr: ["#8EC8E8", "#CFE9F3"], pre: ["#F0A070", "#FFD9A0"], maghrib: ["#6E4A8E", "#F08A5A"], night: ["#141C3C", "#26305A"], suhoor: ["#10163A", "#222C58"], fajr: ["#5A5F92", "#E8B0A8"] };
     function street(R) {
-      var sk = SKY[R.time] || SKY.asr, t = R.T, dark = R.time === "night" || R.time === "suhoor";
+      var sk = SKY[R.time] || SKY.asr, t = R.T, dark = R.time === "night" || R.time === "suhoor" || R.time === "fajr";
       for (var y = 0; y < 18; y++) R.rect(34, 14 + y, 20, 1, y < 9 ? sk[0] : sk[1]);
       if (dark) { R.rect(49, 16, 1, 1, "#F4EFE4"); R.rect(39, 18, 1, 1, "rgba(244,239,228,0.7)"); R.rect(52, 21, 1, 1, "rgba(244,239,228,0.6)"); }
       // the house across the lane, with its own window
@@ -477,7 +485,7 @@
       }
     }
     return {
-      id: "home", name: "بيتنا", sub: "ريحة شوربة لسان عصفور", W: W, HGT: HG, ground: s.c, bed: "homeIn", wall: WALL,
+      id: "home", name: "بيتنا", sub: "ريحة شوربة لسان عصفور", W: W, HGT: HG, ground: s.c, bed: "homeIn", wall: WALL, suhoor: true,
       props: [
         // the back row stands against the wall: kitchen under the window, the niche, the TV by the roof door
         { k: "stove", x: 8, y: 74, block: [20, 6], steam: [11, -26] },
@@ -486,7 +494,7 @@
         { k: "niche", x: 90, y: 75, block: [40, 6] },
         { k: "tvCab", x: 150, y: 75, block: [28, 6], id: "tv" },
         { k: "sofaBack", o: { w: 46 }, x: 134, y: 146, block: [46, 6] }, // facing the TV: mama's seat for the series
-        { k: "tabliya", o: { set: 0 }, x: 79, y: 146, block: [28, 6], id: "tabliya", setBy: { pre: 1, maghrib: 2, night: 1 } },
+        { k: "tabliya", o: { set: 0 }, x: 79, y: 146, block: [28, 6], id: "tabliya", setBy: { pre: 1, maghrib: 2, night: 1, suhoor: 3 } },
         { k: "cushion", o: { c: "#2F5FB0" }, x: 62, y: 144, noblock: true },
         { k: "cushion", o: { c: "#1F7A54" }, x: 112, y: 144, noblock: true },
         { k: "birdcage", x: 62, y: 74, z: 46, noblock: true }, // hangs by the window, over the fridge
@@ -517,6 +525,12 @@
             bk(40 + sw, by + 2, 9, 1, "#9A6A3A"); bk(40 + sw, by + 4, 9, 1, "#9A6A3A"); bk(42 + sw, by + 1, 1, 5, "#B07E48"); bk(46 + sw, by + 1, 1, 5, "#B07E48");
           }
           curtains(R);
+        } },
+        { layer: "sort", y: 146.5, draw: function (R) { // Day 2: Om Youssef's qatayef, tipped into our own dish on the tabliya
+          if (!R.st.qat) return;
+          var x = 95, y = 133;
+          R.rect(x, y + 3, 12, 3, "#3F6FA6"); R.rect(x + 1, y + 3, 10, 1, "#5E8DC4"); R.rect(x + 1, y + 6, 10, 1, "#2E5380");
+          [[1, 1], [4, 0], [7, 1], [2, 3], [6, 3]].slice(0, R.st.qat > 1 ? 5 : 3).forEach(function (q) { R.rect(x + q[0], y + q[1], 4, 2, "#D9A060"); R.rect(x + q[0], y + q[1], 4, 1, "#F0C888"); R.rect(x + q[0] + 1, y + q[1] + 1, 2, 1, "#F4EFE4"); });
         } }
       ],
       over: function (R) { // the ceiling lamp on its cord, and the birdcage's hook
@@ -537,13 +551,14 @@
         var mama = { id: "mama", cast: "mama", name: "ماما", face: "mama" };
         if (time === "asr") mama.at = [19, 84, 1];
         else if (time === "pre") mama.at = [96, 136, 0];
-        else if (time === "maghrib") mama.at = [66, 150, 3, "sit"];
+        else if (time === "maghrib" || time === "suhoor") mama.at = [66, 150, 3, "sit"]; // at the tabliya: iftar, and suhoor
         else { mama.at = [151, 137, 1, "sit"]; mama.talk = [126, 134]; } // on the kanaba, watching the series
         mama.say = [
           { when: "asr", t: "«الشوربة على النار. {روح هات|روحي هاتي} العيش بقى!»" },
           { when: "pre", if: "at_homeback", t: "«تسلم إيدك على العيش! {افرش|افرشي} معايا الطبلية.»" },
           { when: "pre", t: "«{افرش|افرشي} معايا السفرة… لا {استنى|استني}، العيش الأول!»" },
           { when: "maghrib", t: "«{كُل|كُلي} الشوربة وهي سخنة.»" },
+          { when: "suhoor", t: "«{اتسحر|اتسحري} كويس، النهار طويل. والمية… {اشرب|اشربي} المية!»" },
           { t: "«المسلسل هيبدأ! {اقعد|اقعدي} جنبي.»" }];
         return [mama];
       }
