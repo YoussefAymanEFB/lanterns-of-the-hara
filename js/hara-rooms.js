@@ -917,6 +917,15 @@
           for (var i = 0; i < 10; i++) { var on = Math.sin(R.T * 5 + i * 1.7) > 0.3; if (on) R.rect(16 + i * 5, 79, 2, 1, "#FFE680"); }
           var f = Math.sin(R.T * 9) > 0;
           R.rect(52, 70 + (f ? 0 : 2), 6, 4, "#C8A060"); R.rect(54, 74 + (f ? 0 : 2), 1, 3, WOOD[2]);
+        } },
+        { layer: "sort", y: 129, draw: function (R) { // Day 1's treat: the big copper tray on the middle table, steaming
+          if (!R.st.tray) return;
+          var x = 89, y = 114;
+          R.rect(x, y + 1, 21, 6, "#A8742E"); R.rect(x + 1, y, 19, 6, "#E0B060"); R.rect(x + 2, y + 1, 17, 4, "#6EBE58");
+          R.rect(x + 4, y + 1, 7, 1, "#7A3A20"); R.rect(x + 4, y + 3, 7, 1, "#9A5A2A"); R.rect(x + 11, y + 1, 5, 1, "#8A4A24"); R.rect(x + 11, y + 3, 5, 1, "#6A321A");
+          R.rect(x + 16, y + 2, 3, 2, "#F4EFE4"); R.rect(x + 7, y + 4, 1, 1, "#E8503F");
+          for (var s = 0; s < 3; s++) { var t = (R.T * 0.8 + s / 3) % 1; R.alpha(0.5 * (1 - t)); R.rect(x + 5 + s * 5 + Math.round(Math.sin(R.T * 2 + s) * 1.5), y - 2 - Math.round(t * 10), 1, 2, "#F4F0FF"); }
+          R.alpha(1);
         } }
       ],
       over: function (R) { for (var x = 70; x < 176; x += 24) { R.rect(x, 6, 1, 26, "#3A2E36"); R.rect(x - 1, 32, 3, 3, R.on > 0.3 ? "#FFF2C0" : "#E8E0D0"); } },

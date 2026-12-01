@@ -315,7 +315,10 @@
     itemImg.tea = A.sprite(15, 8, function (P) { P.r(1, 5, 13, 2, "#C8963E"); P.r(1, 5, 13, 1, "#F2C76C"); [2, 6, 10].forEach(function (x) { P.r(x, 1, 3, 4, "#E8F2F4"); P.r(x, 2, 3, 3, "#B8452A"); P.p(x, 1, "#FFFFFF"); }); });
     itemImg.candy = A.sprite(15, 16, function (P) { P.r(7, 9, 1, 7, "#C9A46A"); [[2, 1], [8, 0], [4, 5], [10, 5], [6, 2]].forEach(function (c, i) { P.el(c[0], c[1], 6, 6, i % 2 ? "#F7A8C8" : "#F48AB8"); P.p(c[0] + 2, c[1] + 1, "#FFE0EE"); }); });
     itemImg.breadBoard = A.sprite(18, 7, function (P) { P.r(0, 4, 18, 2, "#9C6542"); P.r(0, 4, 18, 1, "#BA8155"); [1, 6, 11].forEach(function (x, i) { P.el(x, 1 + (i % 2), 6, 3, "#D9A25E"); P.p(x + 2, 1 + (i % 2), "#EFC88A"); }); });
-    itemImg.cup = A.sprite(9, 10, function (P) { P.r(1, 2, 7, 7, "#C8963E"); P.r(1, 2, 7, 1, "#F2C76C"); P.r(6, 3, 2, 6, "#8A6224"); P.r(2, 1, 5, 1, "#9AD0F0"); P.p(3, 4, "#FFE08A"); });
+    // the kebab shop's copper tray, carried high: kebab and kofta on parsley, a bowl of tahini; and one skewer
+    itemImg.kebabTray = A.sprite(21, 9, function (P) { P.el(0, 3, 21, 6, "#A8742E"); P.el(1, 3, 19, 5, "#E0B060"); P.el(2, 3, 17, 4, "#6EBE58"); P.r(4, 3, 7, 1, "#7A3A20"); P.r(4, 5, 7, 1, "#9A5A2A"); P.r(10, 2, 6, 1, "#8A4A24"); P.r(10, 4, 6, 1, "#6A321A"); P.p(5, 2, "#C8D0D8"); P.p(15, 1, "#C8D0D8"); P.el(15, 4, 4, 3, "#F4EFE4"); P.p(16, 4, "#E8D8A8"); P.p(8, 6, "#E8503F"); });
+    itemImg.skewer = A.sprite(13, 6, function (P) { P.r(0, 3, 13, 1, "#C8D0D8"); P.r(3, 2, 3, 3, "#8A4A24"); P.r(7, 2, 3, 3, "#6A321A"); P.p(4, 2, "#B86A3A"); P.p(8, 2, "#9A5A2A"); });
+    itemImg.cup = A.sprite(9, 10,function (P) { P.r(1, 2, 7, 7, "#C8963E"); P.r(1, 2, 7, 1, "#F2C76C"); P.r(6, 3, 2, 6, "#8A6224"); P.r(2, 1, 5, 1, "#9AD0F0"); P.p(3, 4, "#FFE08A"); });
     Object.keys(WD.ITEMS || {}).forEach(function (k) { itemImg[k] = WD.ITEMS[k]; }); // toys and the like from the new places
     starImg = A.sprite(11, 11, function (P) { P.r(5, 0, 1, 11, "#FFD25A"); P.r(0, 5, 11, 1, "#FFD25A"); P.r(4, 2, 3, 7, "#FFE08A"); P.r(2, 4, 7, 3, "#FFE08A"); P.r(4, 4, 3, 3, "#FFF6D0"); P.p(5, 5, "#FFFFFF"); });
     zImg = (function () { var c = A.cv(4, 4); A.Pt(c).map(0, 0, ["zzzz", "..z.", ".z..", "zzzz"], { z: "#F4F0FF" }); return c; })();
@@ -2720,7 +2723,7 @@
       var seen = load("hara.news") || {};
       if (WD.NEWS[day] && !seen[day]) { seen[day] = 1; save("hara.news", seen); showBanner("جديد في الحارة", fmt(WD.NEWS[day]), "news"); }
     },
-    banner: function (n, s, k) { showBanner(n, s, k || ""); },
+    banner: function (n, s, k, now) { if (now) { bannerQ = []; clearTimeout(bannerTimer); } showBanner(n, s, k || ""); },
     roomState: function (id, patch) {
       var key = id + "|" + (id === "workshop" && day >= WD.DAYS.workshopOpen ? "open" : "");
       if (!roomState[key] && H.rooms && H.rooms.has(id)) roomState[key] = H.rooms.build(id, day).st;

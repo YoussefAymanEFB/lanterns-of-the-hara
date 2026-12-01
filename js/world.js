@@ -393,7 +393,7 @@
       case "cam": p = C.cam({ on: c[1], zoom: c[2], ms: c[3] }); break;
       case "track": p = C.cam({ on: c[1], zoom: c[2], ms: c[3], track: true }); break;
       case "free": C.free(); break;
-      case "walk": p = C.walk(c[1], c[2], c[3], { face: c[4], speed: c[5] }); break;
+      case "walk": p = C.walk(c[1], c[2], c[3], { face: c[4], speed: c[5], direct: c[6] === "direct" }); break; // "direct": a straight line, off the path grid (down the lane's stairs)
       case "step": p = C.walk(c[1], c[2], c[3], { rel: true, face: c[4], speed: c[5] }); break;
       case "face": C.face(c[1], c[2]); break;
       case "emote": C.emote(c[1], c[2]); if (c[3]) p = wait(c[3]); break;
@@ -436,6 +436,7 @@
         p = wait(900); break;
       case "flag": S.run.flags[c[1]] = c[2] !== false; save(); break; // remember something mid-scene, e.g. for the errands list
       case "fn": p = c[1](C, MAP); break;
+      case "banner": MAP.banner(T(c[1]), T(c[2] || ""), c[3], true); break; // a place's name card, as when you walk into it, shown now
     }
     return par || !p ? Promise.resolve() : p;
   }
@@ -564,7 +565,15 @@
     var D = H.darb, N = D ? D.niche(ep.day) : { cx: 300, cy: 330 };
     lightingDay = ep.day;
     if (D) D.hold(ep.day - 1); // today's lantern stays dark until it's lit on screen
-    return C.fade(1, 900).then(function () {
+    // ep.toDarb: first you come out of wherever the night ended (at, then stage while dark) and someone walks you to
+    // the lane's arch on the hara (lines, then walk), so you see where it is before you go down
+    var out = ep.toDarb && (ep.toDarb[C.loc()] || ep.toDarb.hara);
+    var walk = !out ? Promise.resolve() : C.fade(1, 800)
+      .then(function () { return C.go("hara", out.at, { keepDark: true }); })
+      .then(function () { C.time("night", true); C.repopulate(); return lines(out.stage || []); })
+      .then(function () { return C.fade(0, 900); })
+      .then(function () { return lines((out.lines || []).concat(ep.toDarb.walk || [])); });
+    return walk.then(function () { return C.fade(1, 900); }).then(function () {
       return C.go(D ? D.room : "hara", D ? [D.entry[0], D.entry[1], 2] : [300, 340, 1], { keepDark: true });
     }).then(function () {
       C.time("night", true); C.repopulate();
