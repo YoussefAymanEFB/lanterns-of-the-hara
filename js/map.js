@@ -87,6 +87,7 @@
       var e = list[i];
       if (e.when && !isNow(e.when)) continue;
       if (e.minDay && day < e.minDay) continue;
+      if (e.maxDay && day > e.maxDay) continue;
       if (e.if && !cond(e.if)) continue;
       return e;
     }
@@ -507,7 +508,8 @@
       if (p.awayIf && p.awayIf(day, tm)) return; // somewhere else tonight (at the cinema)
       var away = tm === "suhoor" && p.pos.hasOwnProperty("suhoor");
       var pos = away ? p.pos.suhoor : p.pos[tm] || (tm === "suhoor" ? p.pos.night : null), sid = p.id, face = p.face, later = p.posLater;
-      if (later && !away && day >= later.from && later.times.some(isNow)) { pos = later.at; if (later.cast) sid = later.cast; if (later.face) face = later.face; }
+      // posLater: one stage or a list of them ({ from, to, at, times, cast, face }); the last one that fits today wins
+      if (later && !away) [].concat(later).forEach(function (L) { if (day >= L.from && (L.to == null || day <= L.to) && L.times.some(isNow)) { pos = L.at; if (L.cast) sid = L.cast; if (L.face) face = L.face; } });
       if (!pos) return;
       var pose = pos[3] || null;
       if (pose === "roof") sid = sid + "+l";

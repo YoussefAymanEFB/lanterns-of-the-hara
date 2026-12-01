@@ -952,6 +952,13 @@
     // Day 1: Saber's toolbox beside him on the mosque steps, open while Rizq haggles, shut once he gets up at sunset
     { k: "toolbox", o: { open: true }, x: 311, y: 249, noblock: true, look: "saberTools", times: ["asr", "pre"], if: function (d) { return d === 1; } },
     { k: "toolbox", o: { open: false }, x: 311, y: 249, noblock: true, look: "saberTools", times: ["maghrib"], if: function (d) { return d === 1; } },
+    // Days 2–11: Saber mends the mosque's chairs out front: his sawhorse and open toolbox, the mended chairs by the wall,
+    // and the old chairs' wood he won't throw away (it becomes your cart on Day 8, MONTH.md)
+    { k: "sawhorse", x: 272, y: 271, block: [20, 3], times: ["asr", "pre"], days: { from: 2, to: 11 } },
+    { k: "toolbox", o: { open: true }, x: 254, y: 272, noblock: true, look: "saberTools", times: ["asr", "pre"], days: { from: 2, to: 11 } },
+    { k: "chair", o: { f: 0, c: "#A8714A" }, x: 334, y: 252, block: [8, 3], times: ["asr", "pre"], days: { from: 2, to: 11 }, look: "mosqueChairs" },
+    { k: "chair", o: { f: 0, c: "#A8714A" }, x: 345, y: 252, block: [8, 3], times: ["asr", "pre"], days: { from: 4, to: 11 }, look: "mosqueChairs" },
+    { k: "planks", x: 360, y: 254, noblock: true, times: ["asr", "pre"], days: { from: 2, to: 11 }, look: "oldWood" },
     { k: "plantPots", o: { n: 4, seed: 3 }, x: 456, y: 246, noblock: true },
     { k: "lamp", x: 140, y: 246, block: [6, 3], light: [5, -40, [255, 214, 140], 54] },
     { k: "lamp", x: 352, y: 246, block: [6, 3], light: [5, -40, [255, 214, 140], 54] },
@@ -1118,9 +1125,17 @@
         { t: "«العيش طالع سخن! {قرّب|قرّبي}!»" }] },
     { id: "saber", name: "عم صابر", face: "saber",
       pos: { asr: [290, 246, 0, "sit"], pre: [290, 246, 0, "sit"], maghrib: [52, 292, 0, "sit"], night: [150, 344, 0], suhoor: null }, // at suhoor he eats in Sayed's tent
-      posLater: { from: DAYS.workshopOpen, at: [428, 670, 0, "work"], times: ["asr", "pre", "night"], cast: "saberWork", face: "saber_smile" },
+      // From Day 2 he mends the mosque's chairs out front (the sheikh's offer on Day 1 night); from Day 12, his workshop
+      posLater: [
+        { from: 2, to: DAYS.workshopOpen - 1, at: [282, 262, 0, "work"], times: ["asr", "pre"], cast: "saberWork", face: "saber_smile" },
+        { from: DAYS.workshopOpen, at: [428, 670, 0, "work"], times: ["asr", "pre", "night"], cast: "saberWork", face: "saber_smile" }],
       say: [
         { minDay: DAYS.workshopOpen, t: "«{شايف|شايفة} الفوانيس دي؟ كل واحد فيها فيه حتة من الحارة. {خد|خدي} واحد، ده عليا.»" },
+        { minDay: 2, when: "night", t: "«تقبّل الله يا {ابني|بنتي}. بكرة كرسي جديد.»" },
+        { minDay: 2, when: "maghrib", t: "«{اقعد|اقعدي}. الترابيزة دي خلاص مبقتش بتتهز… دي عليّا، ببلاش.»" },
+        { minDay: 2, maxDay: 4, t: "«أول كرسي خلص. الحاج سليمان صلّى عليه التراويح كلها… وقام لوحده.»" },
+        { minDay: 5, maxDay: 7, t: "«ده خشب الكراسي القديمة. الشيخ قال ارميه… بس أنا شايله لحاجة كده. {هتشوف|هتشوفي}.»" },
+        { minDay: 8, t: "«كرسي كل يوم. والشيخ عبد الله بيقول الجامع عمره ما كان ثابت كده.»" },
         { when: "night", t: "«الليلة لسه طويلة يا {ابني|بنتي}.»" },
         { t: "عم صابر ساكت، وعينه في الأرض." }] },
     { id: "rizq", name: "المعلم رزق", face: "rizq",
@@ -1229,6 +1244,8 @@
 
   // What you notice when you tap something. flag: something you learn by looking.
   var LOOK = {
+    mosqueChairs: [{ t: "كرسي من كراسي الجامع، لسه خارج من تحت إيد عم صابر. خشبه متلمّع، ولا بيعرج ولا بيزيّق." }],
+    oldWood: [{ t: "خشب الكراسي القديمة، مرصوص على الحيطة. الشيخ قال يترمي… وعم صابر مش راضي." }],
     saberTools: [{ when: "maghrib", t: "صندوق عدة عم صابر، مقفول. على غطاه اسمه، محفور بخط إيده." }, { t: "صندوق عدة عم صابر: فارة، وأزاميل، ومنشار صغير. كل حتة فيهم متلمّعة ومتشالة بعناية." }],
     home: [{ when: "night", t: "ماما بتنادي من الشباك: الشاي على السطوح!" }, { t: "ماما مستنية العيش. ما {ترجعش|ترجعيش} من غيره!" }],
     roof: [{ when: "night", t: "فوق على السطوح: العيال والفوانيس." }, { t: "سلم السطوح. الفوانيس متعلقة من إمبارح." }],

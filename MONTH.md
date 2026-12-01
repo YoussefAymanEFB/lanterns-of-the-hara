@@ -30,7 +30,7 @@ These are the days that build attachment between the player and the hara's peopl
 | Day | Gathering |
 |---|---|
 | 2 | Suhoor at Om Youssef's: you bring the neighbours, and one table becomes four |
-| 5 | The first Friday: a family iftar on your roof, and mama invites Saber |
+| 5 | The first Friday: a family iftar on your roof, with the cousins, and Nemat coming up from her flat with a tray |
 | 12 | Saber's workshop reopens; kids watch him make the first wooden lantern |
 | 16 | Suhoor on the roofs: three rooftops share one pot of ful across the parapets |
 | 20 | Iftar in the new garden for the whole hara, on the lot you all cleared |
@@ -85,6 +85,7 @@ Items you buy stay yours for the rest of the month: you wear them, carry them, o
 |---|---|---|
 | 3 | Your own tin fanoos, in colours you pick | In your hand every night |
 | 8 | A string of lights and a khayamiya cloth for your balcony | On your house in the hara, every night after |
+| 8 | Saber's wooden cart, your name carved on the handle (a gift, not bought) | Parked by your door; you push it on errands (Day 8's boxes, Day 25's kahk trays) |
 | 10 | Seeds for the garden | Your plant grows a little every day until Eid |
 | 12 | A wooden lantern from Saber, with your name carved on it | Replaces your tin fanoos |
 | 14 | A new Ramadan galabeya (boy) or abaya and hijab (girl) | What you wear from then on |
@@ -100,10 +101,23 @@ Items you buy stay yours for the rest of the month: you wear them, carry them, o
 
 Every person you help returns later in a new role, so the month feels like one story:
 
-- Saber (Day 1) reopens his workshop on Day 12 and makes the lanterns for Eid.
+- Saber (Day 1) mends the mosque's chairs from Day 2, pays you back his own way on Day 8, reopens his workshop on Day 12 and makes the lanterns for Eid, and opens the lane's gate on Eid night (his story, below).
 - Om Youssef (Day 2) runs her qatayef table from Day 7, and gives you your first plate free.
 - Rizq, who tried to buy Saber's tools, gets his own day (around Day 11) when his shop floods, and you decide how he's treated.
 - Hassan's board of hung bread fills up across the month, one paper for every bread someone paid for.
+
+## Saber's month: one story across the days
+
+Day 1 ends on a promise. Whatever you give, you treat Saber to iftar as thanks for all he's done for the hara; he asks if you're sure, gives in, and swears he'll pay you back once he's working; you tell him not to say that, the hara has never left anyone hungry. That night Sheikh Abdallah gives him the mosque's chairs to mend for the month, paid from the mosque's box, and Saber tells you quietly that now he has something to pay you back with, "and it won't be money." The rest of the month keeps that promise:
+
+| Day | What happens |
+|---|---|
+| 1 | The treat, the promise, the sheikh's offer (built) |
+| 2–11 | Every afternoon he works in front of the mosque: a sawhorse, his open toolbox (the one he nearly sold), the mended chairs lining up by the wall. Hagg Suleiman prays on the first one. On days 5–7 he keeps the old chairs' wood stacked by the wall and won't say what for: "you'll see" (built: tap him or the wood) |
+| 8 | **The payback.** The hara's Ramadan box day: a truck leaves boxes of food (كراتين رمضان) at the mosque, and you're sent to take them to the homes that need them before maghrib, quietly (leave it at the door, knock, walk on). One box is all you can carry. Saber rolls out a wooden cart he built from the old chairs' wood, with your name carved on the handle: «قلتلك هردّهالك. و{إنت اللي قلت|إنتي اللي قلتي}: عمرنا ما سبنا حد جعان… يبقى {لِف|لِفّي} بأكل الحارة على دي.» The day's giving moments can be EFB's own Ramadan boxes. The cart stays yours. |
+| 12 | The mosque's wage bought wood, and the sheikh's word brought orders: the workshop reopens, making wooden lanterns (built) |
+| 25 | Kahk day: you push the cart with Nemat's kahk trays to Hassan's oven and back, the trays under cloths, kids running behind for the broken ones |
+| 30 | Eid night, the gate at the end of درب الفوانيس: Nemat's key turns the old lock, but the door has swollen shut over the years. Saber knows the carving on it (his father's), kneels with his father's plane (the one Rizq wanted for 200 on Day 1), takes three long shavings off the edge, and the gate swings open. |
 
 ## What the engine needs for this (not built yet)
 
