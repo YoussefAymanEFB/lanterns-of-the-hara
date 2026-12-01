@@ -538,10 +538,10 @@
   }
 
   /* ---------------- the end of a day: its lantern lights up in درب الفوانيس ---------------- */
-  // The lane below the kids' lot (js/hara-darb.js) has thirty niches. Each finished day hangs a lantern over one,
-  // above a tile the kids painted of whoever was helped, and its light pushes the dark back a little further down
-  // the lane. ep.lanternStage places the cast while the screen is dark; ep.lantern plays the moment, with
-  // ["darbLight"] where the lantern lights (without one, it just lights).
+  // The covered lane under the houses below the kids' lot (js/hara-darb.js, a room of its own) has a row of thirty
+  // numbered niches. Each finished day hangs a lantern in one, over a tile the kids painted of whoever was helped,
+  // and its light pushes the dark back one niche further down the lane. ep.lanternStage places the cast in the lane
+  // while the screen is dark; ep.lantern plays the moment, with ["darbLight"] where the lantern lights.
   // How many are lit: the days you've finished (a preview of day N counts the days before it).
   H.darbLit = function () { var n = Object.keys(S.done).length; return URL_DAY ? Math.max(n, URL_DAY - 1) : n; };
   var lightingDay = 0;
@@ -550,7 +550,7 @@
     if (!D || D.lit() >= lightingDay) return Promise.resolve();
     var N = D.niche(lightingDay);
     D.release(); MAP.rebuild();
-    audio.chime(); C.burst("twinkle", [N.cx, N.cy], 16);
+    audio.chime(); C.burst("twinkle", [N.cx, N.cy], 16); C.burst("twinkle", [N.cx, N.ty + 4], 8);
     return wait(1100);
   }
   function endDay() {
@@ -565,10 +565,10 @@
     lightingDay = ep.day;
     if (D) D.hold(ep.day - 1); // today's lantern stays dark until it's lit on screen
     return C.fade(1, 900).then(function () {
-      return C.go("hara", D ? [D.entry[0], D.entry[1], 2] : [300, 340, 1], { keepDark: true });
+      return C.go(D ? D.room : "hara", D ? [D.entry[0], D.entry[1], 2] : [300, 340, 1], { keepDark: true });
     }).then(function () {
       C.time("night", true); C.repopulate();
-      C.cam({ on: [N.cx - 4, 754], zoom: 2.2, ms: 0 });
+      C.cam({ on: [N.cx + 8, 66], zoom: 2.4, ms: 0 });
       return lines(ep.lanternStage || []);
     }).then(function () { return C.fade(0, 1200); })
       .then(function () { return lines(ep.lantern || [["wait", 700], ["darbLight"]]); })

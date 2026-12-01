@@ -631,7 +631,7 @@
       wins: [],
       exits: [exitAt(W, HG, "bakery")],
       spawn: { hara: [92, 160, 1] },
-      cats: [{ coat: "ginger", at: [16, 112], mode: "sleep", z: 8 }],
+      cats: [{ coat: "ginger", at: [26, 130], mode: "sleep", z: 13 }], // asleep on the front sack, warm from the oven
       people: function (time) {
         var out = [
           { id: "hassan", cast: "hassan", name: "عم حسن", face: "hassan", at: [64, 94, 0], talk: [64, 112], say: [
@@ -1106,7 +1106,7 @@
     DOORS: DOORS,
     LIST: Object.keys(ROOMS),
     build: function (id, day) {
-      var key = id + "|" + (id === "workshop" ? (day >= DAYS.workshopOpen ? "open" : "shut") : "");
+      var key = id + "|" + (ROOMS[id].key ? ROOMS[id].key(day) : id === "workshop" ? (day >= DAYS.workshopOpen ? "open" : "shut") : "");
       if (!cache[key]) { cache[key] = ROOMS[id](day || 1); cache[key].st0 = JSON.stringify(cache[key].state || {}); }
       var r = cache[key];
       r.st = JSON.parse(r.st0);

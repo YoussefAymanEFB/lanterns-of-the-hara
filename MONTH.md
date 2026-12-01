@@ -8,7 +8,7 @@ A draft plan for the 30 days, for review. Day 1 stays simple and straight on pur
 - **Errands that get done on screen.** If someone asks for something, you deliver it and see them get it, as with Day 1's bread, kunafa and Saber's two loaves.
 - **Three small good deeds** around the hara, with a sparkle and **فين؟** to find them.
 - **Something new in the hara**: a stall opens, a person comes back, a place unlocks. A red "جديد في الحارة" sign says what on the first visit.
-- **One more lantern** in درب الفوانيس, the dark lane below the kids' lot: it lights over a tile the kids paint of whoever you helped that day, and pushes the dark one step back. A page of your day.
+- **One more lantern** in درب الفوانيس, the dark covered lane under the houses below the kids' lot: it lights over a tile the kids paint of whoever you helped that day, and pushes the dark one frame back. A page of your day.
 
 ## Two kinds of days: iftar days and suhoor days
 
@@ -41,7 +41,7 @@ These are the days that build attachment between the player and the hara's peopl
 
 ## درب الفوانيس: the thirty lanterns
 
-The lane below the kids' lot is dark on Day 1. Each finished day lights one lantern over one of its thirty niches, above a tile the kids paint (Nourah paints them) of the neighbour you helped that day, so the wall slowly fills with the month you lived. Nemat remembers the old tradition: every night of Ramadan the hara hung a lantern there, until the lane was lit to its end on Eid night; the last time, her late husband Hagg Abdo was holding her hand. Nobody remembers what's at the end. On Day 30, when the thirtieth lantern lights, the dark lifts off the end of the lane: an old carved gate under the hara's great brass lantern. What's behind the gate is the Eid payoff (to be written with Day 30: the whole hara you helped, gathered on the other side).
+The covered lane under the houses below the kids' lot is dark on Day 1. Each finished day hangs and lights one lantern over one of its thirty numbered frames, above a tile the kids paint (Nourah paints them) of the neighbour you helped that day, so the wall slowly fills with the month you lived. Nemat remembers the old tradition: every night of Ramadan the hara hung a lantern there, until the lane was lit to its end on Eid night; the last time, her late husband Hagg Abdo was holding her hand. Nobody remembers what's at the end. On Day 30, when the thirtieth lantern lights, the dark lifts off the end of the lane: an old carved gate under the hara's great brass lantern. What's behind the gate is the Eid payoff (to be written with Day 30: the whole hara you helped, gathered on the other side).
 
 Each day's story adds its tile (`H.darb.TILES[n]`: an 8x8 kid's drawing and a line when you tap it) and stages its lighting (who hangs it, a line or two).
 

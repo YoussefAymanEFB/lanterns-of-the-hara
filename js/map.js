@@ -477,7 +477,7 @@
       if (b.cafe) looks.push({ id: "cafe", r: [b.x + b.shop.x, b.base - 40, b.shop.w, 40], stand: [b.x + b.shop.x + b.shop.w / 2, b.base + 16] });
     });
     // things to tap that change with the days (the dark end of درب الفوانيس, its lit tiles): { id, r, stand } or a list
-    if (!RM) (WD.LOOKZ || []).forEach(function (f) { [].concat(f(day, time) || []).forEach(function (z) { var st = { x: z.stand[0], y: z.stand[1] }; snap(st); looks.push({ id: z.id, r: z.r, stand: [st.x, st.y] }); }); });
+    (RM ? (RM.lookz ? [RM.lookz] : []) : (WD.LOOKZ || [])).forEach(function (f) { [].concat(f(day, time) || []).forEach(function (z) { var st = { x: z.stand[0], y: z.stand[1] }; snap(st); looks.push({ id: z.id, r: z.r, stand: [st.x, st.y] }); }); });
   }
 
   // soft leaf shadows on the ground under the big trees
@@ -587,7 +587,7 @@
     var kids = actors.filter(function (a) { return a.play; });
     ball = kids.length === 2 ? { x: kids[0].x + 5, y: kids[0].y + 1, z: 0, vx: 0, vy: 0, vz: 0, holder: kids[0], other: kids[1], wait: 1, kids: kids } : null;
     cats = WD.CATS.filter(function (c) { return WD.inDays(c.days, day) && timeOk(c); }).map(function (c) {
-      return { coat: c.coat, x: c.at[0], y: c.at[1], z: c.z || 0, mode: dark() && c.mode === "wander" ? "sit" : c.mode, area: c.area, dir: Math.random() < 0.5 ? 0 : 1, t: rnd(1, 5), walk: null, zt: rnd(0, 2) };
+      return { coat: c.coat, x: c.at[0], y: c.at[1], z: c.z || 0, mode: dark() && c.mode === "wander" ? "sit" : c.mode, area: c.area, dir: Math.random() < 0.5 ? 0 : 1, t: rnd(1, 5), walk: null, zt: rnd(0, 2), look: c.look || null };
     });
     // kids flying kites from the rooftops, in the afternoon
     kites = (tm === "asr" || tm === "pre") ? (G.kites || []).map(function (k, i) {
@@ -635,7 +635,7 @@
       if (e.hidden) a.hidden = true;
       actors.push(a);
     });
-    cats = (RM.cats || []).map(function (c) { return { coat: c.coat, x: c.at[0], y: c.at[1], z: c.z || 0, mode: c.mode, area: c.area, dir: 0, t: rnd(1, 5), walk: null, zt: rnd(0, 2) }; });
+    cats = (RM.cats || []).map(function (c) { return { coat: c.coat, x: c.at[0], y: c.at[1], z: c.z || 0, mode: c.mode, area: c.area, dir: 0, t: rnd(1, 5), walk: null, zt: rnd(0, 2), look: c.look || null }; });
   }
 
   /* ---------------- moving about ---------------- */
@@ -783,7 +783,7 @@
     goLoc(d.room, null, { from: "hara" });
   }
   function useExit(ex) {
-    if (ex.to === "hara") { var s = WD.SPOTS[ex.spot] || WD.SPOTS.home; goLoc("hara", [s.stand[0], s.stand[1] + 6, 0], { from: LOC }); }
+    if (ex.to === "hara") { var s = WD.SPOTS[ex.spot] || WD.SPOTS.home; goLoc("hara", ex.at || [s.stand[0], s.stand[1] + 6, 0], { from: LOC }); }
     else goLoc(ex.to, null, { from: LOC });
   }
   function checkTrigger() {
@@ -811,7 +811,7 @@
       var p = at;
       if (!p) p = RM ? spawnFor(o.from) : WD.SPOTS.home.stand.concat([0]);
       placePlayer(p);
-      shot = null; liftNow = 0; zoom = zoomGoal = o.zoom || 1;
+      shot = null; liftNow = 0; zoom = zoomGoal = o.zoom || (RM && RM.zoom) || 1;
       applyZoom(); snapCam();
       if (O && O.onLoad) O.onLoad(LOC); // still dark: the story can set people on their marks
       if (!RM) { var P0 = placeAt(player.x, player.y); place = placeCand = P0 ? P0.id : null; if (P0) bannerSeen[P0.id] = T; }
@@ -877,7 +877,7 @@
         return;
       }
     }
-    for (var i = 0; i < cats.length; i++) { var c = cats[i]; if (wx > c.x - 9 && wx < c.x + 9 && wy > c.y - 11 - c.z && wy < c.y + 4) { var to = { x: c.x + (player.x < c.x ? -12 : 12), y: c.y + 3 }; snap(to); walkTo(to.x, to.y, { cat: c }); return; } }
+    for (var i = 0; i < cats.length; i++) { var c = cats[i]; if (wx > c.x - 9 && wx < c.x + 9 && wy > c.y - 11 - c.z && wy < c.y + 4 - c.z) { var to = { x: c.x + (player.x < c.x ? -12 : 12), y: c.y + 3 }; snap(to); walkTo(to.x, to.y, { cat: c }); return; } }
     if (OB) for (var gi = 0; gi < OB.goals.length; gi++) { var m = markOf(OB.goals[gi]); if (m && hyp(wx, wy, m.mark[0], m.mark[1] - 8) < 14) { goTarget(OB.goals[gi]); return; } }
     autoGo = false;
     if (RM) {
@@ -1142,6 +1142,7 @@
     for (var i = 0; i < 3; i++) parts.push({ k: "heart", x: c.x + rnd(-4, 4), y: c.y - 8, vx: rnd(-4, 4), vy: -14 - i * 3, life: -i * 0.25, max: 1.4 });
     sfx("meow");
     deedCheck({ cat: true });
+    if (c.look) look(c.look); // a cat with a story (the kitten asleep on the bakery's flour sacks)
   }
 
   /* ---------------- things to pick up: a key in the dust, a letter on a desk ---------------- */
@@ -2256,7 +2257,7 @@
     var daytime = time === "asr" || time === "pre";
     lights.forEach(function (L, i) {
       if (L.need && !(RM && RM.st[L.need])) return;
-      var k = L.when === "always" ? Math.max(0.55, on) : L.when === "day" ? (daytime ? 0.7 : 0) : L.when === "night" ? (dark() ? 1 : 0) : on;
+      var k = L.when === "full" ? 1 : L.when === "always" ? Math.max(0.55, on) : L.when === "day" ? (daytime ? 0.7 : 0) : L.when === "night" ? (dark() ? 1 : 0) : on;
       if (k <= 0.01) return;
       var fl = L.fl === 1 ? 0.82 + 0.18 * Math.sin(T * 13 + i) * Math.sin(T * 7.3 + i * 2) : L.fl === 2 ? 0.7 + 0.3 * Math.sin(T * 5 + i) : 1;
       var x = L.x, c = L.c;
@@ -2483,7 +2484,8 @@
     if (cmd === "free") {
       ball.frozen = false; ball.script = null; ball.hidden = false;
       ball.kids.forEach(function (k) { k.play = true; k.scripted = false; });
-      ball.holder = ball.kids[0]; ball.other = ball.kids[1]; ball.wait = 1.5;
+      var hk = a ? findActor(a) : null; // the game picks up from whoever has the ball (no jump to the other kid's feet)
+      ball.holder = hk && ball.kids.indexOf(hk) >= 0 ? hk : ball.kids[0]; ball.other = ball.kids[0] === ball.holder ? ball.kids[1] : ball.kids[0]; ball.wait = 1.5;
       return Promise.resolve();
     }
     if (cmd === "fly") { // fly(to, height at the end, arc height, ms, stop at 0..1)
@@ -2505,7 +2507,7 @@
     end: function () {
       cutOn = false;
       root.classList.remove("cut");
-      shot = null; zoomGoal = 1;
+      shot = null; zoomGoal = (RM && RM.zoom) || 1;
       actors.forEach(function (a) { a.scripted = false; if (!a.keepItem) a.item = null; a.onArrive = null; if (a !== player && a.path && !a.kind) a.path = null; });
       player.item = null; player.sit = false; player.prayPose = null; player.pray = null;
       refreshHud();
@@ -2725,7 +2727,7 @@
     },
     refresh: refreshHud,
     // something changed for good (a door unlocked, a shop opened): paint the hara again, with its people
-    rebuild: function () { if (!RM) { HARA.houses.forEach(function (b) { b.setDay(day); }); rebuild(); } refreshHud(); },
+    rebuild: function () { if (!RM) HARA.houses.forEach(function (b) { b.setDay(day); }); rebuild(); refreshHud(); },
     repop: function () { populate(); },
     // a game over the map: the hara stops drawing underneath, then picks up where it was
     pause: function () { if (raf) cancelAnimationFrame(raf); raf = 0; isOpen = false; },

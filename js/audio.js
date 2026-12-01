@@ -294,6 +294,12 @@
     // a balloon popping
     pop: function (dest, v) { burst({ freq: 2400, q: 0.6, type: "highpass", gain: 0.16 * (v || 1), decay: 0.06, dest: dest }); thump({ from: 260, to: 120, gain: 0.08 * (v || 1), decay: 0.05, dest: dest }); },
     // the strongman's bell, the prize bell
+    drip: function (dest, v) { // a drop of water in a covered lane
+      var t = now() + 0.01, o = ctx.createOscillator(), g = ctx.createGain();
+      o.type = "sine"; o.frequency.setValueAtTime(rnd(700, 900), t); o.frequency.exponentialRampToValueAtTime(rnd(1700, 2100), t + 0.05);
+      env(g, t, 0.05 * (v || 1), 0.003, 0.14);
+      o.connect(g); g.connect(dest || sfxBus); o.start(t); o.stop(t + 0.22);
+    },
     ding: function (dest, v) { metal({ base: rnd(1180, 1260), ratios: [1, 2.01, 2.74, 3.76], gain: 0.12 * (v || 1), decay: 1.6, dest: dest }); },
     splash: function (dest, v) { burst({ freq: 1600, sweep: 400, q: 0.5, type: "lowpass", gain: 0.12 * (v || 1), attack: 0.01, decay: 0.45, dest: dest }); burst({ t: now() + 0.12, freq: 3000, q: 1, gain: 0.04 * (v || 1), decay: 0.2, dest: dest }); },
     whoosh: function (dest, v) { burst({ freq: 700, sweep: 2600, q: 0.8, gain: 0.06 * (v || 1), attack: 0.08, decay: 0.2, dest: dest }); },
@@ -361,6 +367,7 @@
     fairIn: { air: [700, 0.05], murmur: 0.36, organ: { gain: 1, lp: 3600 }, kids: [5, 11, 0.3], ev: [["pop", 5, 12, 0.5], ["ding", 8, 16, 0.4], ["cheer", 14, 26, 0.5], ["whistle", 18, 32, 0.25]] },
     fairOut: { air: [600, 0.05], murmur: 0.16, organ: { gain: 0.45, lp: 900 }, kids: [12, 22, 0.15] },
     cinemaIn: { air: [260, 0.03], hum: 0.008, murmur: 0.1, ev: [["crank", 0.9, 1.4, 0.5], ["rustle", 6, 12, 0.4]] },
+    darbIn: { air: [240, 0.05], room: true, kids: [12, 24, 0.1], ev: [["drip", 3, 7, 0.7], ["flutter", 18, 34, 0.25]] },
     toyshop: { air: [240, 0.03], ev: [["tick", 1, 1.02, 0.6], ["musicbox", 14, 24, 0.7], ["creak", 12, 22, 0.4]] }
   };
 

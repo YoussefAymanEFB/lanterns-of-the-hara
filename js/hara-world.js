@@ -123,8 +123,9 @@
     { id: "cf", x: 392, w: 98, base: 452, fh: 76, rh: 22, wall: "terra", dado: "#7A3E2E", shop: { x: 8, w: 82, kind: "cafe" }, sign: { x: 30, w: 62, t: "قهوة الحارة", bg: "#1F4A3A", fg: "#FFE7A0" }, awn: "khayameya", roof: ["tank", "junk"], cafe: true },
     { id: "c2", x: 490, w: 86, base: 452, fh: 86, rh: 20, wall: "lilac", dado: "#76658E", door: { x: 8, c: "blue", arch: true }, balcony: { x: 30, w: 40, f: 2, kind: "wood", rug: "#B8343A" }, vine: [{ x: 4, len: 44, fl: "jasmine" }], roof: ["coop", "plants"] },
     // ---- home ----
-    { id: "h1", x: 0, w: 92, base: 660, fh: 86, rh: 22, wall: "pink", dado: "#9E5E56", door: { x: 12, c: "green", arch: true }, balcony: { x: 36, w: 46, f: 1, nemat: true }, vine: [{ x: 88, len: 50 }], roof: ["laundry", "tank", "plants"], nemat: true },
-    { id: "h2", x: 92, w: 84, base: 660, fh: 72, rh: 22, wall: "ochre", dado: "#8C4A37", door: { x: 34, c: "blue", arch: true, home: true }, roof: ["kidsroof"], home: true },
+    { id: "h1", x: 0, w: 92, base: 660, fh: 86, rh: 22, wall: "pink", dado: "#9E5E56", door: { x: 12, c: "green", arch: true }, balcony: { x: 36, w: 46, f: 1, kind: "wood", rug: "#3F8C5C" }, vine: [{ x: 88, len: 50 }], roof: ["laundry", "tank", "plants"] },
+    // our house: we're on the ground floor, and Nemat's flat is right over ours (her basket comes down past our window)
+    { id: "h2", x: 92, w: 84, base: 660, fh: 72, rh: 22, wall: "ochre", dado: "#8C4A37", door: { x: 34, c: "blue", arch: true, home: true }, balcony: { x: 22, w: 46, f: 1, nemat: true }, roof: ["kidsroof"], home: true, nemat: true },
     // ---- Saber's yard ----
     { id: "w1", x: 392, w: 78, base: 640, fh: 66, rh: 20, wall: "sand", dado: "#7A5A3A", shop: { x: 8, w: 62, kind: "workshop" }, sign: { x: 12, w: 54, t: "نجارة صابر", bg: "#6A3E27", fg: "#E8D0A0" }, signOpen: { x: 8, w: 62, t: "فوانيس عم صابر", bg: "#6A3E27", fg: "#FFD98A" }, openFrom: DAYS.workshopOpen, roof: ["junk", "tank"], workshop: true },
     { id: "w2", x: 470, w: 106, base: 640, fh: 82, rh: 20, wall: "teal", dado: "#387572", door: { x: 14, c: "red" }, balcony: { x: 54, w: 38, f: 1 }, vine: [{ x: 100, len: 36 }], roof: ["laundry", "dish", "tank"], cables: true }
@@ -800,7 +801,7 @@
     { id: "workshop", name: "ورشة عم صابر", sub: "مقفولة من شهور", subOpen: "فوانيس خشب بتنوّر من تاني", r: [364, 600, 212, 124], bed: "workshop", bedOpen: "workshopOpen" },
     { id: "garden", name: "جنينة الحارة", sub: "أرض فاضية… لحد إمتى؟", subOpen: "العيال بيزرعوا", subGreen: "خضرا ومنوّرة", r: [384, 724, 192, 110], bed: "garden" },
     { id: "kids", name: "ملعب العيال", sub: "ماتش كل يوم لحد المغرب", r: [176, 576, 192, 148], bed: "alley" },
-    { id: "home", name: "زقاق البيت", sub: "بيتنا وبيت الحاجة نعمات", r: [0, 560, 176, 190], bed: "home" },
+    { id: "home", name: "زقاق البيت", sub: "بيتنا، والحاجة نعمات في الدور اللي فوقنا", r: [0, 560, 176, 190], bed: "home" },
     { id: "cafe", name: "قهوة الحارة", sub: "تحت الجميزة القديمة", r: [356, 340, 220, 196], bed: "cafe" },
     { id: "bakery", name: "فرن عم حسن", sub: "العيش طالع سخن", r: [196, 470, 160, 106], bed: "bakery" },
     { id: "market", name: "سوق الحارة", sub: "فول وكشري وكباب وبلح", subSuhoor: "خيمة عم سيد منوّرة لحد الفجر", r: [0, 400, 196, 156], bed: "market", bedSuhoor: "tentOut" },
@@ -813,7 +814,8 @@
     ROOFS.wins = []; ROOFS.coops = []; ROOFS.laundry = [];
     // the rooftops to the south fill in behind everything first
     rooftops(P, 0, 176, 742, HGT, R);
-    rooftops(P, 176, 384, 800, HGT, R); // (درب الفوانيس runs along the top of these, js/hara-darb.js)
+    rooftops(P, 176, 384, 800, HGT, R);
+    rooftops(P, 176, 384, 724, 800, rng(1724)); // درب الفوانيس runs under these (js/hara-darb.js)
     rooftops(P, 384, W, 838, HGT, R);
     // the mosque square: slabs, a patterned border, the inlaid star
     // (the square runs on behind the market roofs and the bakery, so no bare earth shows between them)
@@ -875,7 +877,7 @@
     // manholes
     [[90, 512], [300, 548], [470, 690], [120, 720]].forEach(function (m) { P.el(m[0], m[1], 10, 5, "#7E7468"); P.el(m[0] + 1, m[1] + 1, 8, 3, "#968A7C"); P.r(m[0] + 2, m[1] + 2, 6, 1, "#7E7468"); });
     // the houses to the south are tall: the street at their feet lies in their shade
-    [[0, 176, 742]].forEach(function (e) {
+    [[0, 176, 742], [176, 384, 724]].forEach(function (e) {
       for (var i = 1; i <= 14; i++) P.r(e[0], e[2] - 2 - i, e[1] - e[0], 1, "rgba(44,24,50," + (0.3 * Math.pow(1 - i / 15, 1.6)).toFixed(3) + ")");
     });
     return c;
@@ -972,7 +974,7 @@
     { k: "breadCage", o: { seed: 1 }, x: 224, y: 506, block: [24, 4] },
     { k: "breadCage", o: { seed: 4 }, x: 330, y: 508, block: [24, 4] },
     { k: "breadRack", o: { tiers: 3, seed: 1 }, x: 236, y: 496, block: [20, 4] },
-    { k: "sacks", o: { cat: true }, x: 342, y: 524, block: [18, 4], look: "kitten" },
+    { k: "sacks", x: 342, y: 524, block: [18, 4] }, // the kitten asleep on them is one of the hara's cats (CATS)
     { k: "bicycle", x: 200, y: 548, block: [24, 4] },
     { k: "qatayefStall", x: 248, y: 562, block: [40, 6], days: { from: DAYS.omyoussefStall }, steam: [10, -22], light: [20, -14, [255, 200, 130], 26] },
     { k: "mural", o: { w: 82 }, x: 194, y: 581, block: [82, 5], look: "mural", sign: { dx: 43, dy: -12, t: "رمضان كريم", h: 6, fg: "#FFE08A" } },
@@ -993,8 +995,9 @@
     { k: "shisha", x: 556, y: 516, block: [6, 3], smoke: [4, -18], setBy: { maghrib: 1, night: 1 } },
     { k: "plantPots", o: { n: 3, seed: 9 }, x: 560, y: 468, noblock: true },
     // ---- the kids' lot ----
-    { k: "stones", x: 186, y: 652, noblock: true },
-    { k: "stones", x: 350, y: 650, noblock: true },
+    // a goal at each end of the pitch: two bricks each
+    { k: "goal", x: 183, y: 643, noblock: true }, { k: "goal", x: 183, y: 661, noblock: true },
+    { k: "goal", x: 348, y: 641, noblock: true }, { k: "goal", x: 348, y: 658, noblock: true },
     { k: "tyre", x: 312, y: 712, block: [14, 4] },
     { k: "smallTrunk", x: 336, y: 600, block: [10, 4] },
     { k: "smallCanopy", o: { w: 74, h: 52 }, x: 310, y: 578, canopy: true, sway: true },
@@ -1202,7 +1205,7 @@
     [200, 600], [300, 700], [40, 720], [150, 704]
   ];
   var CATS = [
-    { coat: "ginger", at: [344, 534], mode: "sleep" },
+    { coat: "ginger", at: [354, 525], z: 10, mode: "sleep", look: "kitten" }, // asleep on the bakery's flour sacks (sorted in front of them)
     { coat: "calico", at: [40, 545], mode: "beg", area: [38, 543, 14, 3], hideAt: ["suhoor"] },
     { coat: "grey", at: [300, 690], mode: "wander", area: [190, 660, 160, 50] },
     { coat: "black", at: [22, 700], mode: "sit" },
@@ -1243,7 +1246,7 @@
     mosque: [{ when: "night", t: "الجامع منوّر للتراويح." }, { when: "maghrib", t: "الجامع. صلاة المغرب." }, { t: "الجامع. لسه بدري على المغرب." }],
     kids: [{ when: "night", t: "الملعب فاضي. العيال طلعوا السطوح بالفوانيس." }, { t: "العيال عاملين ماتش ولا كأس العالم." }],
     cafe: [{ when: "night", t: "القهوة مليانة. الكل مستني المسلسل." }, { t: "قهوة الحارة. صوت الطاولة والراديو، والكنكة مستنية المغرب." }],
-    zeer: [{ t: "زير مية قدام بيت الحاجة نعمات. أي حد عطشان يشرب." }],
+    zeer: [{ t: "زير مية في أول الزقاق. الحاجة نعمات بتملاه كل يوم، وأي حد عطشان يشرب." }],
     sabil: [{ t: "سبيل الجامع. المية ساقعة، والكوباية متعلقة بسلسلة." }],
     kunafa: [{ t: "صاج الكنافة. عم زكي بيلف الكوز فوقه لفّة ورا لفّة، والخيوط بتنشف في ثانية. ريحة سمنة وعجين." }],
     cooler: [{ when: "night", t: "كولدير الجامع. المية ساقعة، وجنبه كوباية معدن مربوطة بسلسلة." }, { t: "كولدير الجامع. صوت المكنة بيزنّ زي النحلة." }],

@@ -574,6 +574,8 @@
   };
   function cat(coat) {
     var c = CATS[coat] || CATS.ginger, pal = { b: c.b, d: c.d, l: c.l, e: "#9FD36A", n: "#F09AA0", s: c.s || c.d, k: "#2A1A2C" };
+    // asleep: curled up, two ears (pink inside), eyes shut, the tail wrapped round the front with its tip by the nose
+    var zpal = Object.assign({}, pal, { t: coat === "ginger" || coat === "calico" ? c.d : c.b, w: c.l, u: dk(c.b, 0.32), k: coat === "black" ? "#6A6078" : "#2A1A2C" });
     var walkA = [
       ".b.b.........",
       ".bbbb.......d",
@@ -597,13 +599,16 @@
       ".lb.bbbbd",
       ".lb.bbdd."];
     var sleepRows = [
-      "....b.b....",
-      "..bbbbbbb..",
-      ".bbdbbdbbbd",
-      "lbbbbbbbbbd",
-      ".llbbbbbbd."];
-    function make(rows) { return outline((function () { var cc = cv(rows[0].length + 2, rows.length + 2); Pt(cc).map(1, 1, rows, pal); return cc; })()); }
-    var w = [make(walkA), make(walkB)], s = make(sitRows), z = make(sleepRows);
+      "...b..b.........",
+      "..bnbbnb..ddd...",
+      ".bbbbbbbbbbbbbd.",
+      "wbkkbbkkbbdbbdbd",
+      "tbbbnbbbbbbdbbbd",
+      "tlllllbbbbbbbbdd",
+      ".ttttttttttttdd.",
+      "..uuuuuuuuuuuu.."];
+    function make(rows, pl) { return outline((function () { var cc = cv(rows[0].length + 2, rows.length + 2); Pt(cc).map(1, 1, rows, pl || pal); return cc; })()); }
+    var w = [make(walkA), make(walkB)], s = make(sitRows), z = make(sleepRows, zpal);
     return { walk: [w, w.map(flip)], sit: [s, flip(s)], sleep: z };
   }
   function pigeon(tint) {
@@ -916,10 +921,15 @@
     }, [0, 7, 26, 3, 0.2]);
   };
 
-  PROPS.shoes = function () {
-    return sprite(18, 5, function (P) {
-      var cs = ["#3A2A26", "#7A4A30", "#2F4A7A", "#E8E2D6", "#5A3A2C", "#B5473B"];
-      for (var i = 0; i < 6; i++) { P.r(1 + i * 3, 1 + (i % 2), 2, 2, cs[i]); }
+  PROPS.shoes = function () { // three pairs of slippers left at the mosque door, each pair side by side, a little askew
+    return sprite(25, 7, function (P) {
+      [["#7A4A30", "#C89A6A"], ["#2F4A7A", "#E8E2D6"], ["#B5473B", "#F2C14A"]].forEach(function (c, i) {
+        var x = 1 + i * 8, y = 1 + (i % 2);
+        [0, 3].forEach(function (dx, j) {
+          var sx = x + dx, sy = y + (j && i === 1 ? 1 : 0);
+          P.r(sx, sy, 2, 4, c[0]); P.r(sx, sy + 3, 2, 1, dk(c[0], 0.25)); P.r(sx, sy + 1, 2, 1, c[1]);
+        });
+      });
     });
   };
 
