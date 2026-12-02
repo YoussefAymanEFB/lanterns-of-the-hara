@@ -8,33 +8,213 @@
 <meta name="theme-color" content="#0A0920">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Aref+Ruqaa:wght@400;700&family=IBM+Plex+Sans+Arabic:wght@400;500;600&display=swap">
-<link rel="stylesheet" href="css/game.css">
-<link rel="stylesheet" href="css/map.css">
-<link rel="stylesheet" href="css/world.css">
+<style>
+/* Only what the loading screen needs, so it shows the moment the page arrives (nothing here waits on another file).
+   body and #app mirror css/game.css; the game's own styles come in with the game. */
+html, body { height: 100%; margin: 0; }
+body { background: #07061A radial-gradient(120% 70% at 50% 0%, #2A2160 0%, #07061A 65%); overflow: hidden; }
+#app { position: relative; height: 100%; width: 100%; max-width: 480px; margin: 0 auto; overflow: hidden; background: #0A0920; }
+@media (min-width: 620px) and (min-height: 720px) {
+  body { display: flex; align-items: center; justify-content: center; }
+  #app { height: min(calc(100% - 48px), 900px); width: 430px; border-radius: 32px; box-shadow: 0 50px 120px -30px #000, 0 0 0 1px rgba(244, 235, 218, 0.14); }
+}
+[hidden] { display: none !important; }
+#boot {
+  position: absolute; inset: 0; z-index: 200; display: flex; flex-direction: column; align-items: center; justify-content: center;
+  gap: 4px; padding: 0 24px 10vh; text-align: center; color: #F4EBDA;
+  background: #0A0920 radial-gradient(90% 50% at 50% 34%, #1E1848 0%, #0A0920 72%);
+  font-family: "IBM Plex Sans Arabic", "Segoe UI", Tahoma, sans-serif; transition: opacity 0.5s ease;
+}
+#boot.out { opacity: 0; pointer-events: none; }
+#boot > * { animation: btIn 0.6s ease both 0.3s; }
+#boot svg { display: block; width: min(100%, 340px); height: auto; overflow: visible; }
+.bt-swing { transform-box: view-box; transform-origin: 150px 32px; animation: btSwing 3.4s ease-in-out infinite; }
+.bt-title { margin: 6px 0 0; font-family: "Aref Ruqaa", "Amiri", "Traditional Arabic", serif; font-weight: 700; font-size: 2.6rem; line-height: 1.2; color: #FFD98A; text-shadow: 0 0 24px rgba(255, 200, 90, 0.35); }
+.bt-msg { margin: 0; min-height: 1.6em; color: #BDB3D3; font-size: 0.95rem; }
+.bt-pct { color: #F3B43F; font-weight: 600; }
+.bt-slow { margin: 6px 0 0; max-width: 270px; color: #9087AE; font-size: 0.85rem; line-height: 1.6; }
+.bt-retry { margin-top: 12px; padding: 10px 24px; border: 0; border-radius: 12px; background: #F3B43F; color: #2A1A08; font: inherit; font-weight: 600; cursor: pointer; }
+@keyframes btIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+@keyframes btSwing { 0%, 100% { transform: rotate(-3deg); } 50% { transform: rotate(3deg); } }
+@media (prefers-reduced-motion: reduce) { .bt-swing, #boot > * { animation: none; } }
+</style>
 </head>
 <body>
 <!-- The game as a world: the whole day happens inside the hara (js/world.js directs it). -->
-<div id="app" lang="ar" dir="rtl"></div>
-<script src="js/coh-bridge.js"></script>
-<script src="js/audio.js"></script>
-<script src="js/hara-art.js"></script>
-<script src="js/hara-props.js"></script>
-<script src="js/hara-world.js"></script>
-<script src="js/hara-rooms.js"></script>
-<script src="js/hara-sahra.js"></script>
-<script src="js/hara-places.js"></script>
-<script src="js/hara-darb.js"></script>
-<script src="js/hara-games.js"></script>
-<script src="js/hara-pigeons.js"></script>
-<script src="js/hara-villa.js"></script>
-<script src="js/hara-fair.js"></script>
-<script src="js/hara-cinema.js"></script>
-<script src="js/hara-toys.js"></script>
-<script src="js/hara-lane.js"></script>
-<script src="js/map.js"></script>
-<script src="episodes/w01.js"></script>
-<script src="episodes/w02.js"></script>
-<script src="js/world.js"></script>
+<div id="app" lang="ar" dir="rtl">
+  <div id="boot" role="progressbar" aria-label="بنحمّل الحارة" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+    <svg id="btArt" viewBox="0 0 300 160" aria-hidden="true"></svg>
+    <p class="bt-title">فوانيس الحارة</p>
+    <p class="bt-msg"><span id="btMsg">بنوّر الحارة…</span> <span class="bt-pct" id="btPct"></span></p>
+    <p class="bt-slow" id="btSlow" hidden>النت بطيء شوية… بس الحارة بتنوّر لمبة لمبة.</p>
+    <button type="button" class="bt-retry" id="btRetry" hidden>نحاول تاني</button>
+  </div>
+</div>
+<script>
+// The loading screen, and the loading: a string of Ramadan lights that light up as the game arrives, with a lantern
+// that brightens with them. On the live link the game comes as two built files (dist/, from tools/build-walk.js);
+// on localhost it loads the source files below as they are, so editing needs no build (?min tries the built ones).
+(function () {
+  // the game's files, in order (tools/build-walk.js reads these two lists)
+  var SRC = [
+    "js/coh-bridge.js", "js/audio.js", "js/hara-art.js", "js/hara-props.js", "js/hara-world.js", "js/hara-rooms.js",
+    "js/hara-sahra.js", "js/hara-places.js", "js/hara-darb.js", "js/hara-games.js", "js/hara-pigeons.js", "js/hara-villa.js",
+    "js/hara-fair.js", "js/hara-cinema.js", "js/hara-toys.js", "js/hara-lane.js", "js/map.js",
+    "episodes/w01.js", "episodes/w02.js", "js/world.js"
+  ];
+  var CSS = ["css/game.css", "css/map.css", "css/world.css"];
+  var BUILD = {"v":"87f7fb9eb3","src":"967eb6c6ca","js":643003,"css":51175}; // stamped by tools/build-walk.js
+  var FONTS = "https://fonts.googleapis.com/css2?family=Aref+Ruqaa:wght@400;700&family=IBM+Plex+Sans+Arabic:wght@400;500;600&display=swap";
+
+  var q = location.search, t0 = Date.now(), finished = false;
+  // the sources on this computer, a phone on the same Wi-Fi, or a file opened from the folder; the built files elsewhere
+  var dev = /[?&]src\b/.test(q) || !BUILD.v || location.protocol === "file:" ||
+    (!/[?&]min\b/.test(q) && /^(localhost|127\.|\[::1\]|192\.168\.|10\.)/.test(location.hostname));
+  var boot = document.getElementById("boot"), art = document.getElementById("btArt");
+  var msg = document.getElementById("btMsg"), pct = document.getElementById("btPct");
+  var slow = document.getElementById("btSlow"), retry = document.getElementById("btRetry");
+  function ar(n) { return String(n).replace(/\d/g, function (d) { return "٠١٢٣٤٥٦٧٨٩"[d]; }); }
+
+  // ---- the picture: the string of lights, and the lantern hanging from its lowest point
+  var NS = "http://www.w3.org/2000/svg";
+  function el(tag, a, parent) { var e = document.createElementNS(NS, tag); for (var k in a) e.setAttribute(k, a[k]); (parent || art).appendChild(e); return e; }
+  var grad = el("radialGradient", { id: "btGlow" }, el("defs", {}));
+  el("stop", { offset: "0", "stop-color": "#FFC85A", "stop-opacity": "0.5" }, grad);
+  el("stop", { offset: "1", "stop-color": "#FFC85A", "stop-opacity": "0" }, grad);
+  var glow = el("circle", { cx: 150, cy: 92, r: 62, fill: "url(#btGlow)", opacity: 0 });
+  el("path", { d: "M-20 6 Q150 58 320 6", fill: "none", stroke: "#3A3366", "stroke-width": 1.5 });
+  var COLORS = ["#FF6A4A", "#FFD36A", "#6AD88A", "#6AB8FF", "#FF8AD0"], N = 14, bulbs = [];
+  for (var i = 0; i < N; i++) {
+    var t = (i + 1) / (N + 1), u = 1 - t;
+    var x = Math.round(u * u * -20 + 2 * u * t * 150 + t * t * 320), y = Math.round(u * u * 6 + 2 * u * t * 58 + t * t * 6);
+    var c = COLORS[i % COLORS.length];
+    var halo = el("circle", { cx: x, cy: y + 5, r: 6, fill: c, opacity: 0 });
+    el("rect", { x: x - 1, y: y, width: 2, height: 2, fill: "#4A4270" });
+    var b = el("rect", { x: x - 2, y: y + 2, width: 4, height: 6, rx: 1.5, fill: "#2A2550" });
+    bulbs.push({ x: x, c: c, el: b, halo: halo, on: false });
+  }
+  bulbs.sort(function (a, b) { return b.x - a.x; }); // they light from the right, the way Arabic reads
+  var sw = el("g", { "class": "bt-swing" });
+  el("line", { x1: 150, y1: 32, x2: 150, y2: 46, stroke: "#6B4318", "stroke-width": 1.5 }, sw);
+  // a fanous, 14 by 23 pixels: k dark brass, b brass, H shine, 1/2/3 the red, amber and green glass
+  var LANTERN = [
+    "......kk......", ".....k..k.....", "......kk......", ".....bbbb.....", "....bbHHbb....", "...bbbbbbbb...",
+    "..kkkkkkkkkk..", "..b11b22b33b..", "..b11b22b33b..", "..b11b22b33b..", "..b11b22b33b..", "..bbbbbbbbbb..",
+    "..b11b22b33b..", "..b11b22b33b..", "..b11b22b33b..", "..b11b22b33b..", "..b11b22b33b..", "..kkkkkkkkkk..",
+    "...bbbbbbbb...", "....bbHHbb....", ".....bbbb.....", "......kk......", "......kk......"
+  ];
+  var DIM = { k: "#6B4318", b: "#C98A2E", H: "#FFD98A", 1: "#4A2230", 2: "#4A3A1E", 3: "#1E3A2A" };
+  var LIT = { 1: "#FF6A4A", 2: "#FFD36A", 3: "#6AD88A" };
+  function pixels(pal, parent) {
+    LANTERN.forEach(function (row, y) {
+      for (var x = 0; x < row.length;) {
+        var ch = row[x], w = 1; while (row[x + w] === ch) w++;
+        if (pal[ch]) el("rect", { x: x, y: y, width: w, height: 1, fill: pal[ch] }, parent);
+        x += w;
+      }
+    });
+  }
+  var lan = el("g", { transform: "translate(122 46) scale(4)", "shape-rendering": "crispEdges" }, sw);
+  pixels(DIM, lan);
+  var lit = el("g", { opacity: 0.1 }, lan);
+  pixels(LIT, lit);
+
+  var shown = 0;
+  function setP(p) {
+    p = Math.max(shown, Math.min(1, p)); shown = p;
+    var n = Math.round(p * N);
+    bulbs.forEach(function (b, i) {
+      var on = i < n;
+      if (b.on === on) return;
+      b.on = on; b.el.setAttribute("fill", on ? b.c : "#2A2550"); b.halo.setAttribute("opacity", on ? 0.35 : 0);
+    });
+    lit.setAttribute("opacity", (0.1 + 0.9 * p).toFixed(2));
+    glow.setAttribute("opacity", p.toFixed(2));
+    pct.textContent = finished ? "" : ar(Math.floor(p * 100)) + "٪";
+    boot.setAttribute("aria-valuenow", Math.floor(p * 100));
+  }
+  setP(0);
+  setTimeout(function () { if (!finished && shown < 0.85 && retry.hidden) slow.hidden = false; }, 8000);
+
+  // all the lights on, painted, before the game takes the screen to build the hara (a few seconds on a phone):
+  // a slow load shows them for a moment first
+  function lightAll() {
+    finished = true; setP(1); slow.hidden = true; msg.textContent = "الحارة نوّرت";
+    var hold = Date.now() - t0 > 1500 ? 400 : 0;
+    return new Promise(function (ok) { requestAnimationFrame(function () { setTimeout(ok, hold); }); });
+  }
+  // the game's first frame is drawn under the lights, then they fade
+  function done() {
+    finished = true; setP(1);
+    requestAnimationFrame(function () {
+      boot.classList.add("out");
+      setTimeout(function () { if (boot.parentNode) boot.parentNode.removeChild(boot); }, 600);
+    });
+  }
+  function fail(e) {
+    if (window.console) console.error(e);
+    finished = true; msg.textContent = "النت فصل في النص."; pct.textContent = ""; slow.hidden = true; retry.hidden = false;
+  }
+  retry.onclick = function () { location.reload(); };
+
+  // ---- the loading
+  // the fonts' stylesheet doesn't hold the screen up (the game waits for it, or 6 seconds)
+  var fonts = new Promise(function (ok) {
+    var l = document.createElement("link"); l.rel = "stylesheet"; l.href = FONTS;
+    l.onload = l.onerror = function () { ok(); }; document.head.appendChild(l); setTimeout(ok, 6000);
+  });
+  function addCss(href) {
+    return new Promise(function (ok, no) {
+      var l = document.createElement("link"); l.rel = "stylesheet"; l.href = href;
+      l.onload = ok; l.onerror = function () { no(new Error(href)); }; document.head.appendChild(l);
+    });
+  }
+  // file by file: the stylesheets first (the game measures the screen as it starts), then the scripts in order
+  function runFiles(css, js) {
+    var all = css.length + js.length, n = 0;
+    function one() { n++; setP(n / all * 0.97); }
+    return Promise.all(css.map(function (f) { return addCss(f).then(one); }).concat([fonts])).then(function () {
+      return new Promise(function (ok, no) {
+        var left = js.length;
+        js.forEach(function (f) {
+          var s = document.createElement("script"); s.src = f; s.async = false;
+          s.onload = function () { one(); if (--left === 0) ok(); };
+          s.onerror = function () { no(new Error(f)); };
+          document.body.appendChild(s);
+        });
+      });
+    });
+  }
+  // the built files, read as they arrive so the lights follow the real progress
+  var total = 0, got = 0;
+  function get(url, size) {
+    total += size;
+    return fetch(url).then(function (r) {
+      if (!r.ok) throw new Error(url + " " + r.status);
+      if (!r.body || !r.body.getReader || !window.TextDecoder) return r.text().then(function (t) { got += size; setP(got / total * 0.97); return t; });
+      var rd = r.body.getReader(), dec = new TextDecoder(), out = [];
+      return (function pump() {
+        return rd.read().then(function (x) {
+          if (x.done) { out.push(dec.decode()); return out.join(""); }
+          got += x.value.length; setP(got / total * 0.97);
+          out.push(dec.decode(x.value, { stream: true }));
+          return pump();
+        });
+      })();
+    });
+  }
+  function runBuilt() {
+    var v = "?v=" + BUILD.v;
+    return Promise.all([get("dist/walk.css" + v, BUILD.css), get("dist/walk.js" + v, BUILD.js), fonts]).then(function (r) {
+      return lightAll().then(function () {
+        var st = document.createElement("style"); st.textContent = r[0]; document.head.appendChild(st);
+        var s = document.createElement("script"); s.textContent = r[1] + "\n//# sourceURL=dist/walk.js"; document.body.appendChild(s);
+      });
+    });
+  }
+
+  (dev ? runFiles(CSS, SRC) : window.fetch ? runBuilt() : runFiles(["dist/walk.css?v=" + BUILD.v], ["dist/walk.js?v=" + BUILD.v])).then(done, fail);
+})();
+</script>
 </body>
 </html>

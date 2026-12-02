@@ -15,6 +15,24 @@ node tools/serve.js
 
   Then open http://localhost:5173. The server also prints a link for phones on the same Wi-Fi, such as `http://192.168.1.20:5173`. If the phone can't load that link, Windows Firewall is blocking port 5173 on that network.
 
+## Put it online
+
+The live link (GitHub Pages, from `main`) doesn't load the source files. It loads two built files, `dist/walk.js` and `dist/walk.css`: the same code minified and joined, about a third smaller and two downloads instead of twenty-three. While they arrive, `walk.html` shows a loading screen (a string of Ramadan lights that light up with the real progress, and a lantern that brightens with them), so a slow connection never looks like a blank page.
+
+After changing anything in `js/`, `css/` or `episodes/`, build before pushing:
+
+```powershell
+npm install
+```
+
+(once, for the minifier), then:
+
+```powershell
+npm run build
+```
+
+`node tools/check-episode.js` fails if `dist/` is older than the sources. On this computer, on a phone on the same Wi-Fi, and when `walk.html` is opened as a file, the game loads the source files as they are, so editing needs no build. Add `?min` to a local link to try the built files, or `?src` to the live link to load the sources. The list of the game's files and their order is in `walk.html` (`SRC` and `CSS` in its loader); add a new file there.
+
 ## The world version (prototype)
 
 `walk.html` is the game as a world. There are no story screens: the whole day happens inside a pixel-art hara in a three-quarter view (every building faces south, and you see its roof above the front wall), and in the rooms you can walk into.
@@ -162,7 +180,9 @@ Day 1 has 2,700 possible paths (31 scenes in `ep01.js`, 32 in the world version)
 | `assets/faces/` | 9 character portraits; Saber has two (sad and smiling) |
 | `assets/sfx/` | Three generated sound clips: stairs, kids playing football, bakery chatter |
 | `assets/raw/` | The original generated sheets. Kept locally and not published. |
-| `tools/` | Validator, local server, asset cutter, artifact builder, previews of the walking version's pixel art |
+| `dist/` | The built files the live link loads (`npm run build` makes them from the sources; don't edit them) |
+| `tools/` | Validator, local server, the build (`build-walk.js`), asset cutter, artifact builder, previews of the walking version's pixel art |
+| `package.json` | Only the build's minifier (terser). The game itself has no dependencies. |
 
 ### Art and sound sources
 

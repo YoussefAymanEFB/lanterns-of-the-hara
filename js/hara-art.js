@@ -10,7 +10,13 @@
   var H = window.HARA = window.HARA || {};
 
   /* ---------------- helpers ---------------- */
-  function cv(w, h) { var c = document.createElement("canvas"); c.width = Math.max(1, w | 0); c.height = Math.max(1, h | 0); return c; }
+  // Art canvases are painted once and then read back (outlines, cut-outs), so they're kept in plain memory: left to the
+  // GPU, every getImageData waits for a copy back, and that was most of the time the game took to start.
+  function cv(w, h) {
+    var c = document.createElement("canvas"); c.width = Math.max(1, w | 0); c.height = Math.max(1, h | 0);
+    c.getContext("2d", { willReadFrequently: true }); // the first getContext sets this; later plain calls get the same context
+    return c;
+  }
   function rng(seed) {
     var a = (seed * 2654435761) >>> 0;
     return function () {

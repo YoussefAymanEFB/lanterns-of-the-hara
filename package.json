@@ -1,0 +1,12 @@
+{
+  "name": "lanterns-of-the-hara",
+  "private": true,
+  "description": "فوانيس الحارة: the game has no dependencies. terser is only for tools/build-walk.js, which makes the small files the live link loads.",
+  "scripts": {
+    "build": "node tools/build-walk.js",
+    "serve": "node tools/serve.js"
+  },
+  "devDependencies": {
+    "terser": "5.51.4"
+  }
+}

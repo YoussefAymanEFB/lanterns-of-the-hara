@@ -220,4 +220,10 @@ for (const ep of Object.values(sandbox.HARA.worldEpisodes)) {
   if (errors.length) { failed = true; console.log(`✗ ${label}`); errors.slice(0, 40).forEach((e) => console.log("   - " + e)); }
   else console.log(`✓ ${label}: ${ids.length} nodes, ${paths} paths, ${minC}–${maxC} choices per path, ${GIVES} donation moments on every path`);
 }
+// the live link plays the built files in dist/, so they must match the sources before pushing
+{
+  const r = require("child_process").spawnSync(process.execPath, [require("path").join(__dirname, "build-walk.js"), "--check"], { encoding: "utf8" });
+  if (r.status === 0) console.log("✓ " + r.stdout.trim());
+  else { failed = true; console.log("✗ " + (r.stderr || r.stdout).trim()); }
+}
 process.exit(failed ? 1 : 0);
