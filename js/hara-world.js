@@ -63,6 +63,9 @@
     fawzy: { skin: SK.deep, hair: { style: "short", c: "#2B1F26" }, head: { kind: "taqiyah", c: "#C8443A" }, top: { kind: "robe", c: "#E8D8B0" }, vest: "#2F5D9A", mus: "#2B1F26" },
     fakahani: { skin: SK.tan, hair: { style: "curly", c: "#2B1F26" }, top: { kind: "shirt", c: "#3F8F5F" }, legs: "#3A3550", apron: "#E8DCC4" },
     mandour: { build: "thin", skin: SK.deep, hair: { style: "short", c: "#2B1F26" }, head: { kind: "cap", c: "#B5473B" }, top: { kind: "robe", c: "#E8E2D6" }, vest: "#B5473B", mus: "#2B1F26" },
+    // the grocer in Saber's yard, a pencil and his credit book never far; and Saad, his grandson, who runs the errands
+    hamdi: { build: "fat", skin: SK.fair, hair: { style: "grey", c: "#A8A29A" }, top: { kind: "shirt", c: "#6E8AA8" }, apron: "#E8DCC4", legs: "#3A3550", glasses: true, mus: "#A8A29A", shoes: "#3A2A26" },
+    saad: { kid: true, skin: SK.tan, hair: { style: "short", c: "#2B1F26" }, top: { kind: "tee", c: "#E8A040" }, legs: "#3A3550", shoes: "#F2F0EA" },
     // neighbours who pass by
     w1: { skin: SK.fair, head: { kind: "hijab", c: "#8E5AA8" }, top: { kind: "robe", c: "#5A4A7A" } },
     w2: { skin: SK.tan, head: { kind: "hijab", c: "#F2C14A" }, top: { kind: "robe", c: "#3E78C2" } },
@@ -110,8 +113,8 @@
   var HOUSES = [
     // ---- north of the mosque square ----
     { id: "n1", x: 0, w: 66, base: 236, fh: 86, rh: 22, wall: "stone", dado: "#A08866", door: { x: 46, c: "green" }, balcony: { x: 8, w: 32, f: 2, kind: "wood", rug: "#2F5D9A" }, vine: [{ x: 60, len: 34 }], roof: ["tank", "dish"] },
-    { id: "n2", x: 66, w: 78, base: 236, fh: 76, rh: 24, wall: "pink", dado: "#9E5E56", door: { x: 50, c: "brown", arch: true }, mash: { x: 12, f: 1 }, roof: [] }, // Hagg Abdo's pigeon tower stands on this roof (js/hara-places.js)
-    { id: "n3", x: 392, w: 62, base: 236, fh: 80, rh: 22, wall: "ochre", dado: "#9E6B38", door: { x: 8, c: "teal" }, balcony: { x: 28, w: 26, f: 1 }, vine: [{ x: 56, len: 40 }], roof: ["tank", "plants"] }, // the alley to the fair runs past it
+    { id: "n2", x: 66, w: 78, base: 236, fh: 76, rh: 24, wall: "pink", dado: "#9E5E56", door: { x: 50, c: "brown", arch: true }, gwin: { ctrl: "round" }, mash: { x: 12, f: 1 }, roof: [] }, // Hagg Abdo's pigeon tower stands on this roof (js/hara-places.js)
+    { id: "n3", x: 392, w: 62, base: 236, fh: 80, rh: 22, wall: "ochre", dado: "#9E6B38", door: { x: 8, c: "teal" }, gwin: { ctrl: "round" }, balcony: { x: 28, w: 26, f: 1 }, vine: [{ x: 56, len: 40 }], roof: ["tank", "plants"] }, // the alley to the fair runs past it
     { id: "n4", x: 454, w: 122, base: 236, fh: 92, rh: 20, wall: "stone", dado: "#A08866", door: { x: 54, c: "brown", arch: true, big: true }, mash: { x: 14, f: 1 }, mash2: { x: 90, f: 1 }, roof: ["hut", "tank"] },
     // ---- the market lane ----
     { id: "m1", x: 0, w: 54, base: 470, fh: 70, rh: 24, wall: "blue", dado: "#536F96", door: { x: 34, c: "brown" }, balcony: { x: 6, w: 28, f: 1 }, roof: ["laundry", "tank", "dish"], cables: true },
@@ -121,7 +124,7 @@
     { id: "bk", x: 222, w: 138, base: 492, fh: 80, rh: 22, wall: "stone", dado: "#8A6A4A", shop: { x: 12, w: 96, kind: "bakery" }, sign: { x: 16, w: 60, t: "فرن عم حسن", bg: "#3F8B5C", fg: "#FFF3D6" }, board: { x: 114 }, roof: ["chimney", "tank", "laundry"], vine: [{ x: 132, len: 22 }] },
     // ---- the café under the sycamore ----
     { id: "cf", x: 392, w: 98, base: 452, fh: 76, rh: 22, wall: "terra", dado: "#7A3E2E", shop: { x: 8, w: 82, kind: "cafe" }, sign: { x: 30, w: 62, t: "قهوة الحارة", bg: "#1F4A3A", fg: "#FFE7A0" }, awn: "khayameya", roof: ["tank", "junk"], cafe: true },
-    { id: "c2", x: 490, w: 86, base: 452, fh: 86, rh: 20, wall: "lilac", dado: "#76658E", door: { x: 8, c: "blue", arch: true }, balcony: { x: 30, w: 40, f: 2, kind: "wood", rug: "#B8343A" }, vine: [{ x: 4, len: 44, fl: "jasmine" }], roof: ["coop", "plants"] },
+    { id: "c2", x: 490, w: 86, base: 452, fh: 86, rh: 20, wall: "lilac", dado: "#76658E", door: { x: 8, c: "blue", arch: true }, gwin: { ctrl: "round" }, balcony: { x: 30, w: 40, f: 2, kind: "wood", rug: "#B8343A" }, vine: [{ x: 4, len: 44, fl: "jasmine" }], roof: ["coop", "plants"] },
     // ---- home ----
     // Om Youssef's: she lives on the ground floor with Youssef and Nourah; her window is lit by her story (js/hara-lane.js)
     { id: "h1", x: 0, w: 92, base: 660, fh: 86, rh: 22, wall: "pink", dado: "#9E5E56", door: { x: 12, c: "green", arch: true }, gwin: { w: 14, h: 12, ctrl: "omyoussef" }, balcony: { x: 36, w: 46, f: 1, kind: "wood", rug: "#3F8C5C" }, vine: [{ x: 88, len: 50 }], roof: ["laundry", "tank", "plants"] },
@@ -129,7 +132,8 @@
     { id: "h2", x: 92, w: 84, base: 660, fh: 72, rh: 22, wall: "ochre", dado: "#8C4A37", door: { x: 34, c: "blue", arch: true, home: true }, balcony: { x: 22, w: 46, f: 1, nemat: true }, roof: ["kidsroof"], home: true, nemat: true },
     // ---- Saber's yard ----
     { id: "w1", x: 392, w: 78, base: 640, fh: 66, rh: 20, wall: "sand", dado: "#7A5A3A", shop: { x: 8, w: 62, kind: "workshop" }, sign: { x: 12, w: 54, t: "نجارة صابر", bg: "#6A3E27", fg: "#E8D0A0" }, signOpen: { x: 8, w: 62, t: "فوانيس عم صابر", bg: "#6A3E27", fg: "#FFD98A" }, openFrom: DAYS.workshopOpen, roof: ["junk", "tank"], workshop: true },
-    { id: "w2", x: 470, w: 106, base: 640, fh: 82, rh: 20, wall: "teal", dado: "#387572", door: { x: 14, c: "red" }, balcony: { x: 54, w: 38, f: 1 }, vine: [{ x: 100, len: 36 }], roof: ["laundry", "dish", "tank"], cables: true }
+    // Hamdi's grocery on the ground floor, open till suhoor in Ramadan; the flats upstairs (episodes/w02.js)
+    { id: "w2", x: 470, w: 106, base: 640, fh: 82, rh: 20, wall: "teal", dado: "#387572", door: { x: 80, c: "red" }, shop: { x: 6, w: 50, kind: "grocer" }, sign: { x: 8, w: 46, t: "بقالة حمدي", bg: "#B5473B", fg: "#FFF3D6" }, awn: ["#B5473B", "#F4EFE4"], balcony: { x: 54, w: 38, f: 1 }, vine: [{ x: 100, len: 36 }], roof: ["laundry", "dish", "tank"], cables: true }
   ];
 
   /* ================= painting a building ================= */
@@ -269,6 +273,22 @@
       for (var st = 0; st < 4; st++) P.r(x + w - 9, base - 15 - st * 2, 7, 2, st % 2 ? "#F4F2EC" : "#D9D6CE");
       out.glow.push({ x: x + w / 2, y: base - 16, r: 32, c: [255, 240, 210], k: "shop" });
       out.steam.push({ x: x + 10, y: base - 20 }, { x: x + 34, y: base - 20 });
+    } else if (k === "grocer") {
+      P.r(x + 2, iy, w - 4, ih - 4, "#4A3A34");
+      // shelves to the ceiling: tins, jars, packets of tea and pasta, bottles of oil
+      for (var gs = 0; gs < 3; gs++) {
+        var gsy = iy + 6 + gs * 6;
+        P.r(x + 2, gsy, w - 4, 1, "#8A6238");
+        for (var gx = x + 3; gx < x + w - 4; gx += 3) {
+          var gc = pick(R, ["#E8C040", "#C8443A", "#3E78C2", "#F4EFE4", "#4C9A4C", "#E8A040", "#8A5A30", "#F2E06A"]), gh = 2 + ((R() * 3) | 0);
+          P.r(gx, gsy - gh, 2, gh, gc); P.p(gx, gsy - gh, lt(gc, 0.3));
+        }
+      }
+      // the counter: wood, with a glass front of sweets; the scale at the end (what's on top is the story's: js/hara-lane.js)
+      P.r(x + 2, base - 9, w - 4, 9, "#8A5435"); P.r(x + 2, base - 9, w - 4, 1, "#BA8155"); P.r(x + 2, base - 2, w - 4, 1, "#6A3E27");
+      P.r(x + 5, base - 7, w - 20, 4, "#9CC8D8"); for (var sw0 = x + 6; sw0 < x + w - 16; sw0 += 3) P.p(sw0, base - 5, pick(R, ["#E8503F", "#F2C14A", "#6EBE58", "#F27AB0"]));
+      P.r(x + w - 12, base - 12, 7, 1, "#C8CED6"); P.r(x + w - 9, base - 11, 1, 2, "#8A8E94"); P.r(x + w - 11, base - 14, 5, 2, "#E8C040");
+      out.glow.push({ x: x + w / 2, y: base - 16, r: 34, c: [255, 222, 150], k: "shop" });
     } else if (k === "kebab") {
       P.r(x + 2, iy, w - 4, ih - 4, "#4A3430");
       for (var hx = x + 6; hx < x + w - 4; hx += 10) { P.r(hx, iy, 1, 4, "#2A1C22"); P.r(hx - 1, iy + 4, 3, 2, "#FFE7A0"); }
@@ -1085,6 +1105,7 @@
     kids: { name: "ملعب العيال", stand: [268, 652], mark: [268, 606], zone: [182, 584, 184, 136] },
     bakery: { name: "فرن عم حسن", stand: [292, 514], mark: [292, 452], tap: [246, 458, 92, 34] },
     workshop: { name: "ورشة عم صابر", stand: [432, 656], mark: [432, 592], tap: [400, 604, 62, 36] },
+    grocer: { name: "بقالة عم حمدي", stand: [500, 656], mark: [500, 590], tap: [476, 604, 50, 36] },
     fulcart: { name: "عربية الفول", stand: [33, 526], mark: [26, 462], tap: [4, 471, 50, 44], hideAt: ["suhoor"] },
     koshari: { name: "كشري أبو ياسر", stand: [94, 492], mark: [94, 424], tap: [64, 436, 60, 34] },
     kebab: { name: "الكبابجي", stand: [168, 500], mark: [162, 424], tap: [140, 436, 44, 34] },
@@ -1127,8 +1148,8 @@
         { from: 3, to: DAYS.omyoussefStall - 1, at: [34, 678, 0], times: ["asr", "pre"] },
         { from: DAYS.omyoussefStall, at: [268, 556, 0], times: ["asr", "pre", "night"] }],
       say: [
-        { minDay: 3, maxDay: DAYS.omyoussefStall - 1, t: "«الطبق لسه عندي يا {name}. وهيرجعلك… بس مش فاضي. ده أصول.»" },
-        { minDay: 3, maxDay: DAYS.omyoussefStall - 1, if: "teaOut", t: "«الشاي بتاع السحور لسه في البراد. {تعالى|تعالي} الليلة، الترابيزة في الزقاق.»" },
+        { minDay: 3, maxDay: DAYS.omyoussefStall - 1, if: "tabPaid", t: "«عم حمدي بيقول الحساب خالص، ومش راضي يقول مين. ربنا يجبر بخاطر اللي عملها… مهما كان مين.»" },
+        { minDay: 3, maxDay: DAYS.omyoussefStall - 1, t: "«يوسف صام تاني يوم كمان! وبقى هو اللي بيصحّي عم زينهم.»" },
         { minDay: DAYS.omyoussefStall, t: "«قطايف بالقشطة والمكسرات! أول طبق {ليك|ليكي} هدية يا {name}.»" },
         { if: "at_bakery", t: "«ربنا يجبر بخاطرك يا {ابني|بنتي}.»" },
         { t: "«الطابور طويل النهارده…»" }] },
@@ -1186,6 +1207,10 @@
     { cast: "vol2", name: "الحاج رضا", at: [116, 304, 2], times: ["pre"], say: ["«التمر في النص، والمية على الأطراف! يلا يا مؤمن، المدفع مش هيستنانا.»"] },
     { cast: "w7", name: "الحاجة زينب", at: [292, 341, 0, "sit"], times: ["asr"], say: ["«قاعدة أستنى المغرب هنا. البيت حرّ، والساحة فيها هوا وناس.»", "«أول يوم رمضان دايمًا طويل… وبعدين الأيام تجري.»"] },
     { cast: "fawzy", name: "عم فوزي الفوانيسي", at: [188, 300, 2], times: ["asr", "pre", "night"], say: ["«فانوس بالشمعة ولا بالحجارة؟ اللي بالحجارة بيغني كمان!»", "«ده فانوس جدي. مش للبيع.»"] },
+    // Hamdi at his grocery in Saber's yard (on Day 2 the story stands him there itself: episodes/w02.js)
+    { cast: "hamdi", name: "عم حمدي", at: [532, 652, 2], times: ["asr", "pre", "night", "suhoor"], if: function (day) { return day !== 2; }, say: function (day) {
+      return day >= 3 ? ["«يوسف عدّى عليّا الصبح وقالي: أنا صايم يا عم حمدي. قلتله: عارف… الحارة كلها عارفة.»", "«{عايز|عايزة} حاجة يا {ابني|بنتي}؟ الزبادي لسه واصل.»"]
+        : ["«رز، سكر، عدس، زيت… وكشكول. البقالة من غير كشكول تبقى سوبر ماركت.»", "«{عايز|عايزة} حاجة يا {ابني|بنتي}؟»"]; } },
     { cast: "bashir", name: "عم بشير", at: [384, 530, 0], behind: [517, 534.5], times: ["asr", "pre", "maghrib", "night"], say: ["«عندي كل حاجة: لبان، بسكوت، كارت شحن، وحكايات ببلاش.»", "«{خد|خدي} مصاصة للفطار. هدية من عم بشير.»"] },
     { cast: "maalem", name: "المعلم سعيد", at: [468, 464, 0], times: ["asr", "pre"], say: ["«الكنكة مستنية المدفع! {اقعد|اقعدي} {يا بطل|يا ست البنات}.»", "«التلفزيون ده شاف ماتشات أكتر من أي حد في الحارة.»"] },
     { cast: "maalem", name: "المعلم سعيد", at: [468, 464, 0], times: ["night"], say: ["«واحد شاي على الريحة! {اقعد|اقعدي} {يا بطل|يا ست البنات}.»", "«التلفزيون ده شاف ماتشات أكتر من أي حد في الحارة.»"] },
@@ -1285,6 +1310,8 @@
     kunafa: [{ t: "صاج الكنافة. عم زكي بيلف الكوز فوقه لفّة ورا لفّة، والخيوط بتنشف في ثانية. ريحة سمنة وعجين." }],
     cooler: [{ when: "night", t: "كولدير الجامع. المية ساقعة، وجنبه كوباية معدن مربوطة بسلسلة." }, { t: "كولدير الجامع. صوت المكنة بيزنّ زي النحلة." }],
     kiosk: [{ t: "كشك عم بشير. التلاجة فيها كل الألوان." }],
+    grocer: [{ when: "suhoor", t: "بقالة عم حمدي فاتحة لحد السحور، زي كل رمضان. الزبادي في التلاجة، والعيش لسه جاي من الفرن." },
+      { t: "بقالة عم حمدي: رز وسكر وعدس في شوالات مفتوحة، وبرطمانات حلاوة وجبنة. وعلى الترابيزة كشكول أزرق قديم، ورقه منفوخ من كتر ما اتقلب." }],
     tree: [{ t: "الجميزة دي أقدم من الحارة نفسها. الحاجة نعمات بتقول إنها كانت هنا قبل الجامع." }],
     mural: [{ t: "جدارية رمضان. العيال رسموها السنة اللي فاتت." }],
     plants: [{ t: "زرع الحاجة نعمات. ريحان وصبّار وجيرانيوم." }],
@@ -1338,7 +1365,7 @@
   // Which places a story scene leaves you at
   var PLACE_SPOT = { home: "home", alley: "kids", bakery: "bakery", steps: "steps", table: "square", steps_iftar: "steps",
     fulcart: "fulcart", koshari: "koshari", kebab: "kebab", mosque: "mosque", roof: "roof", workshop: "workshop",
-    omdoor: "omdoor", lane: "home", market: "fulcart" };
+    omdoor: "omdoor", lane: "home", market: "fulcart", grocer: "grocer" };
 
   /* ================= walkable ground ================= */
   // Rectangles you can walk on. Props carve holes. days: only on those days.

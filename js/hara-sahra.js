@@ -211,9 +211,9 @@
       [250, 640, "«يا ولاد الحارة… اللي صاحي يقول رمضان كريم!»"],
       [160, 690, "«{اصحى|اصحي} يا {name}! السحور يا {حبيب|حبيبة} أمك!»"],      // under our window
       [128, 690, "«يا حاجة نعمات… اصحي يا ست الكل! الزرع سهران معاكي!»"],      // under her balcony, over our door
-      // Om Youssef's window: before Day 2 he lets her kids sleep, as she asked (the drum goes soft and he walks on);
-      // after the lane's suhoor on Day 2 (episodes/w02.js) he calls them by name every night
-      [46, 690, function (day) { return day >= 3 ? "«يا يوسف! يا نورة! اصحوا يا حبايب أمكم… السحور!»" : ""; }],
+      // Om Youssef's window: her kids are small and sleep through suhoor (he walks on quietly); from Youssef's first
+      // fast on Day 2 (episodes/w02.js) he calls him every night, the fasting one first
+      [46, 690, function (day) { return day >= 3 ? "«يا يوسف! يا صايم! اصحى يا بطل… ويا نورة، صحّي أخوكي!»" : ""; }],
       [370, 600, "«رمضان كريم يا حارة… والله أكرم!»"],
       [440, 690, "«يا عم صابر… اصحى يا أطيب قلب في الحارة!»"],
       [470, 500, "«يا أهل القهوة… السحور قبل الدور الجاي!»"],

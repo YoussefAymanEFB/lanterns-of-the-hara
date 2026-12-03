@@ -77,6 +77,8 @@ html:has(#app.world) { overflow: hidden; } /* the page itself never scrolls side
 .map.cut .mp-place-wrap { top: calc(env(safe-area-inset-top, 0px) + 9%); }
 .mp-fade { position: absolute; inset: 0; z-index: 8; background: #07050C; opacity: 0; pointer-events: none; transition-property: opacity; transition-timing-function: ease; }
 .mp-fade.on { opacity: 1; pointer-events: auto; }
+/* a line said while the screen is black (a bridge between scenes) sits over the black, so it can be read and tapped */
+.map.dark .mp-dlg { z-index: 9; }
 .mp-flash { position: absolute; inset: 0; z-index: 1; opacity: 0; pointer-events: none; mix-blend-mode: screen; transition-property: opacity; transition-timing-function: ease-out; }
 .mp-flash.on { opacity: 0.92; }
 .mp-card {

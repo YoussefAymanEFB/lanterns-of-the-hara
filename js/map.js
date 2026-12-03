@@ -60,7 +60,7 @@
   var AMB_IN = { asr: [246, 238, 224], pre: [248, 220, 190], maghrib: [164, 136, 160], night: [122, 112, 152], suhoor: [116, 106, 150], fajr: [176, 158, 184] };
   var ON_IN = { asr: 0.35, pre: 0.5, maghrib: 1, night: 1, suhoor: 1, fajr: 0.7 };
   var NAMES = { mama: "ماما", sheikh: "الشيخ عبد الله", abuyasser: "أبو ياسر", sayed: "عم سيد", kebabgi: "الكبابجي", bashir: "عم بشير", sobhy: "صبحي", mesa: "عم زينهم المسحراتي",
-    hassan: "عم حسن", saber: "عم صابر", hamo: "حمو", tayyar: "مصطفى الطيار", nemat: "الحاجة نعمات", youssef: "يوسف", nourah: "نورة", omyoussef: "أم يوسف", rizq: "المعلم رزق", m3: "أستاذ عادل", zaki: "عم زكي" };
+    hassan: "عم حسن", saber: "عم صابر", hamo: "حمو", tayyar: "مصطفى الطيار", nemat: "الحاجة نعمات", youssef: "يوسف", nourah: "نورة", omyoussef: "أم يوسف", rizq: "المعلم رزق", m3: "أستاذ عادل", zaki: "عم زكي", hamdi: "عم حمدي", saad: "سعد" };
   var FACES = { mama: "mama", hassan: "hassan", saber: "saber", nemat: "nemat", youssef: "youssef", nourah: "nourah", omyoussef: "omyoussef", rizq: "rizq" };
 
   /* ---------------- small helpers ---------------- */
@@ -272,6 +272,7 @@
     bars = el("div", "mp-bars"); el("i", "", bars); el("i", "", bars); root.insertBefore(bars, ui);
     flashEl = el("div", "mp-flash"); root.insertBefore(flashEl, ui);
     fadeEl = el("div", "mp-fade", root);
+    fadeEl.addEventListener("click", function () { advanceTalk(); }); // a tap anywhere on the black moves a line on
     cardEl = el("div", "mp-card", root); cardK = el("p", "mp-card-k", cardEl); cardT = el("h2", "mp-card-t", cardEl); cardS = el("p", "mp-card-s", cardEl);
 
     view.addEventListener("pointerdown", function (e) {
@@ -807,6 +808,7 @@
     ms = ms == null ? 280 : ms;
     fadeEl.style.transitionDuration = ms + "ms";
     fadeEl.classList.toggle("on", v > 0);
+    root.classList.toggle("dark", v > 0); // a line said in the dark sits over the black (css/world.css)
     return wait(ms + 30);
   }
   function wait(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }

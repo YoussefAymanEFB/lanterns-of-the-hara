@@ -32,7 +32,7 @@ const PLACES = ["home", "alley", "bakery", "steps", "table", "steps_iftar", "ful
 const TIMES = ["asr", "pre", "maghrib", "night"];
 const WTIMES = TIMES.concat(["suhoor", "fajr"]); // the world version also has suhoor (2–3 AM) and fajr; the classic story screens don't
 // places on the walkable map (SPOTS in js/hara-world.js) and painted faces (assets/faces)
-const SPOTS = ["home", "omdoor", "roof", "kids", "bakery", "workshop", "fulcart", "koshari", "kebab", "square", "steps", "mosque", "cafe", "tent"];
+const SPOTS = ["home", "omdoor", "roof", "kids", "bakery", "workshop", "grocer", "fulcart", "koshari", "kebab", "square", "steps", "mosque", "cafe", "tent"];
 const FACES = ["saber", "saber_smile", "nemat", "hassan", "mama", "omyoussef", "youssef", "nourah", "rizq"];
 let failed = false;
 

@@ -54,7 +54,7 @@ Some of these are already built into the game's calendar (`DAYS` in `js/hara-wor
 | 1 | Zaki's kunafa griddle inside Hassan's bakery (all of Ramadan) | built |
 | 3 | The lantern stall by the arch | planned |
 | 4 | The licorice seller (عرقسوس) with his brass jug, at maghrib | planned |
-| 7 | Om Youssef's qatayef table by the bakery (you helped her on Day 2) | built |
+| 7 | Om Youssef's qatayef table by the bakery (Day 2 was her son's first fast) | built |
 | 10 | The empty lot becomes the garden; kids start planting | built |
 | 12 | Saber's workshop, now making wooden lanterns | built |
 | 14 | The tailor (الترزي) for Ramadan and Eid clothes | planned |
@@ -102,7 +102,7 @@ Items you buy stay yours for the rest of the month: you wear them, carry them, o
 Every person you help returns later in a new role, so the month feels like one story:
 
 - Saber (Day 1) mends the mosque's chairs from Day 2, pays you back his own way on Day 8, reopens his workshop on Day 12 and makes the lanterns for Eid, and opens the lane's gate on Eid night (his story, below).
-- Om Youssef (Day 2) runs her qatayef table from Day 7, and gives you your first plate free.
+- Om Youssef (Day 2, Youssef's first fast) runs her qatayef table from Day 7, and gives you your first plate free. Hamdi's grocery in Saber's yard is open every day; on Day 2 it's where you see what she needs.
 - Rizq, who tried to buy Saber's tools, gets his own day (around Day 11) when his shop floods, and you decide how he's treated.
 - Hassan's board of hung bread fills up across the month, one paper for every bread someone paid for.
 

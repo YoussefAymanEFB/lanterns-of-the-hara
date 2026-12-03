@@ -30,8 +30,8 @@ HARA.worldEpisodes[1] = {
   id: 1, day: 1, dayLabel: "أول يوم في رمضان", title: "عم صابر", start: "home", gives: 2,
   endTitle: "أول فانوس في حارتك نوّر",
   shareText: "أول يوم رمضان، وعم صابر النجار قاعد على سلم الجامع وصندوق عدّته جنبه مفتوح… مين هيفطر معاه؟ العب الحلقة ١ من فوانيس الحارة على COH.",
-  next: { id: 2, title: "سحور أم يوسف", face: "omyoussef",
-    teaser: "الساعة ٣ الفجر. طبلة المسحراتي بتعدّي على بيت أم يوسف… وجوّه البيت مفيش غير شاي وتلات أرغفة." },
+  next: { id: 2, title: "أول صيام ليوسف", face: "youssef",
+    teaser: "بكرة يوسف صايم أول يوم كامل. وعايز حاجتين: سحور زي الكبار… وإن عم زينهم المسحراتي ينادي اسمه." },
 
   // One goal at a time on the errands list, with the small things to do there tucked under it.
   quests: [
