@@ -420,7 +420,7 @@
       case "fx": doFx(c[1]); break;
       case "music": audio.music(c[1]); break;
       case "bed": C.bed(c[1]); break;
-      case "hush": C.hush(); break;
+      case "hush": C.hush(c[1]); break; // ["hush"] the place goes quiet, ["hush", false] its sound comes back
       case "time": C.time(c[1], c[2], c[3]); break; // ["time", t, instant, slow]
       case "repop": C.repopulate(); break;
       case "fade": p = C.fade(c[1], c[2]); break;
@@ -453,7 +453,7 @@
       case "banner": MAP.banner(T(c[1]), T(c[2] || ""), c[3], true); break; // a place's name card, as when you walk into it, shown now
       case "sfxv": audio.fxv(c[1], c[2]); break; // a sound at a volume (far off, or close)
       case "drum": p = C.drum(c[1], c[2], c[3], c[4]); break; // the musaharati's drum: who, how loud, how many beats, the gap
-      case "dancer": C.custom(c[1], c[2] === false ? null : H.sahra && H.sahra.drawDancer); break; // someone spins a tanoura (js/hara-sahra.js)
+      case "dancer": C.custom(c[1], c[2] === false ? null : H.sahra && (c[2] === "gorilla" ? H.sahra.drawGorilla : H.sahra.drawDancer)); break; // someone spins a tanoura (js/hara-sahra.js)
       case "imsak": audio.fx("imsak"); COH.haptic("light"); C.shake(500, 0.6); p = wait(900); break; // the imsak cannon, far off
       case "adhan": audio.fx("adhan"); break; // the fajr call to prayer from the mosque
       case "calm": C.calm(); break; // nobody passing through: the scene is the street's (a suhoor in the lane)

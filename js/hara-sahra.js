@@ -31,13 +31,26 @@
     breadboy: { kid: true, skin: SK.mid, hair: { style: "short", c: "#2B1F26" }, head: { kind: "cap", c: "#F4F1E8" }, top: { kind: "tee", c: "#F1EDE4" }, legs: "#5A5A6A", shoes: "#2A2224" },
     bilya: { kid: true, skin: SK.deep, hair: { style: "curly", c: "#1F1619" }, top: { kind: "tee", c: "#3E78C2" }, legs: "#2A2234", shoes: "#F2F0EA" },
     k7: { kid: true, skin: SK.tan, hair: { style: "braids", c: "#3A2418" }, top: { kind: "dress", c: "#4F97E8" }, shoes: "#F2F0EA" },
-    k8: { kid: true, skin: SK.fair, hair: { style: "short", c: "#5A3A28" }, top: { kind: "tee", c: "#E8503F" }, legs: "#2F4A7A", shoes: "#F2F0EA" }
+    k8: { kid: true, skin: SK.fair, hair: { style: "short", c: "#5A3A28" }, top: { kind: "tee", c: "#E8503F" }, legs: "#2F4A7A", shoes: "#F2F0EA" },
+    // the tent: the singer, the photo family, kids on the floor, the people at the fourth table (gorilla: drawn by hand)
+    munshid: { build: "fat", skin: SK.tan, hair: { style: "grey", c: "#9A948E" }, head: { kind: "taqiyah", c: "#F4F1E8" }, top: { kind: "robe", c: "#2F5D8A" }, mus: "#D8D2C8", beard: "#D8D2C8" },
+    gorilla: { build: "fat", skin: SK.deep, hair: { style: "short", c: "#1A1518" }, top: { kind: "robe", c: "#2B2428" } },
+    w8: { skin: SK.mid, head: { kind: "hijab", c: "#E86AA0" }, top: { kind: "robe", c: "#2F6A5A" } },
+    w9: { skin: SK.fair, hair: { style: "short", c: "#3A2418" }, top: { kind: "robe", c: "#8A3A5A" } },
+    m9: { build: "thin", skin: SK.fair, hair: { style: "curly", c: "#2B1F26" }, top: { kind: "shirt", c: "#C8443A" }, legs: "#2A3550", shoes: "#F2F0EA" },
+    m10: { skin: SK.deep, hair: { style: "grey", c: "#8A847E" }, top: { kind: "shirt", c: "#6A8A4A" }, legs: "#3A3A48", mus: "#D8D2C8" },
+    k9: { kid: true, skin: SK.mid, hair: { style: "braids", c: "#2B1F26" }, top: { kind: "dress", c: "#F48AB8" }, shoes: "#F2F0EA" },
+    k10: { kid: true, skin: SK.mid, hair: { style: "short", c: "#2B1F26" }, top: { kind: "tee", c: "#3FA86A" }, legs: "#2F4A7A", shoes: "#F2F0EA" },
+    k11: { kid: true, skin: SK.tan, hair: { style: "curly", c: "#3A2418" }, top: { kind: "dress", c: "#F2C14A" }, shoes: "#E8503F" },
+    k12: { kid: true, skin: SK.deep, hair: { style: "short", c: "#1F1619" }, top: { kind: "tee", c: "#7A5AC8" }, legs: "#2A2234", shoes: "#F2F0EA" },
+    k13: { kid: true, skin: SK.fair, hair: { style: "braids", c: "#5A3A28" }, top: { kind: "dress", c: "#B86BE0" }, shoes: "#F2F0EA" },
+    k14: { kid: true, skin: SK.fair, hair: { style: "short", c: "#3A2418" }, top: { kind: "tee", c: "#4F97E8" }, legs: "#3A3A48", shoes: "#F2F0EA" }
   };
   Object.keys(CAST).forEach(function (k) { if (!WD.CAST[k]) WD.CAST[k] = CAST[k]; });
 
   /* ================= the tent, from outside ================= */
-  // 86 x 96. The front wall is khayamiya panels, the roof is striped canvas seen from above, a scalloped valance
-  // between them. The doorway is left open: js/map.js paints the inside through it (under), then the bulbs (anim).
+  // The front wall is khayamiya panels, the roof is striped canvas seen from above, a scalloped valance between
+  // them. The doorway is left open: js/map.js paints the inside through it (under), then the bulbs (anim).
   function panelArt(P, x, y, w, h, ground, R) {
     P.r(x, y, w, h, ground);
     P.r(x, y, w, 1, GOLD); P.r(x, y + h - 1, w, 1, GOLD); P.r(x, y, 1, h, GOLD); P.r(x + w - 1, y, 1, h, GOLD);
@@ -50,112 +63,137 @@
     [[x + 2, y + h - 3, 1], [x + w - 3, y + h - 3, -1]].forEach(function (c) { for (var i = 0; i < 3; i++) P.r(c[2] > 0 ? c[0] : c[0] - (2 - i), c[1] - i, 3 - i, 1, CREAM); });
     if (R) P.dots(x + 1, y + 1, w - 2, h - 2, [dk(ground, 0.12)], (w * h / 14) | 0, R);
   }
+  // 124 x 120: a big marquee with three striped peaks (the tall one in the middle carries the lantern), a wide roof,
+  // seven khayamiya panels across the front and a tall doorway. js/map.js paints the inside through it (under).
+  var OW = 124, OH = 120, OC = 62;
   PROPS.sahraTent = function () {
-    var c = sprite(86, 96, function (P) {
+    var c = sprite(OW, OH, function (P) {
       var R = rng(27), x, y, i;
-      // the roof: canvas stripes fanning out from the ridge, lighter near the top
-      for (y = 36; y <= 59; y++) {
-        var t = (y - 36) / 23, xl = Math.round(7 - 6 * t), xr = Math.round(79 + 6 * t), sw = 5 + 2 * t;
-        for (x = xl; x <= xr; x++) {
-          var idx = Math.floor((x - 43) / sw + 100), col = idx % 2 ? RED : CREAM;
-          P.p(x, y, t < 0.25 ? lt(col, 0.12) : t > 0.75 ? dk(col, 0.1) : col);
+      // a peak: canvas stripes running down from its point, the left side lit, the right in shade
+      function peak(cx, top, bot, hw) {
+        for (y = top; y <= bot; y++) {
+          var t = (y - top) / (bot - top), w = Math.round(1 + hw * t);
+          for (x = cx - w; x <= cx + w; x++) {
+            var u = (x - cx) / (w + 0.5), col = Math.floor(u * 3.2 + 100) % 2 ? RED : CREAM;
+            P.p(x, y, u < -0.55 ? lt(col, 0.12) : u > 0.55 ? dk(col, 0.14) : col);
+          }
         }
       }
-      P.r(7, 35, 73, 2, "#8C2E28"); P.r(9, 35, 69, 1, "#B5473B"); // the ridge
+      peak(24, 32, 47, 17); peak(100, 32, 47, 17);
+      // a flag on each side peak
+      [24, 100].forEach(function (fx, k) { P.r(fx, 22, 1, 11, WOOD[3]); for (var r = 0; r < 4; r++) P.r(fx + 1, 22 + r, 5 - r, 1, k ? "#3FA86A" : "#E8503F"); P.p(fx, 21, BRASS[1]); });
+      peak(OC, 24, 47, 30);
+      // the main roof: stripes fanning out from the ridge, lighter near the top
+      for (y = 46; y <= 74; y++) {
+        var t = (y - 46) / 28, xl = Math.round(9 - 7 * t), xr = Math.round(114 + 7 * t), sw = 6 + 2 * t;
+        for (x = xl; x <= xr; x++) {
+          var idx = Math.floor((x - OC) / sw + 100), col = idx % 2 ? RED : CREAM;
+          P.p(x, y, t < 0.2 ? lt(col, 0.12) : t > 0.75 ? dk(col, 0.1) : col);
+        }
+      }
+      P.r(9, 45, 106, 2, "#8C2E28"); P.r(11, 45, 102, 1, "#B5473B"); // the ridge
       // the valance: a gold band, then scalloped tabs in four colours with tassels
-      P.r(1, 58, 84, 3, GOLD); P.r(1, 58, 84, 1, lt(GOLD, 0.4));
+      P.r(1, 73, 122, 3, GOLD); P.r(1, 73, 122, 1, lt(GOLD, 0.4));
       var tabs = [RED, NAVY, GREEN, GOLD];
-      for (x = 1, i = 0; x < 85; x += 6, i++) { P.el(x, 57, 6, 10, tabs[i % 4]); P.p(x + 2, 62, lt(tabs[i % 4], 0.4)); P.p(x + 3, 67, GOLD); }
-      // the front wall: five khayamiya panels between the poles
-      for (i = 0; i < 5; i++) panelArt(P, 3 + i * 16, 64, 16, 29, i % 2 ? NAVY : RED, R);
-      P.r(3, 63, 80, 2, CREAM); for (x = 4; x < 82; x += 3) P.p(x, 63, i % 2 ? RED : GREEN), i++;
-      // the doorway, its curtains pulled back and tied with gold rope
-      P.el(33, 65, 21, 12, "#E0884A"); P.r(33, 71, 21, 22, "#E0884A");
-      P.r(31, 64, 4, 29, RED); P.r(34, 64, 1, 29, GOLD); P.r(52, 64, 4, 29, RED); P.r(52, 64, 1, 29, GOLD);
-      P.r(30, 79, 6, 1, GOLD); P.p(30, 80, GOLD); P.r(51, 79, 6, 1, GOLD); P.p(56, 80, GOLD);
-      P.el(32, 62, 23, 6, GOLD); P.el(33, 62, 21, 4, RED); P.p(43, 63, GOLD); // the arch over it
+      for (x = 1, i = 0; x < 123; x += 6, i++) { P.el(x, 72, 6, 10, tabs[i % 4]); P.p(x + 2, 77, lt(tabs[i % 4], 0.4)); P.p(x + 3, 82, GOLD); }
+      // the front wall: seven khayamiya panels between the poles
+      for (i = 0; i < 7; i++) panelArt(P, 6 + i * 16, 80, 16, 36, i % 2 ? NAVY : RED, R);
+      P.r(4, 79, 116, 2, CREAM); for (x = 5, i = 0; x < 119; x += 3, i++) P.p(x, 79, i % 2 ? RED : GREEN);
+      // the doorway, tall, its curtains pulled back and tied with gold rope
+      P.el(50, 82, 25, 14, "#E0884A"); P.r(50, 89, 25, 27, "#E0884A");
+      P.r(46, 81, 5, 35, RED); P.r(50, 81, 1, 35, GOLD); P.r(74, 81, 5, 35, RED); P.r(74, 81, 1, 35, GOLD);
+      P.r(45, 99, 7, 1, GOLD); P.p(45, 100, GOLD); P.r(73, 99, 7, 1, GOLD); P.p(79, 100, GOLD);
+      P.el(47, 78, 31, 7, GOLD); P.el(48, 78, 29, 5, RED); P.p(OC, 79, GOLD); // the arch over it
       // the corner poles, a brass knob and a pennant on each
-      [[0, 1], [83, -1]].forEach(function (p) {
-        P.r(p[0], 30, 3, 63, WOOD[2]); P.r(p[0] + (p[1] > 0 ? 0 : 2), 30, 1, 63, WOOD[1]);
-        P.el(p[0], 27, 3, 3, BRASS[1]);
-        for (var r = 0; r < 5; r++) P.r(p[1] > 0 ? p[0] + 3 : p[0] - (5 - r), 22 + r, 5 - r, 1, r % 2 ? GOLD : "#E8503F");
-        P.r(p[0] + 1, 20, 1, 8, WOOD[3]);
+      [[0, 1], [121, -1]].forEach(function (p) {
+        P.r(p[0], 38, 3, 78, WOOD[2]); P.r(p[0] + (p[1] > 0 ? 0 : 2), 38, 1, 78, WOOD[1]);
+        P.el(p[0], 35, 3, 3, BRASS[1]);
+        for (var r = 0; r < 5; r++) P.r(p[1] > 0 ? p[0] + 3 : p[0] - (5 - r), 30 + r, 5 - r, 1, r % 2 ? GOLD : "#E8503F");
+        P.r(p[0] + 1, 28, 1, 8, WOOD[3]);
       });
-      // two loudspeakers either side of the door (every Egyptian party has them)
-      [21, 57].forEach(function (sx) {
-        P.r(sx, 74, 8, 19, "#2A2630"); P.r(sx, 74, 8, 1, "#4A4650"); P.r(sx + 7, 75, 1, 18, "#1A1620");
-        P.el(sx + 1, 76, 6, 6, "#5A5560"); P.el(sx + 2, 77, 4, 4, "#3A3640"); P.p(sx + 3, 78, "#8A8590");
-        P.el(sx + 1, 84, 6, 7, "#5A5560"); P.el(sx + 2, 85, 4, 5, "#3A3640"); P.p(sx + 3, 87, "#8A8590");
+      // two big loudspeakers either side of the door, on stands (every Egyptian party has them)
+      [32, 84].forEach(function (sx) {
+        P.r(sx, 88, 9, 22, "#2A2630"); P.r(sx, 88, 9, 1, "#4A4650"); P.r(sx + 8, 89, 1, 21, "#1A1620");
+        P.el(sx + 1, 90, 7, 7, "#5A5560"); P.el(sx + 2, 91, 5, 5, "#3A3640"); P.p(sx + 4, 93, "#8A8590");
+        P.el(sx + 1, 99, 7, 9, "#5A5560"); P.el(sx + 2, 100, 5, 7, "#3A3640"); P.p(sx + 4, 103, "#8A8590");
+        P.r(sx + 3, 110, 3, 6, "#3A3640"); P.r(sx + 1, 115, 7, 1, "#2A2630");
       });
-      // two lanterns hang from the valance
-      A.fanousBig(P, 9, 66, GLASS[0]); A.fanousBig(P, 70, 66, GLASS[2]);
-      P.r(12, 64, 1, 2, BRASS[2]); P.r(73, 64, 1, 2, BRASS[2]);
+      // lanterns hang from the valance
+      A.fanousBig(P, 10, 82, GLASS[0]); A.fanousBig(P, 21, 84, GLASS[3]); A.fanousBig(P, 96, 84, GLASS[1]); A.fanousBig(P, 107, 82, GLASS[2]);
+      [13, 24, 99, 110].forEach(function (lx, k) { P.r(lx, k % 3 ? 80 : 80, 1, k % 3 ? 4 : 2, BRASS[2]); });
       // the sign over the door, framed in gold (the words are drawn by js/map.js)
-      P.r(21, 41, 45, 13, GOLD); P.r(22, 42, 43, 11, "#1F4A3A"); P.r(22, 42, 43, 1, "#2F6A52");
-      P.r(25, 53, 1, 4, WOOD[3]); P.r(61, 53, 1, 4, WOOD[3]);
-      // the centre pole and its big lantern with a crescent on top
-      P.r(42, 10, 2, 27, WOOD[2]); P.r(42, 10, 1, 27, WOOD[1]);
-      P.map(39, 0, ["..yy....", ".y......", "y.......", "y.......", ".y......", "..yy...."], { y: GOLD });
-      P.r(43, 4, 1, 2, BRASS[2]);
-      P.el(38, 5, 11, 5, BRASS[0]); P.el(39, 5, 7, 3, BRASS[1]);
-      P.r(37, 9, 13, 2, BRASS[2]);
-      for (i = 0; i < 4; i++) { var gc = [GLASS[3], GLASS[0], GLASS[1], GLASS[4]][i]; P.r(38 + i * 3, 11, 3, 8, gc); P.r(38 + i * 3, 11, 1, 8, lt(gc, 0.45)); P.p(39 + i * 3, 14, lt(gc, 0.75)); }
-      P.r(37, 11, 1, 8, BRASS[2]); P.r(49, 11, 1, 8, BRASS[2]); for (i = 40; i < 49; i += 3) P.r(i, 11, 1, 8, BRASS[0]);
-      P.r(37, 19, 13, 2, BRASS[2]); P.r(39, 21, 9, 2, BRASS[0]); P.r(42, 23, 3, 2, BRASS[2]);
-      // pennant ropes from the lantern pole down to the corner poles
-      [[3, 24], [83, 24]].forEach(function (e) {
-        for (var k = 0; k <= 20; k++) {
-          var tt = k / 20, px = Math.round(43 + (e[0] - 43) * tt), py = Math.round(25 + (e[1] - 25) * tt + 5 * Math.sin(tt * Math.PI));
+      P.r(30, 50, 64, 18, GOLD); P.r(31, 51, 62, 16, "#1F4A3A"); P.r(31, 51, 62, 1, "#2F6A52");
+      P.r(35, 68, 1, 5, WOOD[3]); P.r(88, 68, 1, 5, WOOD[3]);
+      // the big lantern on the middle peak, a crescent on top
+      P.map(OC - 3, 0, ["..yy....", ".y......", "y.......", "y.......", ".y......", "..yy...."], { y: GOLD });
+      P.r(OC + 1, 4, 1, 2, BRASS[2]);
+      P.el(OC - 5, 5, 11, 5, BRASS[0]); P.el(OC - 4, 5, 7, 3, BRASS[1]);
+      P.r(OC - 6, 9, 13, 2, BRASS[2]);
+      for (i = 0; i < 4; i++) { var gc = [GLASS[3], GLASS[0], GLASS[1], GLASS[4]][i]; P.r(OC - 5 + i * 3, 11, 3, 8, gc); P.r(OC - 5 + i * 3, 11, 1, 8, lt(gc, 0.45)); P.p(OC - 4 + i * 3, 14, lt(gc, 0.75)); }
+      P.r(OC - 6, 11, 1, 8, BRASS[2]); P.r(OC + 6, 11, 1, 8, BRASS[2]); for (i = OC - 3; i < OC + 6; i += 3) P.r(i, 11, 1, 8, BRASS[0]);
+      P.r(OC - 6, 19, 13, 2, BRASS[2]); P.r(OC - 4, 21, 9, 2, BRASS[0]); P.r(OC - 1, 23, 3, 2, BRASS[2]);
+      // pennant ropes from the lantern down to the corner poles, and from the side flags
+      [[OC, 25, 3, 31, 6], [OC, 25, 121, 31, 6], [24, 23, 2, 30, 3], [100, 23, 121, 30, 3]].forEach(function (e) {
+        for (var k = 0; k <= 22; k++) {
+          var tt = k / 22, px = Math.round(e[0] + (e[2] - e[0]) * tt), py = Math.round(e[1] + (e[3] - e[1]) * tt + e[4] * Math.sin(tt * Math.PI));
           P.p(px, py, "#5A4030");
-          if (k % 3 === 1 && k < 20) { var fc = ["#E8503F", GOLD, "#4CBF73", "#4F97E8", "#F4EFE4"][k % 5]; P.r(px - 1, py + 1, 3, 1, fc); P.p(px, py + 2, fc); }
+          if (k % 3 === 1 && k < 22) { var fc = ["#E8503F", GOLD, "#4CBF73", "#4F97E8", "#F4EFE4"][k % 5]; P.r(px - 1, py + 1, 3, 1, fc); P.p(px, py + 2, fc); }
         }
       });
       // a red carpet out of the door
-      P.r(36, 90, 15, 6, "#B8343A"); P.r(36, 90, 15, 1, "#D8545A"); P.r(36, 90, 1, 6, GOLD); P.r(50, 90, 1, 6, GOLD);
-    }, [0, 87, 86, 9, 0.28]);
+      P.r(52, 114, 21, 6, "#B8343A"); P.r(52, 114, 21, 1, "#D8545A"); P.r(52, 114, 1, 6, GOLD); P.r(72, 114, 1, 6, GOLD);
+    }, [0, 111, OW, 9, 0.28]);
     // cut the doorway open, then sit a few people inside it, their backs to you
     var g = c.getContext("2d");
-    g.clearRect(35, 70, 17, 20);
+    g.clearRect(51, 88, 23, 26);
     var P2 = Pt(c);
-    [[36, 85, "#3A1A24"], [41, 86, "#2E1620"], [47, 85, "#3A1A24"]].forEach(function (s) { P2.r(s[0], s[1], 4, 5, s[2]); P2.r(s[0] + 1, s[1] - 2, 2, 2, s[2]); });
+    [[52, 109, "#3A1A24"], [58, 110, "#2E1620"], [65, 109, "#3A1A24"], [70, 110, "#2E1620"]].forEach(function (s) { P2.r(s[0], s[1], 4, 5, s[2]); P2.r(s[0] + 1, s[1] - 2, 2, 2, s[2]); });
     return c;
   };
-  // what you see through the doorway: a warm glow, a coloured stage light, the dancer far inside spinning
+  // what you see through the doorway: a warm glow, a coloured stage light, a tanoura spinning far inside,
+  // and something big and furry bobbing beside it
   function tentDoor(R, x0, top) {
-    var t = R.T, x = x0 + 35, y = top + 70, i;
-    for (i = 0; i < 20; i++) R.rect(x, y + i, 17, 1, i < 6 ? "#7A3A3A" : i < 12 ? "#B85A3A" : "#E8904A");
-    R.alpha(0.35); R.rect(x, y, 17, 20, ["#FF4A7A", "#4AA8FF", "#FFD24A", "#5AFF9A"][((t * 1.2) | 0) % 4]); R.alpha(1);
-    var dx = x0 + 43, fy = top + 88, spin = t * 14, lift = ((t / 6) | 0) % 3 === 2;
+    var t = R.T, x = x0 + 51, y = top + 88, i;
+    for (i = 0; i < 26; i++) R.rect(x, y + i, 23, 1, i < 7 ? "#7A3A3A" : i < 15 ? "#B85A3A" : "#E8904A");
+    R.alpha(0.35); R.rect(x, y, 23, 26, ["#FF4A7A", "#4AA8FF", "#FFD24A", "#5AFF9A"][((t * 1.2) | 0) % 4]); R.alpha(1);
+    var dx = x0 + 58, fy = top + 108, spin = t * 14, lift = ((t / 6) | 0) % 3 === 2;
     R.rect(dx - 1, fy - 16, 2, 3, "#8A2A34"); R.rect(dx - 1, fy - 13, 2, 2, "#C89070");
     R.rect(dx - 2, fy - 11, 4, 4, "#F4EFE6"); R.rect(dx - 3, fy - 13, 1, 3, "#C89070"); R.rect(dx + 2, fy - 13, 1, 3, "#C89070");
-    for (var r = 0; r < 7; r++) {
+    for (var r = 0; r < 6; r++) {
       var hw = 2 + r;
       for (var cx = -hw; cx <= hw; cx++) R.rect(dx + cx, fy - 7 + r, 1, 1, SKIRT[(((cx + hw) >> 1) + (spin | 0)) % SKIRT.length]);
     }
     if (lift) for (var cx2 = -5; cx2 <= 5; cx2++) R.rect(dx + cx2, fy - 19, 1, 1, SKIRT[((cx2 + 5 + (spin | 0)) >> 1) % SKIRT.length]);
+    // the gorilla: head and big shoulders, arms going up and down on the beat
+    var gx = x0 + 69, gy = top + 103 + (((t / 0.278) | 0) % 2), up = ((t / 0.556) | 0) % 2;
+    R.rect(gx - 4, gy - 4, 9, 7, "#2B2428"); R.rect(gx - 2, gy - 9, 5, 5, "#2B2428"); R.rect(gx - 1, gy - 7, 3, 2, "#8E8088");
+    R.rect(gx - 6, up ? gy - 12 : gy - 3, 2, up ? 9 : 6, "#2B2428"); R.rect(gx + 5, up ? gy - 3 : gy - 12, 2, up ? 6 : 9, "#2B2428");
   }
   // the bulbs round the sign chase each other
   function tentBulbs(R, x0, top) {
     var t = (R.T * 9) | 0, n = 0, x, y;
     function bulb(px, py) { R.rect(px, py, 1, 1, (n++ + t) % 3 === 0 ? "#FFF6C0" : "#C8963E"); }
-    for (x = x0 + 22; x < x0 + 66; x += 3) bulb(x, top + 40);
-    for (y = top + 43; y < top + 54; y += 3) bulb(x0 + 66, y);
-    for (x = x0 + 65; x > x0 + 21; x -= 3) bulb(x, top + 54);
-    for (y = top + 52; y > top + 41; y -= 3) bulb(x0 + 20, y);
+    for (x = x0 + 30; x < x0 + 94; x += 3) bulb(x, top + 49);
+    for (y = top + 52; y < top + 68; y += 3) bulb(x0 + 94, y);
+    for (x = x0 + 93; x > x0 + 29; x -= 3) bulb(x, top + 68);
+    for (y = top + 66; y > top + 50; y -= 3) bulb(x0 + 29, y);
+    // and a row of bulbs along the valance
+    for (x = x0 + 3; x < x0 + 121; x += 4) R.rect(x, top + 76, 1, 1, ((x >> 2) + t) % 4 === 0 ? "#FFF6C0" : "#E8A040");
   }
   function cycle(cols, speed) { return function (T) { return [1, cols[((T * speed) | 0) % cols.length]]; }; }
 
   WD.PROPS.push({
-    k: "sahraTent", x: 0, y: 532, block: [84, 48], times: SUHOOR, id: "tent",
+    k: "sahraTent", x: 0, y: 532, block: [122, 46], times: SUHOOR, id: "tent",
     under: tentDoor, anim: tentBulbs,
-    sign: { dx: 43, dy: -46, t: "خيمة عم سيد", h: 8, fg: "#FFE08A" },
-    notes: [43, -64, 30], confetti: [43, -80],
+    sign: { dx: OC, dy: -57, t: "خيمة عم سيد", h: 9, fg: "#FFE08A" },
+    notes: [OC, -84, 40], confetti: [OC, -104],
     lights: [
-      [43, -16, [255, 176, 110], 62, { fl: 1, g: 0.45 }],
-      [43, -12, [255, 120, 160], 36, { g: 0.5, dyn: cycle([[255, 80, 130], [80, 160, 255], [255, 210, 80], [90, 255, 150]], 1.2) }],
-      [43, -80, [255, 214, 120], 40, { g: 0.95 }],
-      [12, -58, [232, 80, 63], 18], [73, -58, [79, 151, 232], 18],
-      [43, -46, [255, 226, 150], 30, { g: 0.7, fl: 2 }]
+      [OC, -20, [255, 176, 110], 84, { fl: 1, g: 0.45 }],
+      [OC, -16, [255, 120, 160], 46, { g: 0.5, dyn: cycle([[255, 80, 130], [80, 160, 255], [255, 210, 80], [90, 255, 150]], 1.2) }],
+      [OC, -104, [255, 214, 120], 46, { g: 0.95 }],
+      [24, -90, [255, 190, 120], 22, { g: 0.7 }], [100, -90, [255, 190, 120], 22, { g: 0.7 }],
+      [14, -34, [232, 80, 63], 20], [110, -34, [79, 151, 232], 20],
+      [OC, -58, [255, 226, 150], 38, { g: 0.7, fl: 2 }]
     ]
   });
   // the cotton-candy pole: a stand, and pink bags tied all the way up
@@ -168,30 +206,30 @@
       });
     }, [3, 36, 10, 4, 0.25]);
   };
-  WD.PROPS.push({ k: "candyPole", x: 118, y: 538, block: [6, 3], times: SUHOOR });
-  // bulbs from the tent's lantern pole to the roofs around, and lanterns across the lane
+  WD.PROPS.push({ k: "candyPole", x: 150, y: 540, block: [6, 3], times: SUHOOR });
+  // bulbs from the tent's lantern to the roofs around, and lanterns across the lane
   WD.STRINGS.push(
-    { k: "bulbs", x0: 43, y0: 450, x1: 0, y1: 402, sag: 8, times: SUHOOR },
-    { k: "bulbs", x0: 43, y0: 450, x1: 112, y1: 404, sag: 8, times: SUHOOR },
-    { k: "bulbs", x0: 43, y0: 452, x1: 190, y1: 428, sag: 12, times: SUHOOR },
-    { k: "lanterns", x0: 86, y0: 478, x1: 192, y1: 470, sag: 10, times: SUHOOR }
+    { k: "bulbs", x0: OC, y0: 430, x1: 0, y1: 402, sag: 8, times: SUHOOR },
+    { k: "bulbs", x0: OC, y0: 430, x1: 112, y1: 404, sag: 8, times: SUHOOR },
+    { k: "bulbs", x0: OC, y0: 432, x1: 190, y1: 428, sag: 14, times: SUHOOR },
+    { k: "lanterns", x0: 122, y0: 488, x1: 192, y1: 470, sag: 8, times: SUHOOR }
   );
-  WD.SPOTS.tent = { name: "خيمة عم سيد", stand: [43, 540], mark: [43, 446], tap: [0, 444, 86, 90], times: SUHOOR };
+  WD.SPOTS.tent = { name: "خيمة عم سيد", stand: [OC, 540], mark: [OC, 418], tap: [0, 420, OW, 112], times: SUHOOR };
 
   /* ================= the hara at suhoor ================= */
   WD.EXTRAS.push(
-    { cast: "hamo", name: "حمو", at: [62, 537, 0], times: SUHOOR, say: [
+    { cast: "hamo", name: "حمو", at: [80, 541, 0], times: SUHOOR, say: [
       "«{اتفضل|اتفضلي}! الخيمة نوّرت! جوّه تنورة وأراجوز، وأبويا عامل فول يكفّي الحارة كلها.»",
       "«أبويا قال: اللي يدخل الخيمة ما يخرجش غير شبعان. وأنا مسؤول عن التنفيذ.»",
       "«أنا البوّاب النهارده. ما بدخّلش غير اللي بيضحك… خلاص {ادخل|ادخلي}، {ضحكت|ضحكتي}!»"] },
-    { cast: "ghazl", name: "عم سعيد بتاع غزل البنات", at: [110, 534, 2], times: SUHOOR, say: [
+    { cast: "ghazl", name: "عم سعيد بتاع غزل البنات", at: [138, 532, 2], times: SUHOOR, say: [
       "«غزل البنات! بلون الفانوس وطعم العيد!»",
       "«العيال بياكلوه، والكبار بيقولوا \"ده للعيال\"… وبعدين بياكلوه.»"] },
-    { cast: "k1", name: "زياد", at: [94, 524, 0], dance: true, times: SUHOOR, say: ["«الطبلة دي بتشد رجلي لوحدها!»"] },
-    { cast: "k3", name: "عمر", at: [138, 545, 0], sparkle: true, times: SUHOOR, say: ["«ده شمروخ! بابا ولّعهولي، وقال ما أقربش من القماش.»"] },
-    { cast: "w6", name: "أم سامح", at: [162, 530, 2], times: SUHOOR, say: ["«سلمى صحّتني الساعة اتنين: \"ماما الخيمة! الخيمة!\"… أهو صحينا.»"] },
-    { cast: "k6", name: "سلمى", at: [152, 535, 2], times: SUHOOR, say: ["«أنا لابسة جزمة العيد! ماما قالت النهارده بس.»"] },
-    { cast: "breadboy", name: "شادي صبي الفرن", at: [292, 522, 2], hold: "breadBoard", loop: [[70, 541, 2], [292, 522, 1]], pause: [1.5, 3], speed: 0.62, times: SUHOOR, say: [
+    { cast: "k1", name: "زياد", at: [126, 545, 0], dance: true, times: SUHOOR, say: ["«الطبلة دي بتشد رجلي لوحدها!»"] },
+    { cast: "k3", name: "عمر", at: [170, 547, 0], sparkle: true, times: SUHOOR, say: ["«ده شمروخ! بابا ولّعهولي، وقال ما أقربش من القماش.»"] },
+    { cast: "w6", name: "أم سامح", at: [190, 531, 2], times: SUHOOR, say: ["«سلمى صحّتني الساعة اتنين: \"ماما الخيمة! الخيمة!\"… أهو صحينا.»"] },
+    { cast: "k6", name: "سلمى", at: [180, 537, 2], times: SUHOOR, say: ["«أنا لابسة جزمة العيد! ماما قالت النهارده بس.»"] },
+    { cast: "breadboy", name: "شادي صبي الفرن", at: [292, 522, 2], hold: "breadBoard", loop: [[90, 545, 2], [292, 522, 1]], pause: [1.5, 3], speed: 0.62, times: SUHOOR, say: [
       "«أول خبزة طالعة من الفرن رايحة على خيمة سيد على طول!»",
       "«عم حسن قال: العيش يوصل الخيمة سخن، وإلا ما {ترجعش|ترجعيش}… قصدي ما أرجعش.»"] },
     { cast: "m6", name: "عم رمضان", at: [172, 512, 2], times: SUHOOR, say: ["«قلت أتسحر وأنام… لقيت نفسي واقف قدام الخيمة.»", "«الساعة اتنين ونص والحارة صاحية كأنها الضهر.»"] }
@@ -230,18 +268,28 @@
   before("steps", { when: "suhoor", t: "الجامع منوّر. فاضل ساعة على الفجر، والشيخ بيقرا." });
   before("mosque", { when: "suhoor", t: "الجامع منوّر. فاضل ساعة على الفجر، والشيخ بيقرا." });
   before("square", { when: "suhoor", t: "المائدة فاضية، بس الفوانيس لسه منوّرة. الحارة كلها عند خيمة سيد." });
-  WD.LOOK.tanoura = [{ t: "مدحت بيلف من ربع ساعة ولسه ما وقفش. التنورة تقيلة سبعة كيلو، وكل طبقة لونها غير التانية." }];
+  WD.LOOK.tanoura = [{ t: "مدحت ورأفت بيلفّوا من ربع ساعة ولسه ما وقفوش، واحد يمين وواحد شمال. التنورة تقيلة سبعة كيلو، وكل طبقة لونها غير التانية." }];
+  WD.LOOK.photo = [{ t: "هلال خشب كبير متدهن دهب، ومتعلق فيه فانوس. كل عيلة بتقف قدامه وتتصور، وتبعت الصورة للي مسافر السنة دي." }];
   WD.LOOK.aragoz = [{ t: "الأراجوز! بيضرب الشاويش بالعصاية، والعيال بيموتوا من الضحك. صوته بيطلع من أمانة صغيرة في بُق اللاعب ورا الستارة." }];
   WD.LOOK.drinks = [{ t: "سوبيا بيضا، تمر هندي، عرقسوس، وكركديه. التلج بيخبط في الإزاز." }];
 
   /* ================= the tent, inside ================= */
-  var TW = 232, TH = 214, WALL = 58;
-  var C = 40, S = { t0: null, last: "", cn: 1, abCyc: -1 }; // the show runs on a 40-second loop from when you walk in
+  // 360 x 300, wider and deeper than the screen: you come in at the door at the bottom, walk up between four tables
+  // to the dance floor and the stage. The ful cart and the aragoz down the left, the drinks bar and the photo
+  // crescent down the right. On the stage: two tanoura dancers turning against each other, the band, the singer.
+  // On the floor: the gorilla, dancing his way round. Stand still on the floor and you dance too.
+  // The story can stop the music for the last call before imsak: ["prop", "hush", 1] (episodes/w02.js).
+  var TW = 360, TH = 300, WALL = 64, MID = 180;
+  var FLOOR = [100, 112, 160, 50]; // the dance floor in front of the stage
+  var C = 40, S = { t0: null, last: "", cn: 1, abCyc: -1, gMove: "", danced: 0, flash: -1 }; // the show runs on a 40-second loop from when you walk in
   function phase(T) {
     if (S.t0 == null) return { k: "spin", t: 0 };
     var t = (T - S.t0) % C;
     return t < 14 ? { k: "spin", t: t } : t < 22 ? { k: "lift", t: t - 14 } : t < 34 ? { k: "led", t: t - 22 } : { k: "bow", t: t - 34 };
   }
+  function hushed(R) { return !!(R && R.st && R.st.hush); }
+  function onFloor(x, y) { return x > FLOOR[0] && x < FLOOR[0] + FLOOR[2] && y > FLOOR[1] && y < FLOOR[1] + FLOOR[3]; }
+  function oval(R, cx, cy, rx, ry, col) { for (var dy = -ry; dy <= ry; dy++) { var w = Math.round(rx * Math.sqrt(1 - (dy * dy) / (ry * ry))); R.rect(cx - w, cy + dy, w * 2 + 1, 1, col); } }
 
   // a big hanging lantern, for over everyone's heads
   var bigFanous = sprite(15, 26, function (P) {
@@ -301,16 +349,45 @@
       P.r(3, 19, 30, 2, WOOD[1]); P.r(3, 20, 30, 1, WOOD[3]); // the ledge the puppets lean on
     }, [0, 48, 36, 5, 0.25]);
   };
+  // the photo crescent: a big gold crescent on a wooden stand, bulbs round its edge, a star and a lantern hanging
+  // in its arms. Families stand in front of it and send the picture to whoever is away this Ramadan.
+  PROPS.photoCrescent = function () {
+    return sprite(46, 60, function (P) {
+      var x, y;
+      P.r(7, 44, 2, 14, WOOD[2]); P.r(37, 44, 2, 14, WOOD[2]); P.r(3, 57, 40, 2, WOOD[3]); P.r(3, 57, 40, 1, WOOD[1]);
+      for (y = 0; y < 48; y++) for (x = 0; x < 46; x++) {
+        var ox = (x - 22) / 21, oy = (y - 24) / 23, ix = (x - 31) / 16, iy = (y - 21) / 19, o = ox * ox + oy * oy;
+        if (o <= 1 && ix * ix + iy * iy > 1) P.p(x, y, o > 0.8 ? "#B8862E" : x < 13 ? lt(GOLD, 0.3) : GOLD);
+      }
+      for (var a = 0; a < 40; a++) { // bulbs along the outside of the curve
+        var an = a / 40 * Math.PI * 2, bx = Math.round(22 + 20 * Math.cos(an)), by = Math.round(24 + 22 * Math.sin(an)), ix2 = (bx - 31) / 16, iy2 = (by - 21) / 19;
+        if (ix2 * ix2 + iy2 * iy2 > 1.15 && a % 2 === 0) P.p(bx, by, "#FFF6C0");
+      }
+      P.r(33, 2, 1, 14, BRASS[2]); A.fanousBig(P, 30, 16, GLASS[1]); // the lantern on its string
+      P.map(36, 28, ["..y..", ".yyy.", "yyyyy", ".yyy.", ".y.y."], { y: "#FFE08A" });
+      P.r(8, 46, 30, 9, GOLD); P.r(9, 47, 28, 7, "#1F4A3A"); // the plate (the words are drawn by js/map.js)
+    }, [2, 56, 42, 4, 0.25]);
+  };
+  // a mic, and a phone for pictures
+  WD.ITEMS = Object.assign(WD.ITEMS || {}, {
+    mic: sprite(4, 9, function (P) { P.el(0, 0, 4, 4, "#3A3640"); P.p(1, 1, "#8A8590"); P.r(1, 4, 2, 5, "#1F1A24"); }),
+    phone: sprite(4, 6, function (P) { P.r(0, 0, 4, 6, "#1F1A24"); P.r(1, 1, 2, 4, "#7AC8F0"); }),
+    // the plate of ful Sayed keeps for Zeinhom every night: oil, cumin, parsley
+    fulPlate: sprite(11, 6, function (P) { P.el(0, 1, 11, 5, "#F4EFE4"); P.el(2, 1, 7, 3, "#8A4E26"); P.p(4, 2, "#E8B040"); P.p(6, 1, "#6EBE58"); P.p(5, 3, "#C87A3A"); P.r(1, 5, 9, 1, "#C8C0B4"); })
+  });
 
-  /* ---- the dancer, drawn by hand every frame, the size of everyone else (about 36 px with his cap) ---- */
-  var SKIN_D = "#C89070", SHIRT = "#F4EFE6", CAPC = "#8A2A34";
-  function drawDancer(R, x, y) {
-    var ph = phase(R.T), t = ph.t, k = ph.k, pal = k === "led" ? NEON : SKIRT, r, dx;
-    var speed = k === "bow" ? Math.max(0, 9 - t * 4) : k === "led" ? 11 : k === "lift" ? 10 : 8;
-    var dt = S.lastT == null ? 0 : Math.min(0.1, R.T - S.lastT); S.lastT = R.T;
-    S.spin = (S.spin || 0) + speed * dt;
-    var spin = S.spin, flare = k === "bow" ? Math.max(0.45, 1 - t * 0.4) : 1, bob = k === "bow" ? 0 : Math.round(Math.sin(R.T * 5) * 0.5);
-    var bend = k === "bow" && t > 1.2 && t < 5 ? 2 : 0, wy = y - 15 + bob; // the waist
+  /* ---- the tanoura dancers, drawn by hand every frame, the size of everyone else (about 36 px with the cap).
+         Two of them: Medhat and Raafat, his brother's son, turning against each other ---- */
+  var SKIN_D = "#C89070", SHIRT = "#F4EFE6";
+  function drawDancer(R, x, y, a) {
+    var st = a || S, mir = a && a.cid === "raafat" ? -1 : 1, capc = mir < 0 ? "#2F6A52" : "#8A2A34", capl = mir < 0 ? "#3F8A6A" : "#B5473B";
+    var ph = phase(R.T), t = ph.t, k = ph.k, still = hushed(R), pal = k === "led" && !still ? NEON : SKIRT, r, dx;
+    var speed = still ? 0 : k === "bow" ? Math.max(0, 9 - t * 4) : k === "led" ? 11 : k === "lift" ? 10 : 8;
+    var dt = st.lastT == null ? 0 : Math.min(0.1, R.T - st.lastT); st.lastT = R.T;
+    st.spin = (st.spin || (mir < 0 ? 3 : 0)) + speed * dt * mir;
+    var spin = st.spin, flare = still ? 0.45 : k === "bow" ? Math.max(0.45, 1 - t * 0.4) : 1, bob = still || k === "bow" ? 0 : Math.round(Math.sin(R.T * 5 + (mir < 0 ? 1.5 : 0)) * 0.5);
+    var bend = !still && k === "bow" && t > 1.2 && t < 5 ? 2 : 0, wy = y - 15 + bob; // the waist
+    if (still) k = "rest";
     // light on the stage boards around him; in the dark it takes the colour of the skirt
     R.alpha(k === "led" ? 0.5 : 0.22); R.rect(x - 15, y - 1, 30, 3, k === "led" ? NEON[((R.T * 4) | 0) % 6] : "#FFE6A0"); R.rect(x - 11, y + 2, 22, 1, k === "led" ? NEON[((R.T * 4 + 2) | 0) % 6] : "#FFE6A0"); R.alpha(1);
     // the skirt: a bell from the waist to a round hem (seen from above, so the hem dips in the middle),
@@ -323,8 +400,8 @@
       for (dx = -hw; dx <= hw; dx++) {
         var u = dx / (hw + 0.5), dip = r >= H - 1 ? Math.round(2.5 * (1 - u * u)) : 0;
         if (r > H - 1 + dip) continue;
-        var a = Math.asin(Math.max(-1, Math.min(1, u))), band = Math.floor(a * 2.6 + spin);
-        var col = pal[((band % 6) + 6) % 6];
+        var an = Math.asin(Math.max(-1, Math.min(1, u))), band = Math.floor(an * 2.6 + spin);
+        var col = pal[((band % 6) + 6 + (mir < 0 ? 3 : 0)) % 6];
         if (u < -0.6) col = lt(col, 0.22); else if (u > 0.55) col = dk(col, 0.25);
         if (r === 4 || r === 9 || r === H - 1 + dip) col = k === "led" && ((dx + ((R.T * 18) | 0)) % 3 === 0) ? "#FFFFFF" : GOLD;
         R.rect(x + dx, wy + r, 1, 1, col);
@@ -334,12 +411,13 @@
     // his body: a white shirt with a sash, his face with eyes shut, the tall felt cap
     var by = wy + bend;
     R.rect(x - 3, by - 8, 7, 8, SHIRT); R.rect(x + 3, by - 8, 1, 8, "#D8D0C4"); R.rect(x - 3, by - 8, 1, 8, "#FFFFFF");
-    R.rect(x - 3, by - 2, 7, 2, CAPC); R.rect(x - 3, by - 2, 7, 1, "#B5473B");
+    R.rect(x - 3, by - 2, 7, 2, capc); R.rect(x - 3, by - 2, 7, 1, capl);
     R.rect(x - 1, by - 9, 3, 1, SKIN_D);
     R.rect(x - 3, by - 15, 6, 6, SKIN_D); R.rect(x + 2, by - 15, 1, 6, "#AE734C");
     R.rect(x - 2, by - 12, 2, 1, "#3A2A30"); R.rect(x + 1, by - 12, 1, 1, "#3A2A30"); R.rect(x - 1, by - 10, 2, 1, "#8A4A4A");
-    R.rect(x - 3, by - 22, 6, 7, CAPC); R.rect(x - 2, by - 23, 4, 1, CAPC); R.rect(x - 3, by - 22, 1, 7, "#B5473B"); R.rect(x - 3, by - 16, 6, 1, "#5A1A24");
-    // arms: right palm up to the sky, left palm down to the earth; both up when the skirt goes over his head; on his chest for the bow
+    R.rect(x - 3, by - 22, 6, 7, capc); R.rect(x - 2, by - 23, 4, 1, capc); R.rect(x - 3, by - 22, 1, 7, capl); R.rect(x - 3, by - 16, 6, 1, "#5A1A24");
+    // arms: one palm up to the sky, one palm down to the earth (mirrored for Raafat); both up when the skirt goes
+    // over his head; on his chest for the bow, and down by his sides while the music is stopped
     if (k === "lift") {
       var lift = Math.min(1, t / 1.2) * (t > 6.5 ? Math.max(0, 1 - (t - 6.5) / 1.5) : 1), dy = Math.round(by - 27 - lift * 6);
       R.rect(x - 5, dy + 3, 2, by - 6 - dy - 3, SHIRT); R.rect(x + 4, dy + 3, 2, by - 6 - dy - 3, SHIRT);
@@ -350,31 +428,95 @@
       }
     } else if (k === "bow") {
       R.rect(x - 4, by - 7, 2, 4, SHIRT); R.rect(x + 3, by - 7, 2, 4, SHIRT); R.rect(x - 2, by - 5, 5, 2, SKIN_D);
+    } else if (k === "rest") {
+      R.rect(x - 5, by - 7, 2, 6, SHIRT); R.rect(x + 4, by - 7, 2, 6, SHIRT); R.rect(x - 5, by - 1, 2, 2, SKIN_D); R.rect(x + 4, by - 1, 2, 2, SKIN_D);
     } else {
-      var sw = Math.round(Math.sin(R.T * 2.5));
-      R.rect(x + 4, by - 13 + sw, 2, 6, SHIRT); R.rect(x + 5, by - 16 + sw, 2, 3, SKIN_D); // right hand up
-      R.rect(x - 5, by - 7, 2, 4, SHIRT); R.rect(x - 7, by - 4, 3, 2, SKIN_D); // left hand down
+      var sw = Math.round(Math.sin(R.T * 2.5)), up = mir > 0 ? 4 : -6, dn = mir > 0 ? -5 : 4;
+      R.rect(x + up, by - 13 + sw, 2, 6, SHIRT); R.rect(x + up + mir, by - 16 + sw, 2, 3, SKIN_D); // a hand up
+      R.rect(x + dn, by - 7, 2, 4, SHIRT); R.rect(x + dn - (mir > 0 ? 2 : -1), by - 4, 3, 2, SKIN_D); // a hand down
     }
   }
-  /* ---- the band's instruments, on the beat (an eighth is 0.278 s, like js/audio.js) ---- */
+
+  /* ---- the gorilla: a man from the hara in a gorilla suit (nobody knows who), with a red bow tie. He dances his
+         way round the floor: a shuffle, beating his chest, raising the roof, turning round; he waddles on his
+         knuckles from one place to the next, and claps when the tanoura bows ---- */
+  var FUR = "#2B2428", FUR2 = "#3E3539", FURD = "#1A1518", CHEST = "#5C5258", FACE = "#8E8088", FACED = "#6E626A";
+  var GMOVES = ["shuffle", "chest", "roof", "shuffle", "spin", "chest", "roof"];
+  function gorillaMove(R, a) {
+    if (hushed(R)) return "still";
+    if (a && a.moving) return "walk";
+    if (phase(R.T).k === "bow") return "clap";
+    return GMOVES[Math.floor(R.T / 3.3) % GMOVES.length];
+  }
+  function drawGorilla(R, x, y, a) {
+    var E = 0.278, T = R.T, beat = Math.floor(T / E), on = beat % 2, mv = gorillaMove(R, a);
+    x = Math.round(x); y = Math.round(y);
+    var sx = mv === "shuffle" ? (((T / (E * 2)) | 0) % 2 ? 1 : -1) : 0, bob = mv === "still" ? 0 : mv === "walk" ? (a.frame % 2 ? -1 : 0) : on ? -1 : 0;
+    var back = mv === "spin" && (((T / (E * 2)) | 0) % 4 === 2), side = mv === "spin" && !back && (((T / (E * 2)) | 0) % 2 === 1);
+    var bx = x + sx, by = y + bob;
+    // shadow
+    R.alpha(0.25); oval(R, x, y, 9, 2, "#000"); R.alpha(1);
+    // legs, short and bowed, one lifted on the off beat while he shuffles
+    var lL = mv === "shuffle" && on ? 2 : mv === "walk" && a.frame === 1 ? 1 : 0, lR = mv === "shuffle" && !on ? 2 : mv === "walk" && a.frame === 3 ? 1 : 0;
+    R.rect(bx - 6, by - 9 - lL, 5, 8, FUR); R.rect(bx + 1, by - 9 - lR, 5, 8, FUR);
+    R.rect(bx - 7, by - 2 - lL, 6, 2, FURD); R.rect(bx + 1, by - 2 - lR, 6, 2, FURD);
+    // the body: big hunched shoulders, a grey chest
+    R.rect(bx - 7, by - 22, 14, 14, FUR); R.rect(bx - 10, by - 26, 20, 6, FUR); R.rect(bx - 9, by - 27, 18, 1, FUR2);
+    R.rect(bx - 7, by - 22, 1, 13, FUR2); R.rect(bx + 6, by - 22, 1, 13, FURD);
+    if (!back) { R.rect(bx - 4, by - 21, 8, 10, CHEST); R.rect(bx - 3, by - 22, 6, 1, CHEST); R.rect(bx - 1, by - 17, 2, 1, FACED); }
+    // the head
+    var hx = bx + (side ? 2 : 0), hy = by - 36;
+    R.rect(hx - 5, hy, 10, 10, FUR); R.rect(hx - 4, hy - 1, 8, 1, FUR); R.rect(hx - 5, hy, 10, 1, FUR2);
+    if (!back) {
+      R.rect(hx - 4, hy + 3, 8, 1, FURD); // the brow
+      R.rect(hx - 4, hy + 4, 8, 6, FACE); R.rect(hx - 4, hy + 9, 8, 1, FACED);
+      R.rect(hx - 3, hy + 4, 2, 2, "#F4F0E8"); R.rect(hx + 1, hy + 4, 2, 2, "#F4F0E8"); // round costume eyes
+      R.rect(hx - 2, hy + 5, 1, 1, FURD); R.rect(hx + 1, hy + 5, 1, 1, FURD);
+      R.rect(hx - 1, hy + 6, 1, 1, FACED); R.rect(hx + 1, hy + 6, 1, 1, FACED); // nostrils
+      if (mv === "chest" && on) { R.rect(hx - 2, hy + 7, 5, 2, "#3A1A20"); R.rect(hx - 2, hy + 7, 5, 1, "#F4F0E8"); } // a roar
+      else R.rect(hx - 2, hy + 8, 4, 1, "#3A1A20");
+      R.rect(bx - 3, by - 26, 2, 2, "#D8303A"); R.rect(bx + 1, by - 26, 2, 2, "#D8303A"); R.rect(bx - 1, by - 25, 2, 1, "#A82028"); // the bow tie
+    }
+    // the arms: long, with big dark hands
+    function arm(side2, hxp, hyp) { // from the shoulder to the hand, a thick line
+      var sx2 = bx + side2 * 9, sy2 = by - 24, n = 6;
+      for (var i = 0; i <= n; i++) { var px = Math.round(sx2 + (hxp - sx2) * i / n), py = Math.round(sy2 + (hyp - sy2) * i / n); R.rect(px - 1, py - 1, 3, 3, FUR); }
+      R.rect(hxp - 2, hyp - 1, 4, 3, FURD);
+    }
+    var sw = on ? 1 : -1;
+    if (mv === "chest") { arm(-1, bx - (on ? 3 : 7), by - (on ? 19 : 22)); arm(1, bx + (on ? 7 : 3), by - (on ? 22 : 19)); }
+    else if (mv === "roof") { arm(-1, bx - 8, by - 40 - (on ? 2 : 0)); arm(1, bx + 8, by - 40 - (on ? 2 : 0)); }
+    else if (mv === "clap") { var c = Math.floor(T / 0.2) % 2; arm(-1, bx - (c ? 1 : 4), by - 22); arm(1, bx + (c ? 1 : 4), by - 22); }
+    else if (mv === "walk") { arm(-1, bx - 11, by - 4 + (a.frame === 1 ? -2 : 0)); arm(1, bx + 11, by - 4 + (a.frame === 3 ? -2 : 0)); }
+    else if (mv === "still") { arm(-1, bx - 11, by - 8); arm(1, bx + 11, by - 8); }
+    else if (mv === "spin") { arm(-1, bx - 14, by - 26); arm(1, bx + 14, by - 26); }
+    else { arm(-1, bx - 12, by - 18 + sw * 4); arm(1, bx + 12, by - 18 - sw * 4); } // the shuffle: arms swinging out, one up, one down
+  }
+
+  /* ---- the band's instruments, on the beat (an eighth is 0.278 s, like js/audio.js); still while the music stops ---- */
+  var BAND = { tabla: [116, 84], riq: [132, 82], zamr: [246, 82], singer: [MID, 78] };
   function drawBand(R) {
-    var E = 0.278, step = Math.floor(R.T / E) % 8, hit = (R.T % E) < 0.1, beat = [1, 1, 0, 1, 1, 0, 1, 0][step];
+    var E = 0.278, still = hushed(R), step = Math.floor(R.T / E) % 8, hit = !still && (R.T % E) < 0.1, beat = still ? 0 : [1, 1, 0, 1, 1, 0, 1, 0][step];
     // the tabla (darbuka) across the drummer's lap: a skin head facing out, a tapering brass body, his hand coming down
-    var tx = 87, ty = 72;
+    var tx = BAND.tabla[0] + 1, ty = BAND.tabla[1];
     R.rect(tx - 3, ty - 8, 7, 3, "#C8963E"); R.rect(tx - 3, ty - 8, 7, 1, "#F2C76C"); R.rect(tx - 5, ty - 7, 2, 1, "#8A6224");
     R.rect(tx + 4, ty - 10, 3, 7, "#8A6224"); R.rect(tx + 5, ty - 10, 2, 7, "#F4EFE4"); R.rect(tx + 5, ty - 9, 1, 1, "#FFFFFF");
     R.rect(tx - 1, ty - 7, 1, 1, "#E8F2F4"); R.rect(tx + 1, ty - 7, 1, 1, "#E8F2F4");
     R.rect(tx + 6, ty - 13 + (beat && hit ? 3 : 0), 2, 2, "#8A5838");
     // the riq held up beside his face on a raised arm, shaking: a wooden ring, a skin, brass jingles
-    var rx = 108 + (hit ? 1 : 0), ry = 49;
-    R.rect(103, 57, 2, 3, "#5E7A9A"); R.rect(104, 55, 2, 2, "#C68862");
+    var px = BAND.riq[0], py = BAND.riq[1], rx = px + 8 + (hit ? 1 : 0), ry = py - 21;
+    R.rect(px + 3, py - 13, 2, 3, "#5E7A9A"); R.rect(px + 4, py - 15, 2, 2, "#C68862");
     R.rect(rx - 2, ry, 5, 1, "#8A6224"); R.rect(rx - 2, ry + 6, 5, 1, "#8A6224"); R.rect(rx - 3, ry + 1, 1, 5, "#8A6224"); R.rect(rx + 3, ry + 1, 1, 5, "#8A6224");
     R.rect(rx - 2, ry + 1, 5, 5, "#F2E2BE"); R.rect(rx - 1, ry + 2, 2, 1, "#FFF8E4");
     R.rect(rx - 3, ry + 3, 1, 1, "#FFE08A"); R.rect(rx + 3, ry + 2, 1, 1, "#FFE08A"); R.rect(rx, ry - 1, 1, 1, "#FFE08A"); R.rect(rx, ry + 7, 1, 1, "#FFE08A");
     // the mizmar from the piper's mouth, its bell bobbing with the tune
-    var mx = 145, my = 51, bb = Math.round(Math.sin(R.T * 4));
+    var mx = BAND.zamr[0] - 1, my = BAND.zamr[1] - 19, bb = still ? 0 : Math.round(Math.sin(R.T * 4));
     for (var i = 0; i < 7; i++) R.rect(mx - 1 - i, my + i + (i > 4 ? bb : 0), 1, 1, "#8A5A2A");
     R.rect(mx - 10, my + 6 + bb, 3, 2, "#C8963E"); R.rect(mx - 10, my + 6 + bb, 3, 1, "#F2C76C");
+    // the singer's mic on its stand, in front of his mouth
+    var gx = BAND.singer[0] + 4, gy = BAND.singer[1];
+    R.rect(gx, gy - 20, 1, 20, "#3A3640"); R.rect(gx - 2, gy - 1, 5, 1, "#2A2630");
+    if (!(R.st && R.st.micOff)) { R.rect(gx - 3, gy - 24, 3, 3, "#3A3640"); R.rect(gx - 2, gy - 23, 1, 1, "#8A8590"); R.rect(gx - 1, gy - 21, 2, 1, "#3A3640"); }
   }
   /* ---- the puppets in the booth window: the aragoz and the policeman (5.2 s loop, the whack at 3 s) ---- */
   function drawPuppets(R, x0, top) {
@@ -397,20 +539,41 @@
       else R.rect(arx + 5, ary - 4, 1, 6, "#8A5A2A");
     }
   }
-  function dimmed(T) { return [phase(T).k === "led" ? 0.35 : 1, null]; } // the house lights, low while the skirt glows
+  // the photo crescent: every few seconds the phone flashes
+  function drawPhoto(R, x0, top) {
+    var t = R.T % 4.6;
+    if (t < 0.12) { R.alpha(0.55 * (1 - t / 0.12)); R.rect(x0 - 2, top - 2, 50, 74, "#FFFFFF"); R.alpha(1); }
+  }
+  // two pools of light sweep the dance floor (neon while the skirts glow); one white light on the stage when it stops
+  function drawSpots(R) {
+    if (hushed(R)) { R.alpha(0.2); oval(R, MID, 96, 26, 8, "#FFF0C8"); R.alpha(1); return; }
+    var k = phase(R.T).k;
+    for (var i = 0; i < 2; i++) {
+      var an = R.T * (0.55 + i * 0.17) + i * 2.4, cx = MID + Math.sin(an) * 66, cy = 136 + Math.cos(an * 1.3) * 16;
+      R.alpha(k === "led" ? 0.32 : 0.16); oval(R, cx, cy, 22, 8, k === "led" ? NEON[((R.T * 2 + i * 3) | 0) % 6] : ["#FFE6A0", "#FFB8D8"][i]); R.alpha(1);
+    }
+  }
+  function dimmed(T) { return [phase(T).k === "led" ? 0.35 : 1, null]; } // the house lights, low while the skirts glow
   // each moment of the show sets the crowd off
   function audience(api) { return api.actors().filter(function (a) { return a.react; }); }
   function some(list, n) { return list.slice().sort(function () { return Math.random() - 0.5; }).slice(0, n); }
   function onPhase(k, api) {
     var crowd = audience(api);
-    if (k === "lift") { some(crowd, 2).forEach(function (a) { api.say(a, "«الله!»", 1.6); }); some(crowd, 3).forEach(function (a) { api.jump(a); }); }
-    if (k === "led") { some(crowd, 1).forEach(function (a) { api.say(a, "«ياااه! نوّر!»", 1.8); }); some(crowd, 5).forEach(function (a) { api.emote(a, "!"); }); }
+    if (k === "lift") { some(crowd, 2).forEach(function (a) { api.say(a, "«الله!»", 1.6); }); some(crowd, 4).forEach(function (a) { api.jump(a); }); }
+    if (k === "led") { some(crowd, 1).forEach(function (a) { api.say(a, "«ياااه! نوّروا!»", 1.8); }); some(crowd, 6).forEach(function (a) { api.emote(a, "!"); }); }
     if (k === "bow") {
-      api.burst("confetti", 116, 44, 18); api.burst("confetti", 100, 50, 10); api.burst("confetti", 132, 50, 10);
-      if (api.dist(116, 100) < 140) api.sfx("clap", 1.3);
+      api.burst("confetti", MID, 60, 22); api.burst("confetti", 150, 70, 12); api.burst("confetti", 210, 70, 12);
+      if (api.dist(MID, 130) < 170) api.sfx("clap", 1.3);
       some(crowd, 2).forEach(function (a, i) { api.say(a, i ? "«يا سلام!»" : "«الله! تاني!»", 2); });
-      some(crowd, 6).forEach(function (a) { api.emote(a, "♥"); api.jump(a); });
+      some(crowd, 8).forEach(function (a) { api.emote(a, "♥"); api.jump(a); });
     }
+  }
+  function onGorilla(mv, api) {
+    var g = api.by("gorilla"); if (!g) return;
+    var near = api.actors().filter(function (a) { return a !== g && a.react && Math.hypot(a.x - g.x, a.y - g.y) < 46; });
+    if (mv === "chest") { some(near, 3).forEach(function (a) { api.emote(a, "!"); api.jump(a); }); if (near.length && Math.random() < 0.6) api.say(some(near, 1)[0], ["«الغوريلا!»", "«هيهجم! هيهجم!»", "«ده بيرقص أحسن من أبويا!»"][(Math.random() * 3) | 0], 1.6); }
+    if (mv === "roof") some(near, 4).forEach(function (a) { api.jump(a); api.emote(a, "♪"); });
+    if (mv === "spin" && near.length && Math.random() < 0.5) api.say(some(near, 1)[0], "«لف! لف!»", 1.4);
   }
 
   function makeTent() {
@@ -418,161 +581,216 @@
     var s = K.shell(TW, TH, WALL, {
       cap: "#7A2430", seed: 9,
       floor: function (P, R) {
-        P.r(0, WALL, TW, TH - WALL, "#C9A46A"); P.dots(0, WALL, TW, TH - WALL, ["#B8935A", "#D9B47A"], 500, R);
-        // kilims: a long one in front of the stage, two under the tables
+        P.r(0, WALL, TW, TH - WALL, "#C9A46A"); P.dots(0, WALL, TW, TH - WALL, ["#B8935A", "#D9B47A"], 900, R);
+        // kilims: a long one for the dance floor, two under the tables
         function kilim(x, y, w, h, a, b) {
           P.r(x, y, w, h, a); P.r(x, y, w, 2, GOLD); P.r(x, y + h - 2, w, 2, GOLD);
           for (var i = x + 3; i < x + w - 6; i += 9) for (var j = y + 4; j < y + h - 6; j += 8) { P.r(i + 2, j, 1, 5, b); P.r(i + 1, j + 1, 3, 3, b); P.r(i, j + 2, 5, 1, b); P.p(i + 2, j + 2, GOLD); }
           for (var f = x; f < x + w; f += 2) { P.p(f, y - 1, CREAM); P.p(f, y + h, CREAM); }
         }
-        kilim(70, 94, 92, 36, "#9A2430", NAVY);
-        kilim(26, 140, 96, 50, NAVY, "#C8443A");
-        kilim(128, 140, 92, 50, "#2F6A52", GOLD);
-        P.r(104, 190, 24, 18, "#B8935A"); for (var m = 104; m < 128; m += 3) P.r(m, 190, 1, 18, "#A88450"); // a straw mat in from the door
-        // the stage: boards seen from above, a carpet, a khayamiya skirt and gold fringe down its front
-        P.r(74, WALL, 84, 28, "#9C6542"); for (var b = WALL + 3; b < WALL + 28; b += 4) P.r(74, b, 84, 1, "#7A4A31");
-        P.r(82, WALL + 2, 68, 22, "#8A1E2C"); P.r(84, WALL + 4, 64, 18, "#A8283A"); P.r(84, WALL + 4, 64, 1, GOLD); P.r(84, WALL + 21, 64, 1, GOLD);
-        for (var o = 0; o < 8; o++) { var hw = 8 - Math.abs(o - 4) * 2; P.r(116 - hw, WALL + 9 + o, hw * 2, 1, GOLD); }
-        for (var q = 0; q < 6; q++) { var hw3 = 5 - Math.abs(q - 3) * 2; if (hw3 > 0) P.r(116 - hw3, WALL + 10 + q, hw3 * 2, 1, "#8A1E2C"); }
-        for (var pn = 0; pn < 6; pn++) panelArt(P, 74 + pn * 14, WALL + 28, 14, 7, pn % 2 ? NAVY : RED, null);
-        for (var fr = 74; fr < 158; fr += 2) P.p(fr, WALL + 35, GOLD);
-        P.r(74, WALL + 36, 84, 2, "rgba(40,20,40,0.3)");
+        kilim(FLOOR[0], FLOOR[1] + 2, FLOOR[2], FLOOR[3] - 2, "#9A2430", NAVY);
+        kilim(26, 178, 138, 50, NAVY, "#C8443A");
+        kilim(196, 178, 138, 50, "#2F6A52", GOLD);
+        P.r(168, 236, 24, TH - 236, "#B8935A"); for (var m = 168; m < 192; m += 3) P.r(m, 236, 1, TH - 236, "#A88450"); // a straw mat in from the door
+        // the stage: boards seen from above, a carpet with a star, a khayamiya skirt and gold fringe down its front
+        P.r(100, WALL, 160, 36, "#9C6542"); for (var b = WALL + 3; b < WALL + 36; b += 4) P.r(100, b, 160, 1, "#7A4A31");
+        P.r(108, WALL + 2, 144, 30, "#8A1E2C"); P.r(110, WALL + 4, 140, 26, "#A8283A"); P.r(110, WALL + 4, 140, 1, GOLD); P.r(110, WALL + 29, 140, 1, GOLD);
+        for (var o = 0; o < 10; o++) { var hw = 10 - Math.abs(o - 5) * 2; P.r(MID - hw, WALL + 11 + o, hw * 2, 1, GOLD); }
+        for (var q = 0; q < 8; q++) { var hw3 = 6 - Math.abs(q - 4) * 2; if (hw3 > 0) P.r(MID - hw3, WALL + 12 + q, hw3 * 2, 1, "#8A1E2C"); }
+        for (var pn = 0; pn < 10; pn++) panelArt(P, 100 + pn * 16, WALL + 36, 16, 8, pn % 2 ? NAVY : RED, null);
+        for (var fr = 100; fr < 260; fr += 2) P.p(fr, WALL + 44, GOLD);
+        P.r(100, WALL + 45, 160, 2, "rgba(40,20,40,0.3)");
       },
       wall: function (P, R) {
-        for (var i = 0; i < 15; i++) panelArt(P, i * 16, 14, 16, WALL - 14, i % 2 ? NAVY : RED, R);
+        for (var i = 0; i < 23; i++) panelArt(P, i * 16, 14, 16, WALL - 14, i % 2 ? NAVY : RED, R);
         P.r(0, 6, TW, 8, CREAM); P.r(0, 6, TW, 1, GOLD); P.r(0, 13, TW, 1, GOLD);
         for (var x = 2; x < TW; x += 6) { P.p(x, 9, RED); P.p(x + 1, 10, GREEN); P.p(x + 3, 9, RED); }
-        // behind the stage: a navy backdrop with a gold crescent and star, and curtains of fairy lights either side
-        P.r(92, 14, 48, WALL - 14, "#1A2450"); P.r(92, 14, 48, 1, GOLD); P.r(92, 14, 1, WALL - 14, GOLD); P.r(139, 14, 1, WALL - 14, GOLD);
-        P.el(104, 18, 22, 22, GOLD); P.el(110, 17, 20, 20, "#1A2450");
-        P.map(124, 22, ["..y..", ".yyy.", "yyyyy", ".yyy.", ".y.y."], { y: GOLD });
-        P.dots(93, 15, 46, WALL - 16, ["#FFF6C0", "#C9CDF0"], 30, R);
-        for (var c = 0; c < 7; c++) { P.r(76 + c * 2, 14, 1, WALL - 14, "#3A2A3A"); P.r(142 + c * 2, 14, 1, WALL - 14, "#3A2A3A"); }
+        // behind the stage: a navy backdrop with a big gold crescent and star, and curtains of fairy lights either side
+        P.r(136, 14, 88, WALL - 14, "#1A2450"); P.r(136, 14, 88, 1, GOLD); P.r(136, 14, 1, WALL - 14, GOLD); P.r(223, 14, 1, WALL - 14, GOLD);
+        P.el(158, 18, 32, 32, GOLD); P.el(166, 16, 29, 29, "#1A2450");
+        P.map(194, 24, ["...y...", "..yyy..", "yyyyyyy", ".yyyyy.", "..yyy..", ".yy.yy.", "y.....y"], { y: GOLD });
+        P.dots(137, 15, 86, WALL - 16, ["#FFF6C0", "#C9CDF0"], 60, R);
+        for (var c = 0; c < 9; c++) { P.r(108 + c * 3, 14, 1, WALL - 14, "#3A2A3A"); P.r(227 + c * 3, 14, 1, WALL - 14, "#3A2A3A"); }
       }
     });
-    var tables = [[70, 168], [140, 168]];
+    // four low tables, two either side of the way in
+    var tables = [[42, 204], [98, 204], [230, 204], [286, 204]];
     var cushions = [];
     function seats(tx, ty) { var cx = tx + 16; return [[cx - 20, ty - 4, 3], [cx + 20, ty - 4, 2], [cx, ty - 13, 0], [cx, ty + 9, 1]]; }
     tables.forEach(function (t) { seats(t[0], t[1]).forEach(function (st, i) { cushions.push({ k: "cushion", o: { c: [RED, NAVY, GREEN, "#E86AA0"][i] }, x: st[0] - 6, y: st[1] + 1, noblock: true }); }); });
-    [[72, 102], [86, 104], [146, 104], [160, 102]].forEach(function (p, i) { cushions.push({ k: "cushion", o: { c: [GOLD, RED, NAVY, GREEN][i] }, x: p[0] - 6, y: p[1] + 1, noblock: true }); });
+    var ring = [[86, 122], [86, 140], [274, 122], [274, 140]]; // the front row, either side of the dance floor
+    ring.forEach(function (p, i) { cushions.push({ k: "cushion", o: { c: [GOLD, RED, NAVY, GREEN][i] }, x: p[0] - 6, y: p[1] + 1, noblock: true }); });
+    [[14, 286], [28, 288], [44, 286]].forEach(function (p, i) { cushions.push({ k: "cushion", o: { c: [GREEN, GOLD, RED][i] }, x: p[0] - 6, y: p[1] + 1, noblock: true }); });
     var room = {
-      id: "tent", name: "خيمة عم سيد", sub: "تنورة وأراجوز وفول لحد الفجر", W: TW, HGT: TH, ground: s.c, bed: "tentIn", wall: WALL, suhoor: true,
+      id: "tent", name: "خيمة عم سيد", sub: "تنورة وغوريلا وأراجوز… وفول لحد الفجر", W: TW, HGT: TH, ground: s.c, bed: "tentIn", wall: WALL, suhoor: true,
       amb: { suhoor: [212, 168, 150], night: [212, 168, 150] },
       showDim: function (T) { return phase(T).k === "led" ? 0.72 : 0; },
       props: [
-        { k: "fulCart", x: 8, y: 124, block: [50, 30], steam: [11, -38], smoke: [41, -26], light: [42, -37, [255, 214, 150], 46], sign: { dx: 25, dy: -12, t: "فول سيد", h: 5, fg: "#B5473B" } },
-        { k: "drinksBar", x: 178, y: 122, block: [46, 8], look: "drinks", sign: { dx: 24, dy: -33, t: "سوبيا · تمر · عرقسوس", h: 4.2, fg: "#FFE08A" } },
-        { k: "aragozBooth", x: 8, y: 178, block: [34, 6], look: "aragoz", anim: drawPuppets, sign: { dx: 18, dy: -49, t: "الأراجوز", h: 4.4, fg: "#FFE08A" } },
-        { k: "suhoorTabliya", x: tables[0][0], y: tables[0][1], block: [28, 6] },
-        { k: "suhoorTabliya", x: tables[1][0], y: tables[1][1], block: [28, 6] },
-        { k: "bigLantern", x: 206, y: 196, block: [14, 5] }
-      ].concat(cushions),
+        { k: "fulCart", x: 12, y: 152, block: [50, 30], steam: [11, -38], smoke: [41, -26], light: [42, -37, [255, 214, 150], 46], sign: { dx: 25, dy: -12, t: "فول سيد", h: 5, fg: "#B5473B" } },
+        { k: "drinksBar", x: 300, y: 152, block: [46, 8], look: "drinks", sign: { dx: 24, dy: -33, t: "سوبيا · تمر · عرقسوس", h: 4.2, fg: "#FFE08A" } },
+        { k: "aragozBooth", x: 6, y: 268, block: [34, 6], look: "aragoz", anim: drawPuppets, sign: { dx: 18, dy: -49, t: "الأراجوز", h: 4.4, fg: "#FFE08A" } },
+        { k: "photoCrescent", x: 304, y: 276, block: [40, 4], look: "photo", anim: drawPhoto, sign: { dx: 23, dy: -9, t: "رمضان كريم", h: 4.4, fg: "#FFE08A" } },
+        { k: "bigLantern", x: 144, y: 296, block: [14, 5] },
+        { k: "bigLantern", x: 202, y: 296, block: [14, 5] }
+      ].concat(tables.map(function (t) { return { k: "suhoorTabliya", x: t[0], y: t[1], block: [28, 6] }; }), cushions),
       fixtures: [
         { layer: "wall", draw: function (R) {
-          R.text("رمضان كريم", 116, 10, 6, "#9A2430");
-          for (var i = 0; i < 7; i++) for (var j = 0; j < 9; j++) { // the fairy-light curtains twinkle
-            var on = Math.sin(R.T * 3 + i * 1.7 + j * 2.3) > 0.2;
-            R.rect(76 + i * 2, 17 + j * 4 + (i % 2) * 2, 1, 1, on ? "#FFF2B0" : "#7A6A4A");
-            R.rect(142 + i * 2, 17 + j * 4 + ((i + 1) % 2) * 2, 1, 1, Math.sin(R.T * 3.4 + i * 2.1 + j * 1.3) > 0.2 ? "#FFF2B0" : "#7A6A4A");
+          R.text("رمضان كريم", MID, 10, 6, "#9A2430");
+          for (var i = 0; i < 9; i++) for (var j = 0; j < 12; j++) { // the fairy-light curtains twinkle
+            R.rect(108 + i * 3, 17 + j * 4 + (i % 2) * 2, 1, 1, Math.sin(R.T * 3 + i * 1.7 + j * 2.3) > 0.2 ? "#FFF2B0" : "#7A6A4A");
+            R.rect(227 + i * 3, 17 + j * 4 + ((i + 1) % 2) * 2, 1, 1, Math.sin(R.T * 3.4 + i * 2.1 + j * 1.3) > 0.2 ? "#FFF2B0" : "#7A6A4A");
           }
+          drawSpots(R);
         } },
-        { layer: "sort", y: 74, draw: drawBand }
+        { layer: "sort", y: 86, draw: drawBand }
       ],
       over: function (R) {
-        [[44, 64, 0], [188, 64, 1.7]].forEach(function (f) { var sw = Math.round(Math.sin(R.T * 1.1 + f[2]) * 1.2); R.rect(f[0] + 7 + sw, 6, 1, f[1] - 6 - 26, "#5A4030"); R.img(bigFanous, f[0] + sw, f[1] - 26); });
+        [[60, 70, 0], [124, 60, 0.9], [236, 60, 2.2], [300, 70, 1.7]].forEach(function (f) { var sw = Math.round(Math.sin(R.T * 1.1 + f[2]) * 1.2); R.rect(f[0] + 7 + sw, 6, 1, f[1] - 6 - 26, "#5A4030"); R.img(bigFanous, f[0] + sw, f[1] - 26); });
       },
       strings: [
-        { k: "bulbs", x0: 6, y0: 16, x1: TW - 6, y1: 16, sag: 10 },
-        { k: "lanterns", x0: 6, y0: 22, x1: 88, y1: 30, sag: 8 },
-        { k: "lanterns", x0: 144, y0: 30, x1: TW - 6, y1: 22, sag: 8 },
-        { k: "flags", x0: 6, y0: 86, x1: 70, y1: 86, sag: 6 },
-        { k: "flags", x0: 162, y0: 86, x1: TW - 6, y1: 86, sag: 6 }
+        { k: "bulbs", x0: 6, y0: 16, x1: TW - 6, y1: 16, sag: 14 },
+        { k: "lanterns", x0: 6, y0: 22, x1: 130, y1: 32, sag: 8 },
+        { k: "lanterns", x0: 230, y0: 32, x1: TW - 6, y1: 22, sag: 8 },
+        { k: "flags", x0: 6, y0: 100, x1: 96, y1: 100, sag: 6 },
+        { k: "flags", x0: 264, y0: 100, x1: TW - 6, y1: 100, sag: 6 },
+        { k: "bulbs", x0: 6, y0: 170, x1: 160, y1: 170, sag: 8 },
+        { k: "bulbs", x0: 200, y0: 170, x1: TW - 6, y1: 170, sag: 8 }
       ],
-      walk: [[8, 92, TW - 16, TH - 100], [104, TH - 8, 24, 6]],
+      walk: [[8, 112, TW - 16, TH - 120], [168, TH - 8, 24, 6]],
       lights: [
-        { x: 116, y: 130, r: 200, c: [255, 210, 160], when: "always", g: 0.18, dyn: function (T) { return [phase(T).k === "led" ? 0.15 : 1, null]; } },
-        { x: 116, y: 64, r: 66, c: [255, 236, 200], when: "always", g: 0.85, dyn: function (T) { var p = phase(T); return p.k === "led" ? [1.25, A.rgb(NEON[((T * 3) | 0) % 6])] : p.k === "bow" ? [1.1, [255, 200, 220]] : [1, null]; } },
-        { x: 70, y: 80, r: 70, c: [255, 80, 120], when: "always", g: 0.5, dyn: function (T) { return [0.6 + 0.4 * Math.sin(T * 2), [[255, 80, 120], [255, 200, 80], [120, 255, 160]][((T * 0.6) | 0) % 3]]; } },
-        { x: 162, y: 80, r: 70, c: [80, 140, 255], when: "always", g: 0.5, dyn: function (T) { return [0.6 + 0.4 * Math.cos(T * 2), [[80, 140, 255], [200, 100, 255], [80, 230, 255]][((T * 0.6) | 0) % 3]]; } },
-        { x: 26, y: 140, r: 36, c: [255, 190, 120], when: "always", g: 0.7, dyn: dimmed },
-        { x: 200, y: 98, r: 38, c: [255, 224, 180], when: "always", g: 0.6, dyn: dimmed },
-        { x: 51, y: 52, r: 30, c: [255, 120, 90], when: "always", g: 0.9 },
-        { x: 195, y: 52, r: 30, c: [90, 160, 255], when: "always", g: 0.9 },
-        { x: 82, y: 36, r: 26, c: [255, 236, 170], when: "always", g: 0.6, fl: 2 },
-        { x: 148, y: 36, r: 26, c: [255, 236, 170], when: "always", g: 0.6, fl: 2 },
-        { x: 213, y: 170, r: 40, c: [255, 200, 120], when: "always", g: 0.8, dyn: dimmed }
+        { x: MID, y: 190, r: 300, c: [255, 210, 160], when: "always", g: 0.18, dyn: function (T) { return [phase(T).k === "led" ? 0.15 : 1, null]; } },
+        { x: MID, y: 86, r: 96, c: [255, 236, 200], when: "always", g: 0.85, dyn: function (T) { var p = phase(T); return p.k === "led" ? [1.25, A.rgb(NEON[((T * 3) | 0) % 6])] : p.k === "bow" ? [1.1, [255, 200, 220]] : [1, null]; } },
+        { x: 120, y: 100, r: 80, c: [255, 80, 120], when: "always", g: 0.5, dyn: function (T) { return [0.6 + 0.4 * Math.sin(T * 2), [[255, 80, 120], [255, 200, 80], [120, 255, 160]][((T * 0.6) | 0) % 3]]; } },
+        { x: 240, y: 100, r: 80, c: [80, 140, 255], when: "always", g: 0.5, dyn: function (T) { return [0.6 + 0.4 * Math.cos(T * 2), [[80, 140, 255], [200, 100, 255], [80, 230, 255]][((T * 0.6) | 0) % 3]]; } },
+        { x: 34, y: 140, r: 40, c: [255, 190, 120], when: "always", g: 0.7, dyn: dimmed },
+        { x: 324, y: 128, r: 40, c: [255, 224, 180], when: "always", g: 0.6, dyn: dimmed },
+        { x: 60, y: 52, r: 32, c: [255, 120, 90], when: "always", g: 0.9 },
+        { x: 300, y: 52, r: 32, c: [90, 160, 255], when: "always", g: 0.9 },
+        { x: 120, y: 38, r: 30, c: [255, 236, 170], when: "always", g: 0.6, fl: 2 },
+        { x: 240, y: 38, r: 30, c: [255, 236, 170], when: "always", g: 0.6, fl: 2 },
+        { x: 326, y: 246, r: 46, c: [255, 220, 140], when: "always", g: 0.8, dyn: dimmed },
+        { x: 24, y: 232, r: 36, c: [255, 200, 140], when: "always", g: 0.6, dyn: dimmed },
+        { x: 151, y: 272, r: 38, c: [255, 200, 120], when: "always", g: 0.8, dyn: dimmed },
+        { x: 209, y: 272, r: 38, c: [255, 200, 120], when: "always", g: 0.8, dyn: dimmed }
       ],
       wins: [],
       exits: [K.exitAt(TW, TH, "tent")],
-      spawn: { hara: [116, 196, 1] },
+      spawn: { hara: [MID, 286, 1] },
       tick: function (R, dt, api) {
         if (S.t0 == null) S.t0 = R.T;
-        var p = phase(R.T);
-        if (p.k !== S.last) { S.last = p.k; onPhase(p.k, api); }
+        var still = hushed(R), p = phase(R.T), me = api.me();
+        // while the music is stopped, nobody on the floor dances either (they start again with the band)
+        api.actors().forEach(function (a) { if (a.scripted || a === me) return; if (still && a.dance != null) { a.held = a.dance; a.dance = null; } else if (!still && a.held != null) { a.dance = a.held; a.held = null; } });
+        if (p.k !== S.last) { S.last = p.k; if (!still) onPhase(p.k, api); }
+        var g = api.by("gorilla"), mv = g ? gorillaMove(R, g) : "";
+        if (mv !== S.gMove) { S.gMove = mv; if (!still) onGorilla(mv, api); }
         S.cn -= dt;
-        if (S.cn <= 0) { // the music lifts someone now and then
-          S.cn = rnd(0.5, 1.2);
-          if (Math.random() < 0.6) api.note(116 + rnd(-40, 40), 40);
+        if (S.cn <= 0 && !still) { // the music lifts someone now and then
+          S.cn = rnd(0.4, 1);
+          if (Math.random() < 0.7) api.note(MID + rnd(-60, 60), 50);
           var crowd = audience(api);
-          if (crowd.length && Math.random() < 0.5) api.emote(crowd[(Math.random() * crowd.length) | 0], Math.random() < 0.75 ? "♪" : "♥");
+          if (crowd.length && Math.random() < 0.6) api.emote(crowd[(Math.random() * crowd.length) | 0], Math.random() < 0.75 ? "♪" : "♥");
         }
         var cyc = Math.floor(R.T / 5.2); // the aragoz whacks the policeman: the kids in front of the booth fall about
         if (R.T % 5.2 > 3.0 && S.abCyc !== cyc) {
           S.abCyc = cyc;
           ["youssef", "nourah", "hoda"].forEach(function (id) { var a = api.by(id); if (a && Math.random() < 0.8) { api.jump(a); api.emote(a, Math.random() < 0.5 ? "!" : "♥"); } });
-          var d = api.dist(26, 160);
+          var d = api.dist(26, 270);
           if (d < 90) { api.sfx("squeak", 1 - d / 110); if (Math.random() < 0.5) api.sfx("kids", 0.5); }
         }
+        var fc = Math.floor(R.T / 4.6); // the phone at the crescent flashes: the kids hold their pose, then jump
+        if (R.T % 4.6 > 0.2 && S.flash !== fc) {
+          S.flash = fc;
+          ["posey1", "posey2"].forEach(function (id) { var a = api.by(id); if (a) { api.jump(a); if (Math.random() < 0.5) api.emote(a, "♥"); } });
+          if (!api.busy() && Math.random() < 0.3) api.say(api.by("photomom"), Math.random() < 0.5 ? "«تاني! بصّوا هنا… قولوا فول!»" : "«دي هبعتها لخالتكم في السعودية.»", 1.8);
+        }
+        // stand still on the dance floor and you dance too (and the gorilla notices)
+        if (me && !still && !api.busy() && !me.moving && onFloor(me.x, me.y)) {
+          me.dance = (me.dance || 0) + dt;
+          me.danceF = ((me.dance * 4.2) | 0) % 4;
+          me.dir = [0, 2, 0, 3][((me.dance / 1.1) | 0) % 4];
+          if (!S.danced && me.dance > 1.6) {
+            S.danced = 1;
+            if (g && Math.hypot(g.x - me.x, g.y - me.y) < 60) { api.emote(g, "♥"); var kid = audience(api).filter(function (a) { return Math.hypot(a.x - me.x, a.y - me.y) < 70; })[0]; if (kid) api.say(kid, "«الغوريلا بيرقص مع {name}!»", 2); }
+            else { var fan = some(audience(api), 1)[0]; if (fan) api.say(fan, "«يا سلام يا {name}! {كمّل|كمّلي}!»", 2); }
+            some(audience(api), 4).forEach(function (a) { api.emote(a, "♪"); });
+          }
+        } else if (me && me.dance != null && !me.scripted) { me.dance = null; me.danceF = 0; }
       },
       people: function (time, day) {
-        S.t0 = null; S.last = ""; S.spin = 0; S.lastT = null;
+        S.t0 = null; S.last = ""; S.gMove = ""; S.danced = 0; S.flash = -1;
         var out = [
-          // the stage: the dancer in the middle, the band around him
-          { id: "medhat", cast: "tanoura", name: "مدحت راقص التنورة", at: [116, 80, 0], draw: drawDancer, talk: [116, 96], say: [
+          // the stage: two dancers in front, the band and the singer behind them
+          { id: "medhat", cast: "tanoura", name: "مدحت راقص التنورة", at: [154, 98, 0], draw: drawDancer, talk: [154, 116], say: [
             { t: "«التنورة دي تقيلة سبعة كيلو. بلفها من وأنا عندي اتناشر سنة.»" },
             { t: "«الدنيا كلها بتلف حواليا… وأنا الوحيد اللي ثابت.»" }] },
-          { cast: "tablaP", name: "عم سلامة الطبّال", at: [86, 72, 0, "sit"], talk: [88, 96], react: 0, say: ["«الإيقاع ده اسمه مقسوم. {اسأل|اسألي} رجليك، هي فاهماه.»"] },
-          { cast: "riqP", name: "عزت بتاع الرق", at: [100, 70, 0, "sit"], talk: [100, 96], say: ["«الرق لو سكت ثانية، الخيمة كلها تحس إن في حاجة ناقصة.»"] },
-          { cast: "zamarP", name: "عم فرج الزمّار", at: [146, 70, 0, "sit"], talk: [146, 96], say: ["«المزمار ده نفَسه طويل… زي ليالي رمضان.»"] },
+          { id: "raafat", cast: "tanoura", name: "رأفت ابن أخو مدحت", at: [206, 98, 0], draw: drawDancer, talk: [206, 116], say: [
+            { t: "«عمي بيلف يمين، وأنا بلف شمال. كده التنورتين بيتقابلوا في النص.»" },
+            { t: "«أول سنة ألف قدام الحارة كلها… رجلي بتترعش، بس التنورة ما بتعرفش.»" }] },
+          { cast: "tablaP", name: "عم سلامة الطبّال", at: [BAND.tabla[0], BAND.tabla[1], 0, "sit"], talk: [116, 116], react: 0, say: ["«الإيقاع ده اسمه مقسوم. {اسأل|اسألي} رجليك، هي فاهماه.»"] },
+          { cast: "riqP", name: "عزت بتاع الرق", at: [BAND.riq[0], BAND.riq[1], 0, "sit"], talk: [132, 116], say: ["«الرق لو سكت ثانية، الخيمة كلها تحس إن في حاجة ناقصة.»"] },
+          { cast: "zamarP", name: "عم فرج الزمّار", at: [BAND.zamr[0], BAND.zamr[1], 0, "sit"], talk: [246, 116], say: ["«المزمار ده نفَسه طويل… زي ليالي رمضان.»"] },
+          { id: "barakat", cast: "munshid", name: "عم بركات المنشد", at: [BAND.singer[0], BAND.singer[1], 0], talk: [MID, 116], say: [
+            { t: "«وحوي يا وحوي… الليلة دي مش هغنيها لوحدي. الخيمة كلها بتغني معايا.»" },
+            { t: "«الميكروفون ده شاف أفراح الحارة كلها من تلاتين سنة.»" }] },
+          // the dance floor: the gorilla, and whoever can't sit still
+          { id: "gorilla", cast: "gorilla", name: "الغوريلا", at: [MID, 134, 0], draw: drawGorilla, loop: [[140, 128, 0], [218, 126, 0], [204, 150, 0], [150, 150, 0]], pause: [4.5, 7.5], speed: 0.34, say: [
+            { t: "(الغوريلا ما بيتكلمش. خبط على صدره مرتين، وشاور على الأرض قدام المسرح… يعني {ارقص|ارقصي}.)" },
+            { t: "(الغوريلا عمل نفسه بيفكّر، وبعدين هز كتافه: «مش أنا».)" }] },
+          { cast: "tayyar", name: "مصطفى الطيار", at: [120, 124, 0], dance: true, react: 1, say: ["«الليلة دي مفيش أوردرات. الليلة دي رقص!»"] },
+          { cast: "m1", name: "حمادة", at: [244, 124, 0], dance: true, react: 1, say: ["«يا حلاوة! يا حلاوة!»"] },
+          { cast: "abuyasser", name: "أبو ياسر بتاع الكشري", at: [232, 152, 0], dance: true, react: 1, say: ["«قفلت الكشري وجيت. الكشري يستنى… التنورة ما بتستناش.»"] },
+          { cast: "kebabgi", name: "الكبابجي", at: [126, 154, 0], dance: true, react: 1, say: ["«الفحم طافي الليلة. الليلة رقص بس.»"] },
+          { cast: "k11", name: "رودينا", at: [166, 156, 1], react: 1, say: ["«الغوريلا بصّلي! بصّلي أنا!»"] },
+          { cast: "k12", name: "ياسين", at: [194, 158, 1], react: 1, say: ["«أنا عارف مين جوّه الغوريلا… لأ مش عارف.»"] },
+          // the front row, on cushions either side of the floor, watching
+          { cast: "w1", name: "أم أحمد", at: [ring[0][0], ring[0][1], 3, "sit"], react: 1, say: ["«الولدين دول بيلفّوا من نص ساعة، وأنا اللي دايخة مكانهم!»"] },
+          { cast: "w3", name: "أم وليد", at: [ring[1][0], ring[1][1], 3, "sit"], react: 1, say: ["«{استنى|استني} لما يرفعوا التنورة فوق راسهم… هتشوف!»"] },
+          { cast: "m8", name: "أشرف", at: [ring[2][0], ring[2][1], 2, "sit"], react: 1, say: ["«هصوّر الغوريلا وأبعته لأخويا في الكويت. هيموت من الغيظ.»"] },
+          { cast: "w4", name: "أم هاني", at: [ring[3][0], ring[3][1], 2, "sit"], react: 1, say: ["«كل سنة وإنتو طيبين… والخيمة دي كل سنة!»"] },
           // the ful cart: Sayed at his pot, his wife at the ta'meya pan
-          { cast: "sayed", name: "عم سيد", at: [30, 112, 0], serve: "ful", talk: [37, 140], say: [
-            "«{نوّرت|نوّرتي} الخيمة! {اقعد|اقعدي} على أي طبلية، والفول جاي لحد عندك.»",
-            "«فول بالزيت الحار، وبيض بالبسطرمة، وجبنة بالطماطم… وده لسه أول السحور.»",
-            "«سنة كاملة بحوّش للخيمة دي. الحارة تستاهل ليلة زي دي.»"] },
-          { cast: "omhamo", name: "أم حمو", at: [47, 109, 0], serve: "tameya", talk: [60, 134], say: [
+          { id: "sayed", cast: "sayed", name: "عم سيد", at: [34, 140, 0], serve: "ful", talk: [41, 166], say: [
+            { t: "«{نوّرت|نوّرتي} الخيمة! {اقعد|اقعدي} على أي طبلية، والفول جاي لحد عندك.»" },
+            { t: "«الغوريلا؟ ده واحد من الحارة… ومحدش عارف مين. كل سنة بيلبسها، وكل سنة بنخمّن غلط.»" },
+            { t: "«سنة كاملة بحوّش للخيمة دي. الحارة تستاهل ليلة زي دي.»" }] },
+          { cast: "omhamo", name: "أم حمو", at: [51, 137, 0], serve: "tameya", talk: [64, 166], say: [
             "«الطعمية دي بالسمسم والكزبرة. سيد بيقول إنها بتاعته… وأنا اللي بقليها من عشرين سنة.»",
             "«حمو فين؟ قال رايح يقف على الباب… أكيد بياكل طعمية من ورايا.»"] },
-          { cast: "mandour", name: "عم مندور", at: [201, 108, 0], talk: [201, 132], say: [
+          { cast: "mandour", name: "عم مندور", at: [323, 138, 0], talk: [323, 166], say: [
             "«سبت العربية في الساحة وجيت الخيمة… الزباين كلهم هنا!»",
             "«سوبيا ولا تمر هندي ولا عرقسوس؟ {اشرب|اشربي} دلوقتي قبل الإمساك!»",
             "«العرقسوس ده بيروي يوم صيام كامل. ده كلام الجدود مش كلامي.»"] },
-          { cast: "bilya", name: "بلية بتاع الشاي", at: [116, 186, 1], hold: "tea", loop: [[120, 134, 0], [64, 140, 2], [116, 140, 3], [192, 146, 3], [140, 192, 0], [116, 186, 1]], pause: [1, 2.5], speed: 0.55, say: [
+          { cast: "bilya", name: "بلية بتاع الشاي", at: [MID, 282, 1], hold: "tea", loop: [[MID, 180, 0], [120, 186, 2], [62, 176, 3], [MID, 250, 0], [300, 186, 3], [244, 186, 2], [MID, 282, 1]], pause: [1, 2.5], speed: 0.55, say: [
             "«شاي بالنعناع؟ الكوباية بتلف الخيمة كلها وترجعلك سخنة.»",
-            "«أنا ومدحت بنلف نفس اللفات… هو بيتسقف له، وأنا بيتقالي \"فين السكر؟\"»"] },
-          // dancing in front of the stage
-          { cast: "tayyar", name: "مصطفى الطيار", at: [98, 120, 0], dance: true, react: 1, say: ["«الليلة دي مفيش أوردرات. الليلة دي رقص!»"] },
-          { cast: "m1", name: "حمادة", at: [134, 122, 0], dance: true, react: 1, say: ["«يا حلاوة! يا حلاوة!»"] },
-          // the front row, on cushions, watching
-          { cast: "w1", name: "أم أحمد", at: [72, 102, 3, "sit"], react: 1, say: ["«الولد ده بيلف من نص ساعة، وأنا اللي دايخة مكانه!»"] },
-          { cast: "w3", name: "أم وليد", at: [86, 104, 3, "sit"], react: 1, say: ["«{استنى|استني} لما يرفع التنورة فوق راسه… هتشوف!»"] },
-          { cast: "m8", name: "أشرف", at: [146, 104, 2, "sit"], react: 1, say: ["«هصوّره وأبعته لأخويا في الكويت. هيموت من الغيظ.»"] },
-          { cast: "w4", name: "أم هاني", at: [160, 102, 2, "sit"], react: 1, say: ["«كل سنة وإنتو طيبين… والخيمة دي كل سنة!»"] },
+            "«أنا والتنورة بنلف نفس اللفات… هي بيتسقف لها، وأنا بيتقالي \"فين السكر؟\"»"] },
+          // the photo crescent: a mother with her phone up, her two in front of the crescent
+          { id: "photomom", cast: "w8", name: "أم جودي", at: [326, 293, 1], hold: "phone", say: [{ t: "«أبوهم شغال في السعودية… كل ليلة خيمة بنتصور هنا ونبعتله. يشوف الحارة وهي منوّرة.»" }] },
+          { id: "posey1", cast: "k9", name: "جودي", at: [318, 283, 0], say: [{ t: "«أنا بعمل وش فانوس! شايف؟»" }] },
+          { id: "posey2", cast: "k10", name: "زين", at: [334, 283, 0], say: [{ t: "«ماما صوّرت تلاتين صورة… وأنا مغمّض في كلهم.»" }] },
           // the puppet booth, with Om Youssef's kids in front of it
-          // (on Day 2 they're asleep at home: their mother lets them sleep through suhoor, episodes/w02.js)
-          day === 2 ? null : { id: "youssef", cast: "youssef", name: "يوسف", face: "youssef", at: [16, 194, 1], say: [{ t: "«الأراجوز ضرب الشاويش تلات مرات! والشاويش لسه مش فاهم!»" }] },
-          day === 2 ? null : { id: "nourah", cast: "nourah", name: "نورة", face: "nourah", at: [30, 196, 1], say: [{ t: "«أنا مش خايفة من الأراجوز… بس {امسك|امسكي} إيدي شوية.»" }] },
-          { id: "hoda", cast: "k5", name: "حودة", at: [44, 194, 1, "sit"], say: [{ t: "«بيتكلم إزاي كده؟ صوته زي الصفارة!»" }] }
+          // (on Day 2 they're asleep at home, or Youssef comes in with you: episodes/w02.js)
+          day === 2 ? null : { id: "youssef", cast: "youssef", name: "يوسف", face: "youssef", at: [14, 284, 1, "sit"], say: [{ t: "«الأراجوز ضرب الشاويش تلات مرات! والشاويش لسه مش فاهم!»" }] },
+          day === 2 ? null : { id: "nourah", cast: "nourah", name: "نورة", face: "nourah", at: [28, 286, 1, "sit"], say: [{ t: "«أنا مش خايفة من الأراجوز… بس {امسك|امسكي} إيدي شوية.»" }] },
+          { id: "hoda", cast: "k5", name: "حودة", at: [44, 284, 1, "sit"], say: [{ t: "«بيتكلم إزاي كده؟ صوته زي الصفارة!»" }] }
         ];
-        // the two tables: who sits where, and what they say
+        // the four tables: who sits where, and what they say
         var who = [
+          [["m2", "عم رجب", "«ابني مسافر السنة دي… بعتّله صورة الخيمة، فكأنه هنا.»"],
+           ["w7", "أم رحاب", "«بيض بالبسطرمة الساعة تلاتة الفجر… ده رمضان ولا مش رمضان؟»"],
+           ["m5", "عم توفيق", "«التنورة دي بتفكّرني بالحسين زمان.»"],
+           ["k13", "تيا", "«أنا هصوم بكرة لحد الضهر… ماما قالت ده كويس أوي.»"]],
           [["taxi", "عم شعبان السواق", "«سبت التاكسي برا والعداد واقف… كله يهون عشان فول سيد.»"],
            ["w5", "أم سمير", "«{كُل|كُلي} كويس يا {حبيبي|حبيبتي}. بكرة النهار طويل.»"],
-           ["m7", "الحاج سليمان", "«ستين سنة بتسحر في الحارة دي، وعمري ما شفت خيمة كده.»"],
+           ["m7", "الحاج سليمان", "«ستين سنة بتسحر في الحارة دي، وعمري ما شفت غوريلا بترقص.»"],
            ["k4", "هنا", "«أنا كلت تلات بيضات! بكرة مش هجوع خالص!»"]],
           [["m3", "أستاذ عادل", "«بكرة عندي حصة الساعة تمانية… مش مهم. التنورة أهم.»"],
            ["w2", "أم كريم", "«أنا كنت جاية آخد فول للبيت بس… والله.»"],
            ["saber", "عم صابر", "«أول مرة من شهور أتسحر وسط ناس… والفول طعمه أحلى كده.»"],
-           ["k7", "مريم", "«أنا مش نايمة! أنا بس مغمّضة.»"]]
+           ["k7", "مريم", "«أنا مش نايمة! أنا بس مغمّضة.»"]],
+          [["m9", "مينا", "«جيت أتسحر مع صحابي… بقالنا عشر سنين بنعملها.»"],
+           ["m10", "عم حسني العجلاتي", "«العجلة برا مستنياني… بس الطعمية دي ما بتستناش.»"],
+           ["w9", "أم مينا", "«كل سنة وإنتو طيبين يا جيران… خيمة سيد دي ليلة لينا كلنا.»"],
+           ["k14", "كيرو", "«الغوريلا خد مني طعمية… وبعدين رجّعها!»"]]
         ];
         tables.forEach(function (t, ti) {
           seats(t[0], t[1]).forEach(function (st, i) {
@@ -588,5 +806,5 @@
     return room;
   }
   H.rooms.add("tent", makeTent, "tent", { room: "tent", spot: "tent", when: SUHOOR });
-  H.sahra = { drawDancer: drawDancer };
+  H.sahra = { drawDancer: drawDancer, drawGorilla: drawGorilla };
 })();

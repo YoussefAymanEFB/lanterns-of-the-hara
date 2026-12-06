@@ -673,6 +673,11 @@
     hushed = true;
     bed.out.gain.setTargetAtTime(0.12, now(), 0.7);
   };
+  A.unhush = function () {
+    if (!ctx || !bed) return;
+    hushed = false;
+    bed.out.gain.setTargetAtTime(1, now(), 0.4);
+  };
   A.cannon = function () {
     if (!ctx) return;
     var t = now() + 0.02;

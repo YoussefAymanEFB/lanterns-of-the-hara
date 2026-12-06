@@ -21,7 +21,7 @@ Most days run from the afternoon (asr) through iftar and taraweeh. Every week or
 
 Suhoor days: **2, 9, 16, 23, and 27** (Laylat al-Qadr, when the whole hara stays up until fajr).
 
-**On every suhoor night, Sayed's ful corner becomes a party: خيمة عم سيد** (built, `js/hara-sahra.js`). A big khayamiya tent with music and confetti coming out of the door, and inside a band, a tanoura dancer whose skirt lights up when the house lights go down, the aragoz puppet show, a drinks bar, and the whole hara on floor cushions eating ful. Each suhoor day's story can send you in there for a scene. Preview: `walk.html?day=2&time=suhoor`.
+**On every suhoor night, Sayed's ful corner becomes a party: خيمة عم سيد** (built, `js/hara-sahra.js`). A big khayamiya tent with three striped peaks, music and confetti coming out of the door, and inside (bigger than the screen, you walk through it) a band and a singer, two tanoura dancers whose skirts light up when the house lights go down, a man in a gorilla suit dancing round the floor (nobody knows who), the aragoz puppet show, a drinks bar, a photo crescent, and the whole hara on floor cushions eating ful. Stand on the dance floor and you dance too. Day 2's story ends its round there. Preview: `walk.html?day=2&time=suhoor`.
 
 ## Gatherings that make people care
 
@@ -29,7 +29,7 @@ These are the days that build attachment between the player and the hara's peopl
 
 | Day | Gathering |
 |---|---|
-| 2 | Suhoor at Om Youssef's: you bring the neighbours, and one table becomes four |
+| 2 | Youssef's first fast: at Hamdi's grocery his mother quietly puts back his suhoor; at 3 AM Zeinhom's round, which starts and ends at Sayed's tent, leaves suhoor on the windows that stay dark (DAY2.md) |
 | 5 | The first Friday: a family iftar on your roof, with the cousins, and Nemat coming up from her flat with a tray |
 | 12 | Saber's workshop reopens; kids watch him make the first wooden lantern |
 | 16 | Suhoor on the roofs: three rooftops share one pot of ful across the parapets |

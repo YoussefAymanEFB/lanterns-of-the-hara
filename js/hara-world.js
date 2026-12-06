@@ -1107,7 +1107,7 @@
     workshop: { name: "ورشة عم صابر", stand: [432, 656], mark: [432, 592], tap: [400, 604, 62, 36] },
     grocer: { name: "بقالة عم حمدي", stand: [500, 656], mark: [500, 590], tap: [476, 604, 50, 36] },
     fulcart: { name: "عربية الفول", stand: [33, 526], mark: [26, 462], tap: [4, 471, 50, 44], hideAt: ["suhoor"] },
-    koshari: { name: "كشري أبو ياسر", stand: [94, 492], mark: [94, 424], tap: [64, 436, 60, 34] },
+    koshari: { name: "كشري أبو ياسر", stand: [94, 492], mark: [94, 424], tap: [64, 436, 60, 34], hideAt: ["suhoor"] }, // at suhoor the tent stands in front of it, and Abu Yasser is inside dancing
     kebab: { name: "الكبابجي", stand: [168, 500], mark: [162, 424], tap: [140, 436, 44, 34] },
     square: { name: "مائدة الرحمن", stand: [118, 346], mark: [60, 236], tap: [8, 236, 110, 100] },
     steps: { name: "سلم الجامع", stand: [268, 252], mark: [270, 204], tap: [214, 236, 68, 14] },

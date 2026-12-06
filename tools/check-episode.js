@@ -137,7 +137,7 @@ for (const ep of Object.values(sandbox.HARA.episodes)) {
 if (!files.length) { console.log("No episode files found in episodes/"); failed = true; }
 
 /* ---------- the world version: episodes/wNN.js, played inside the hara (walk.html, js/world.js) ---------- */
-const ROOMS = ["home", "bakery", "mosque", "koshari", "kebab", "workshop", "roof"];
+const ROOMS = ["home", "bakery", "mosque", "koshari", "kebab", "workshop", "roof", "tent"]; // tent: Sayed's, on suhoor nights (js/hara-sahra.js)
 const LOCS = ["hara"].concat(ROOMS);
 const CMDS = ["cam", "track", "free", "walk", "step", "face", "emote", "jump", "pose", "item", "shiver", "wait", "sfx", "fx", "music", "bed", "hush", "time",
   "repop", "fade", "flash", "shake", "burst", "spawn", "gone", "place", "clearAt", "follow", "prop", "tween", "count", "go", "says", "ball", "card", "crowd", "pray", "cannon", "flag", "fn",

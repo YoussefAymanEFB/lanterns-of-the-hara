@@ -819,6 +819,7 @@
     var wasRoom = !!RM;
     return fade(1, o.ms || 260).then(function () {
       loadLoc(id);
+      player.dance = null; // whatever you were dancing to stays in there
       var p = at;
       if (!p) p = RM ? spawnFor(o.from) : WD.SPOTS.home.stand.concat([0]);
       placePlayer(p);
@@ -1702,7 +1703,8 @@
     burst: function (k, x, y, n) { burst(k, x, y, n); },
     note: function (x, y) { parts.push({ k: "note", x: x + rnd(-3, 3), y: y, vx: rnd(-4, 4), vy: -10, life: 0, max: 2 }); },
     busy: function () { return !!talk || cutOn; },
-    dist: function (x, y) { return hyp(player.x, player.y, x, y); }
+    dist: function (x, y) { return hyp(player.x, player.y, x, y); },
+    me: function () { return player; } // you: the tent lets you dance when you stand on its floor
   };
   function drawGround() {
     if (RM) {
@@ -2339,7 +2341,10 @@
     else if (!talk && player.dest && !cutOn && !busy) arrived(); // an empty path still counts as getting there
     checkTrigger();
     if (talk) stepTalk(dt);
-    actors.forEach(function (a) { if (a.kick > 0) a.kick -= dt; stepFx(a, dt); });
+    actors.forEach(function (a) {
+      if (a.kick > 0) a.kick -= dt; stepFx(a, dt);
+      if (a.scripted && a.dance != null && !a.moving) { a.dance += dt; a.danceF = ((a.dance * 4.2) | 0) % 4; a.dir = [0, 2, 0, 3][((a.dance / 1.1) | 0) % 4]; } // ["pose", id, "dance"] in a scene
+    });
     if (RM && RM.pray && dark()) stepPray(dt);
     if (RM && RM.tick) RM.tick(RA(), dt, roomApi);
     thinkActors(dt); thinkBall(dt); thinkCats(dt); thinkPigeons(dt); thinkBuddy(dt); stepParts(dt);
@@ -2604,6 +2609,7 @@
       a.work = p === "work" ? 1 : 0;
       a.sleepZ = p === "sleep" || p === "doze" ? 1 : 0;
       if (p === "kick") a.kick = 0.35;
+      a.dance = p === "dance" ? 0 : null; a.danceF = 0;
     },
     item: function (id, k) {
       var a = findActor(id);
@@ -2648,7 +2654,7 @@
     },
     sfx: sfx,
     bed: function (name) { var a = audio(); if (a && a.scene) a.scene(name, time); },
-    hush: function () { var a = audio(); if (a && a.hush) a.hush(); },
+    hush: function (off) { var a = audio(); if (off === false) { if (a && a.unhush) a.unhush(); } else if (a && a.hush) a.hush(); },
     burst: function (k, at, n) { var p = pointOf(at); if (p) burst(k, p.x, p.y, n); },
     prop: function (key, v) { if (!RM) { haraSt[key] = v; return; } RM.st[key] = v; if (key === "notes") RM.st.noteT = T; }, // in the hara: what a story sets out in the street (js/hara-lane.js)
     card: function (o) {
