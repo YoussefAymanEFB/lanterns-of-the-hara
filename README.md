@@ -259,7 +259,7 @@ Analytics events:
 - **Sound:** three generated clips plus synthesized effects. Recorded Cairo ambience and a composed theme would be the next step up.
 - **Campaign names:** the start notice still shows "[اسم الحملة]".
 - **Counter:** the "players helped tonight" number is a sample.
-- **Daily unlock:** each episode opens 2 hours before Maghrib (Cairo time), with one notification. That isn't wired yet, because Day 1 is the only episode so far.
+- **Daily unlock:** each episode opens 2 hours before Maghrib (Cairo time), with one notification. That isn't wired yet. On the test link every written day is open: **اختار يوم من الأيام** on the title lists them, so any day can be played without the days before it. Each day is its own story, so it plays the same either way; only a few words assume yesterday happened (Day 2's end page says «تاني فانوس نوّر» even if Day 1 wasn't played).
 - **Fonts:** load from Google Fonts. For production, host them alongside the game.
 
 ## Shareable links
@@ -267,6 +267,7 @@ Analytics events:
 **Public link (any phone, no sign-in):** https://youssefaymanefb.github.io/lanterns-of-the-hara/
 
 - It opens the world version (`index.html` forwards to `walk.html`). The older story-screen version is still at https://youssefaymanefb.github.io/lanterns-of-the-hara/classic.html.
+- To jump to a day (Day 2, say) without playing the ones before it: **اختار يوم من الأيام** under the start button. If another day is half way, it asks first, because that day would start over.
 - A suhoor night, with Sayed's tent: https://youssefaymanefb.github.io/lanterns-of-the-hara/walk.html?day=2&time=suhoor
 - The places that open later: the pigeon key `walk.html?day=4&time=asr`, Nabil's keys `?day=6&time=asr`, the fair `?day=15&time=night`, the toy shop key `?day=18&time=asr`, the cinema `?day=22&time=night`
 

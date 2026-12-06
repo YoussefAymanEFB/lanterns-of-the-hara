@@ -138,10 +138,8 @@
     startMap({ title: true, time: sahra ? "suhoor" : "night", loc: "hara", at: [300, 330, 0] });
     var done = !!S.done[EP.id], inProg = !!S.run, lit = Object.keys(S.done).length, ep = EP;
     var go = h("button", { type: "button", "class": "wl-btn" + (sahra ? "" : " big"), text: inProg ? "نكمّل الحكاية" : done ? "نلعب اليوم تاني" : lit ? "يلا على اليوم " + ar(ep.day) : "يلا نبدأ", onclick: function () { begin(ep.id); } });
-    // the days you've finished, to play again (not while a day is half way: that would lose it)
-    var again = inProg ? [] : IDS.filter(function (i) { return S.done[i] && i !== ep.id; }).map(function (i) {
-      return h("button", { type: "button", "class": "wl-link", text: T("{العب|العبي} اليوم ") + ar(EPS[i].day) + " تاني · " + EPS[i].title, onclick: function () { begin(i); } });
-    });
+    // every written day, to start any of them (to play one again, or try one without the days before it)
+    var again = IDS.length > 1 && !sahra ? [h("button", { type: "button", "class": "wl-link", text: T("{اختار|اختاري} يوم من الأيام"), onclick: function () { audioOn(); days(); } })] : [];
     var kids = [
       h("p", { "class": "wl-t-k", text: "حكاية كل يوم في رمضان" }),
       h("h1", { "class": "wl-t-logo", text: "فوانيس الحارة" }),
@@ -162,6 +160,37 @@
     sheet("wl-title", kids);
   }
   function audioOn() { audio.init(); audio.setMuted(S.prefs.muted); }
+
+  // the days: every day whose story is written, any of them to start. Each day is a story of its own, so a day can be
+  // tried without the ones before it. (In COH each day opens on its own day of Ramadan; on this link they're all open.)
+  function days() {
+    var cur = S.run && EPS[S.run.ep] ? S.run.ep : 0;
+    sheet("wl-card", [h("div", { "class": "wl-panel" }, [
+      h("h2", { "class": "wl-h", text: "أيام رمضان" }),
+      h("p", { "class": "wl-k", text: T("كل يوم حكاية لوحدها. {اختار|اختاري} اليوم اللي {عايز|عايزة} {تلعبه|تلعبيه}.") }),
+      h("div", { "class": "wl-days" }, IDS.map(function (i) {
+        var e = EPS[i], st = i === cur ? "في نصّه" : S.done[i] ? T("✓ {خلّصته|خلّصتيه}") : "";
+        return h("button", { type: "button", "class": "wl-day", "data-day": String(i), onclick: function () { pickDay(i); } }, [
+          h("span", { "class": "wl-day-n", "aria-hidden": "true", text: ar(e.day) }),
+          h("span", { "class": "wl-day-t" }, [h("b", { text: e.title }), h("small", { text: e.dayLabel })]),
+          st ? h("span", { "class": "wl-day-s" + (i === cur ? " on" : ""), text: st }) : null
+        ]);
+      })),
+      h("p", { "class": "wl-fine", text: "جوّه COH كل يوم بيفتح في يومه من رمضان." }),
+      h("button", { type: "button", "class": "wl-btn ghost", text: "رجوع", onclick: showTitle })
+    ])]);
+  }
+  // a day half way is kept until you start a different one: say so first
+  function pickDay(id) {
+    if (!S.run || S.run.ep === id || !EPS[S.run.ep]) { begin(id); return; }
+    var was = ar(EPS[S.run.ep].day), now = ar(EPS[id].day);
+    sheet("wl-card", [h("div", { "class": "wl-panel" }, [
+      h("h2", { "class": "wl-h", text: "اليوم " + now + "؟" }),
+      h("p", { text: T("لسه في نص اليوم " + was + ". لو {بدأت|بدأتي} اليوم " + now + "، اليوم " + was + " هيبدأ من الأول لما {ترجعله|ترجعيله}.") }),
+      h("button", { type: "button", "class": "wl-btn", text: "يلا على اليوم " + now, onclick: function () { begin(id); } }),
+      h("button", { type: "button", "class": "wl-btn ghost", text: "رجوع", onclick: days })
+    ])]);
+  }
 
   function notice(next) {
     sheet("wl-card", [h("div", { "class": "wl-panel" }, [
@@ -610,7 +639,8 @@
   function journal(ep, rec, fromMenu) {
     var gifts = rec.gifts || [], total = rec.total || 0, free = total === 0;
     var recap = h("ol", { "class": "wl-recap" }, (rec.log || []).map(function (l) { return h("li", { text: T(l) }); }));
-    var giftList = h("ul", { "class": "wl-gifts" }, gifts.map(function (g) { return h("li", null, [T(g.t), " · ", h("b", { text: g.price && g.status === "paid" ? ar(g.price) + " جنيه" : "ببلاش" })]); }));
+    // a dash before the amount, not "·": next to Arabic digits a dot reads as a zero (٥٠ looked like ٥٠٠)
+    var giftList = h("ul", { "class": "wl-gifts" }, gifts.map(function (g) { return h("li", null, [T(g.t), " — ", h("b", { text: g.price && g.status === "paid" ? ar(g.price) + " جنيه" : "ببلاش" })]); }));
     var giftCard = h("div", { "class": "wl-gift" }, [
       h("p", { "class": "wl-gift-main", text: free ? T(ep.freeLine || "{اخترت|اخترتي} تنادي الحارة، مرتين.") : "تبرعاتك النهارده: " + ar(total) + " جنيه" }),
       h("p", { "class": "wl-gift-sub", text: free ? T("الدالّ على الخير كفاعله. {ابعت|ابعتي} الحكاية لحد يكمّلها.") : T("راحت لحملات EFB في رمضان. الرقم ده بيظهر {ليك انت|ليكي انتي} بس، ومش بيظهر في المشاركة.") }),

@@ -145,6 +145,25 @@ html:has(#app.world) { overflow: hidden; } /* the page itself never scrolls side
 .wl-t-links { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 14px; margin-top: 14px; animation: wlRise 0.9s ease both 1.2s; }
 .wl-title > :first-child { margin-top: 0; }
 
+/* the days: every written day, any of them to start */
+.wl-days { display: grid; gap: 8px; }
+.wl-day {
+  appearance: none; cursor: pointer; display: flex; align-items: center; gap: 12px; width: 100%; text-align: right; padding: 9px 12px;
+  border-radius: 10px; border: 2px solid rgba(90, 54, 36, 0.55); background: rgba(255, 252, 240, 0.75); color: var(--ink-w); font: inherit;
+  box-shadow: 0 2px 0 rgba(90, 54, 36, 0.35);
+}
+.wl-day:active { transform: translateY(2px); box-shadow: none; }
+.wl-day-n {
+  flex: none; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; border: 2px solid var(--wood);
+  background: linear-gradient(180deg, #FFD978 0%, #F2B23E 100%); box-shadow: inset 0 -3px 0 rgba(150, 80, 20, 0.3);
+  font-family: var(--f-title); font-size: 1.3rem; font-weight: 700; line-height: 1;
+}
+.wl-day-t { flex: 1; display: grid; gap: 1px; line-height: 1.35; }
+.wl-day-t b { font-size: 1.05rem; }
+.wl-day-t small { font-size: 0.8rem; color: #8A6A50; }
+.wl-day-s { flex: none; font-size: 0.8rem; font-weight: 700; color: #2F7A4A; }
+.wl-day-s.on { color: #B0522A; }
+
 /* giving: a card that rises in the world, five choices, press and hold to confirm */
 .wl-give { justify-content: flex-end; padding: 0 max(8px, env(safe-area-inset-left, 0px)) calc(env(safe-area-inset-bottom, 0px) + 10px); background: linear-gradient(180deg, rgba(8, 5, 18, 0) 20%, rgba(8, 5, 18, 0.55) 100%); }
 .wl-give .wl-panel { gap: 8px; padding: 14px 12px 12px; animation: wlUp 0.5s cubic-bezier(.2, 1.2, .4, 1) both; max-height: 80vh; overflow: auto; }
