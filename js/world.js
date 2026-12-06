@@ -130,7 +130,7 @@
   var URL_TIME = (function () { var m = /[?&]time=([a-z]+)/.exec(location.search); return m && /^(asr|pre|maghrib|night|suhoor)$/.test(m[1]) ? m[1] : ""; })();
   var URL_DAY = (function () { var m = /[?&]day=(\d+)/.exec(location.search); return m ? Math.max(1, Math.min(30, +m[1])) : 0; })();
   var PREVIEW = !!(URL_DAY || URL_TIME); // walk.html?day=15&time=night: a look at a day whose story isn't written yet
-  var CLOCKS = { asr: "العصر", pre: "قبل المغرب", maghrib: "المغرب", night: "بالليل", suhoor: "السحور · ٢:٣٠" };
+  var CLOCKS = { asr: "العصر", pre: "قبل المغرب", maghrib: "المغرب", night: "بالليل", suhoor: "السحور · ٣:٣٠" };
   function showTitle() {
     mode("title");
     EP = dayEp();
@@ -468,7 +468,9 @@
       case "count": // pin papers on the board one by one
         p = (function () { var q = Promise.resolve(); for (var i = c[2]; i <= c[3]; i++) (function (n) { q = q.then(function () { C.prop(c[1], n); rememberProp(c[1], n); audio.fx("rustle"); return wait(c[4] || 260); }); })(i); return q; })(); break;
       case "go": p = C.go(c[1], c[2] || null, { keepDark: !!c[3] }); break;
-      case "says": C.says(c[1], c[2], c[3]); break;
+      case "says": C.says(c[1], T(c[2]), c[3]); break; // a line over someone's head that doesn't stop the scene
+      case "along": C.along(c[1], c[2], c[3], c[4]); break; // walk along behind someone: ["along", id, lead, back, side]; ["along", id] stops
+      case "beat": C.beat(c[1], c[2]); break; // the musaharati beats his drum as he walks: ["beat", id, v]; ["beat", id] stops
       case "ball": p = C.ball(c[1], c[2], c[3], c[4], c[5], c[6]); break;
       case "card": p = C.card({ k: T(c[1]), t: T(c[2]), s: T(c[3]), ms: c[4] }); break;
       case "crowd": C.near(c[1], c[2]).forEach(function (a, i) { setTimeout(function () { if (c[3] === "emote") a.emote = { k: c[4], t: 0 }; else if (c[3] === "face") C.face(a.cid || a.cast, c[4]); else if (c[3] === "jump") a.jv = 70; }, i * 90); }); break;

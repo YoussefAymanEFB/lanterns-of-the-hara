@@ -1195,9 +1195,9 @@
     { cast: "tayyar", name: "مصطفى الطيار", at: [46, 524, 1], times: ["maghrib"], say: ["«بفطر واقف عشان الأوردر اللي جاي. بس فول عم سيد يستاهل الوقفة.»"] },
     { cast: "taxi", name: "عم شعبان السواق", sitAt: "ful1", times: ["night"], hideAt: ["suhoor"], say: ["«فول عم سيد ده اللي مصبّرني على الوردية لحد الفجر.»"] },
     { cast: "tayyar", name: "مصطفى الطيار", sitAt: "ful2", times: ["night"], hideAt: ["suhoor"], say: ["«آخر أوردر وأروّح أتسحر… بس الريحة دي وقفتني.»"] },
-    { cast: "abuyasser", name: "أبو ياسر", at: [94, 478, 0], times: ["asr", "pre", "night"], say: ["«كشري سخن! صحن ولا اتنين؟»", "«الدقة عندي بالجردل… والشطة على مسؤوليتك!»"] },
+    { cast: "abuyasser", name: "أبو ياسر", at: [94, 478, 0], times: ["asr", "pre", "night"], hideAt: ["suhoor"], say: ["«كشري سخن! صحن ولا اتنين؟»", "«الدقة عندي بالجردل… والشطة على مسؤوليتك!»"] },
     { cast: "kebabgi", name: "الكبابجي", at: [176, 484, 0], times: ["asr", "pre"], say: ["«الفحم بيولع عشان يبقى جاهز قبل المدفع. بعد المغرب الطابور هيبقى للشارع.»"] },
-    { cast: "kebabgi", name: "الكبابجي", at: [176, 484, 0], times: ["night"], say: ["«الطابور وصل للشارع! كفتة ولا كباب؟»"] },
+    { cast: "kebabgi", name: "الكبابجي", at: [176, 484, 0], times: ["night"], hideAt: ["suhoor"], say: ["«الطابور وصل للشارع! كفتة ولا كباب؟»"] },
     { cast: "fakahani", name: "عم عوض الفكهاني", at: [80, 538, 0], times: ["asr", "pre", "night"], hideAt: ["suhoor"], say: ["«البرتقال ده عسل! {خد|خدي} كيلو للفطار.»", "«الجوافة دي جاية من الغيط على طول.»"] },
     { cast: "w4", name: "أم هاني", at: [130, 540, 0], times: ["asr", "pre"], say: ["«بلح وقمر الدين وزبيب. كل حاجة للخشاف.»"] },
     // the first mercy table of the month going up: Moamen carries the plates, Hagg Reda worries about the wobbly table

@@ -92,6 +92,18 @@
     s.start(t); s.stop(t + dur + 0.05);
     return s;
   }
+  // the walls of a narrow lane, answering the musaharati's drum a beat later (and once more, fainter)
+  var echo = null;
+  function walls() {
+    if (echo) return echo;
+    var d = ctx.createDelay(1), f = ctx.createBiquadFilter(), fb = ctx.createGain(), o = ctx.createGain();
+    echo = ctx.createGain();
+    d.delayTime.value = 0.11; f.type = "lowpass"; f.frequency.value = 2200; fb.gain.value = 0.28; o.gain.value = 0.3;
+    echo.connect(d); d.connect(f); f.connect(o); o.connect(sfxBus); f.connect(fb); fb.connect(d);
+    return echo;
+  }
+  // his phrase between calls: [when (s), where on the skin, how hard]. js/map.js beats it stroke by stroke with his arm
+  var BAZA = [[0, "dum", 1], [0.46, "dum", 0.8], [0.92, "dum", 0.95], [1.12, "tak", 0.7], [1.32, "dum", 1]];
   function loadSamples() {
     ["stairs", "kids", "bakery"].forEach(function (n) {
       fetch("assets/sfx/" + n + ".mp3").then(function (r) { return r.arrayBuffer(); }).then(function (ab) {
@@ -200,12 +212,9 @@
         o.connect(g); g.connect(sfxBus); o.start(t + i * 0.11); o.stop(t + 3);
       });
     },
-    drum: function () {
-      var t = now() + 0.05;
-      [[0, "dum"], [0.5, "tak"], [0.72, "tak"], [0.95, "dum"]].forEach(function (hh) {
-        if (hh[1] === "dum") thump({ t: t + hh[0], from: 120, to: 55, gain: 0.3, decay: 0.45 });
-        else burst({ t: t + hh[0], freq: 2200, q: 1.2, gain: 0.15, decay: 0.11 });
-      });
+    drum: function () { // one stroke on the baza with everything a boy has
+      FX.bazaHit(null, 1.6, "dum");
+      thump({ from: 150, to: 72, gain: 0.22, decay: 0.32 });
     },
     tap: function () { thump({ from: 640, to: 440, gain: 0.05, decay: 0.12 }); },
     hammer: function () { // three taps of a small hammer on a table leg
@@ -255,13 +264,33 @@
       var t = now() + 0.02;
       [0, 0.07, 0.15, 0.2].forEach(function (d, i) { thump({ t: t + d, from: rnd(1300, 1700), to: 900, gain: 0.04 * (v || 1) / (i + 1), decay: 0.03, wave: "triangle", dest: dest }); });
     },
-    // the musaharati's little drum (the baza), beaten with a leather strap: dum, dum, dum-dum
+    // The musaharati's baza: a small copper kettle with a goatskin head, held up by its strap and beaten with a thin
+    // leather strap. One stroke (a scene's drum beats call it once per beat, in time with his arm): "dum" in the
+    // middle of the skin, round and low with the copper ringing under it; "tak" near the rim, higher, drier, more
+    // slap. The skin's pitch drops a little as it settles, and the walls of the lane answer a beat later.
+    bazaHit: function (dest, v, kind, at) {
+      var t = at || now() + 0.01, g = v == null ? 1 : v, tak = kind === "tak";
+      var f0 = (tak ? 312 : 196) * rnd(0.985, 1.015), out = ctx.createGain();
+      out.connect(dest || sfxBus); if (!dest) out.connect(walls());
+      // the skin: a kettle drum's modes (close to 1 : 1.5 : 2 : 2.5), the higher ones dying first
+      (tak ? [[1, 0.45, 0.12], [1.51, 0.5, 0.09], [1.99, 0.4, 0.07], [2.46, 0.3, 0.05]]
+        : [[1, 1, 0.34], [1.51, 0.38, 0.17], [1.99, 0.22, 0.11], [2.46, 0.12, 0.08]]).forEach(function (m) {
+        var o = ctx.createOscillator(), e = ctx.createGain(), f = f0 * m[0];
+        o.frequency.setValueAtTime(f * 1.08, t); o.frequency.exponentialRampToValueAtTime(f, t + 0.06);
+        env(e, t, 0.3 * g * m[1], 0.002, m[2]);
+        o.connect(e); e.connect(out); o.start(t); o.stop(t + m[2] + 0.06);
+      });
+      // the strap slapping the skin, and the thud of it
+      burst({ t: t, freq: tak ? 3000 : 2000, q: 0.8, gain: (tak ? 0.18 : 0.1) * g, attack: 0.001, decay: tak ? 0.04 : 0.028, dest: out });
+      burst({ t: t, freq: 380, type: "lowpass", q: 0.7, gain: (tak ? 0.04 : 0.1) * g, attack: 0.001, decay: 0.03, dest: out });
+      // the copper bowl, ringing faintly under the skin
+      metal({ t: t, base: tak ? 1530 : 1270, ratios: [1, 1.43, 2.17], gain: (tak ? 0.03 : 0.018) * g, decay: 0.25, dest: out });
+      setTimeout(function () { try { out.disconnect(); } catch (e) {} }, (t - now()) * 1000 + 1500);
+    },
+    // a phrase of it, from wherever he is on the map: dum . dum . dum-tak-dum
     baza: function (dest, v) {
       var t = now() + 0.02, g = v == null ? 1 : v;
-      [[0, 1], [0.34, 0.8], [0.58, 0.9], [0.7, 0.75]].forEach(function (h) {
-        thump({ t: t + h[0], from: 250, to: 150, gain: 0.2 * g * h[1], decay: 0.2, dest: dest });
-        burst({ t: t + h[0], freq: 1300, q: 1.4, gain: 0.05 * g * h[1], decay: 0.05, dest: dest });
-      });
+      BAZA.forEach(function (h) { FX.bazaHit(dest, g * h[2], h[1], t + h[0] + rnd(-0.01, 0.01)); });
     },
     // the aragoz's voice, squeaked through the reed in the puppeteer's mouth
     squeak: function (dest, v) {
@@ -698,6 +727,11 @@
     if (!ctx || !FX[name] || muted) return;
     try { FX[name](null, v); } catch (e) {}
   };
+  A.baza = function (v, kind, at) { // one stroke of the musaharati's drum ("dum" or "tak"), at a volume (at: when, on the audio clock)
+    if (!ctx || muted) return;
+    try { FX.bazaHit(null, v == null ? 1 : v, kind || "dum", at); } catch (e) {}
+  };
+  A.BAZA = BAZA;
   A.chime = function () { A.fx("chime"); };
   A.drum = function () { A.fx("drum"); };
   A.tap = function () { A.fx("tap"); };

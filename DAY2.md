@@ -28,9 +28,9 @@ The rules for this version:
 | 2 | before maghrib | Hamdi's grocery | she puts back the eggs, the cheese and the halawa | **GIVE 1** |
 | 3 | before maghrib | Om Youssef's door | you hand back her plate | choice |
 | – | maghrib | home | the cannon, her qatayef | – |
-| 4 | 2:45 AM | home and the lane | the drum; is Youssef up? | choice |
-| 5 | 3 AM | the lane, Sayed's tent door, then the round | the windows that stay dark at suhoor | **GIVE 2** |
-| 6 | 3:25 AM | inside Sayed's tent | the gorilla, the two tanouras; the last call before imsak is Youssef's | choice |
+| 4 | 3:30 AM | home and the lane | the drum; is Youssef up? | choice |
+| 5 | 3:45 AM | the lane, Sayed's tent door, then the round | the windows that stay dark at suhoor | **GIVE 2** |
+| 6 | 4:30 AM | inside Sayed's tent | the gorilla, the two tanouras; the last call before imsak is Youssef's | choice |
 | 7 | fajr | mosque, her doorstep, or the roof | the day ends | choice |
 
 ---
@@ -44,7 +44,7 @@ Nourah brings a plate under a white cloth, like treasure. Mama: «قطايف أ�
 - Youssef: «اللي يصوم يتسحّر زي الكبار. وعم زينهم المسحراتي هينادي اسمي!» Nourah: «وإنت بتنام زي الحجر.»
 
 **Choice 1:**
-- **Promise to knock on his window** at suhoor. That opens a line at 3 AM.
+- **Promise to knock on his window** at suhoor. That opens a line at suhoor.
 - **Ask Nourah the qatayef's secret.** «ماية ورد! وصفة تيتا… أوبس.»
 - **Bet him he'll sleep before fajr,** with Nourah's ball as the stake. «الكورة بتاعتي على فكرة.»
 
@@ -62,7 +62,7 @@ She greets you warmly and goes. Hamdi, half to himself: «أول صيام لاب
 | | Option | Its scene |
 |---|---|---|
 | free 🍳 | Her plate goes back with suhoor from our own fridge | At home you ask mama; she fills the plate with eggs, cheese and halawa: «الطبق ما يرجعش فاضي… ومحدش هيسأل رجع بإيه.» |
-| 10 🥚 | The eggs she put back go to her | «من غير ما تعرف مين.» Hamdi sends Saad running after her: «قولها: نسيتيه.» Saad: «بس هي ما نسيتوش يا جدّو…» |
+| 10 🥚 | The eggs she put back go to her | «من غير ما تعرف مين.» Hamdi sends Saad running after her: «قولّها: نسيتيه.» Saad: «بس هي ما نسيتوش يا جدّو…» |
 | 50 🧺 | Everything she put back: a whole first-fast suhoor | The same, in a bag; Hamdi adds a pot of yoghurt of his own. |
 | 200 📒 | That, and her page in the credit book torn out | «دي صفحة طويلة يا {ابني\|بنتي}.» He tears it out and folds it into his pocket. Saad: «ولو سألتني مين؟» «ما تعرفش.» «…ما أعرفش.» |
 | 500 📖 | That, and every page in the book | He turns the pages, names from all over the hara, and tears them all out: «أول مرة يتقفل فاضي. ومحدش هيعرف… ولا أنا هقول.» |
@@ -77,13 +77,13 @@ On the paid ways mama fills the plate with her béchamel, cut in half since the 
 
 What happens next depends on give 1:
 - **Free:** she lifts the cloth: «ده… سحور!» «سحور أول صيام. من ماما.» «{قولّها|قوليلها}: الطبق ده هيرجعلها… ومليان.»
-- **Paid:** Saad got there first. «سعد بتاع عم حمدي لسه جايبلي شنطة جري. بيقول نسيتها! وأنا والله رجّعتها بإيدي.» At 200 and 500 it goes on: «وبيقولي الحساب خالص. خالص إزاي؟ مين اللي…» You study the mint tin on her sill. «ربنا يجبر بخاطر اللي عملها… مهما كان مين.»
+- **Paid:** Saad got there first. «سعد بتاع عم حمدي لسه جايبلي شنطة جري. بيقول نسيتها! وأنا والله رجّعتها بإيدي.» At 200 and 500 it goes on: «وبيقولي الحساب خالص. خالص إزاي؟ مين اللي…» You study the mint tin on her sill. «ربنا يجبر بخاطر اللي عملها… مين ما كان.»
 - **If you ran:** from the corner you hear: «هو النهارده الحاجات بتيجي لوحدها؟»
 
 ### Maghrib (no choice)
-The cannon, a date, her qatayef: «مين بيعمل أحسن قطايف في الحارة؟» «أم يوسف.» Mama adds: «ويوسف الليلة هيتسحّر لأول مرة.» The bet and the promise come back for a line each. Then, on black: «فطرنا، وصلّينا التراويح، والحارة نامت بدري… عشان تصحى.»
+The cannon, a date, her qatayef: «مين بيعمل أحسن قطايف في الحارة؟» «أم يوسف.» Mama adds: «ويوسف الليلة هيتسحّر لأول مرة.» The bet and the promise come back for a line each. Then, still at the table: «وفطرنا… وصلّينا التراويح، والحارة نامت بدري. عشان تصحى.» A short fade, and it's 3:30 AM.
 
-### 4 · Suhoor (2:45 AM)
+### 4 · Suhoor (3:30 AM)
 Mama's suhoor is on the table. On the free way there are a few fewer eggs than usual, and nobody mentions it. Then Zeinhom's drum, under our window.
 
 **Choice 4.** Every way, his window lights up and two sleepy faces press against the bars:
@@ -92,46 +92,48 @@ Mama's suhoor is on the table. On the free way there are a few fewer eggs than u
 - **Eat with mama first.** Then you catch Zeinhom: «عارف، عارف.»
 
 ### 5 · GIVE 2: the dark windows
-- Youssef comes out of his door with an egg sandwich: «بيض! وجبنة! وحلاوة! ماما عاملة سحور كبار!» Here the first give pays off. On the free way: «هو الطبق ده سحري؟» «لأ. ده أصول.» On the paid ways: «وماما عمرها ما نسيت حاجة.»
+- Youssef comes out of his door with an egg sandwich: «بيض! وجبنة! وحلاوة! ماما عاملة سحور كبار!» (on the 10 way only eggs came: «بيض! ماما عملتلي بيض في السحور… زي الكبار!»). Here the first give pays off. On the free way: «الطبق بتاعنا رجع مليان. هو الطبق ده سحري؟» «لأ. دي الأصول.» On the paid ways: «وماما عمرها ما نسيت حاجة.»
 - Youssef begs to go round with Zeinhom. Zeinhom: «لفّة، وآخرها خيمة سيد زي كل ليلة… ويرجع قبل الإمساك.» His mother allows it: «لفّة واحدة. ومن الخيمة على هنا على طول… يشرب مية.»
-- Zeinhom: «كل شباك في الحارة نوّر على السحور… إلا كام شباك.» «الشباك اللي ما بينوّرش في السحور… يا صاحبه نايم، يا مفيش سحور. وأنا بعرف الفرق.»
-- Youssef: «طب ما نسيب لهم سحور على الباب؟ من غير ما حد يعرف… زي شنطة سعد!» (or «…زي طبقكم!»)
+- Zeinhom: «كل شباك في الحارة نوّر على السحور… إلا كام شباك.» «الشباك اللي ما بينوّرش في السحور… يا صاحبه نايم، يا مفيش سحور. وأنا عارف الفرق.»
+- Youssef: «طب ما نسيب لهم سحور على الباب؟ من غير ما حد يعرف… زي شنطة سعد!» (or «…زي ما طبقنا رجعلنا مليان!»)
 
 The three dark windows are on the ground floors of the lilac house by the café, and the ochre and pink houses either side of the mosque.
 
 | | Option | What's left on the doors |
 |---|---|---|
-| free 🥁 | Knock on the lit houses with Zeinhom | Nemat's basket brings down cheese; Om Soad brings pickles and Hagga Fatma bread («ومحدش يقول إنه مني»). It goes round the three doors. |
-| 10 🍞 | Hot bread from Hassan's first bake | A bag of bread on each of the three handles. Shady runs it from the oven to the tent door: «عم حسن قال: اللي على الطبلة الأول.» |
-| 50 🛍️ | A suhoor bag from Sayed's tent | Ful, ta'meya, eggs, cheese and bread, on one door. Sayed brings it out of the tent himself: «وما بسألش رايحة لمين… الطبلة عارفة.» |
-| 200 🧺 | A suhoor bag on all three doors | The same, three times; Hamo carries the third: «ومش هاكل منها. والله ما هاكل.» |
-| 500 📦 | A Ramadan box for each of the three houses | Rice, oil, sugar and pasta, enough for the rest of the month. Hamdi's grocery is open till suhoor; he and Saad carry them: «الكراتين دي جاهزة من أول رمضان… مستنية حد.» |
+| free 🥁 | Knock on the lit houses with Zeinhom | Nemat's basket brings down cheese; Om Soad's pickles go into Hagga Fatma's bag of bread, in Youssef's hands («ومحدش يقول إنه مني»). It goes round the three doors. |
+| 10 🍞 | Hot bread from Hassan's first bake | A bag of bread on each of the three handles. At the tent door you stop Shady, running the tent's bread from the oven, and pay him for three more bags: «ومحدش يعرف رايحين فين؟… خلاص، أنا ما شفتش حاجة.» |
+| 50 🛍️ | A suhoor bag from Sayed's tent | Ful, ta'meya, eggs, cheese and bread, on one door. Sayed fetches it from inside the tent himself: «وما بسألش رايحة لمين… الطبلة عارفة.» Youssef asks about the other two windows: «ليهم رب… وبكرة لفّة تانية.» |
+| 200 🧺 | A suhoor bag on all three doors | The same, three times. You and Youssef carry two, and Hamo comes along with the third: «ومش هاكل منها. والله ما هاكل.» At the last door: «كاملة يا حمو؟» «كاملة!» «…ناقصة طعمية واحدة.» |
+| 500 📦 | A Ramadan box for each of the three houses | Rice, oil, sugar and pasta, enough for the rest of the month. After the tent door the round goes by Hamdi's grocery, open till suhoor: «الكراتين دي جاهزة من أول رمضان… مستنية حد.» He and Saad carry two of them. Youssef: «وأنا أشيل إيه؟» «إنت شايل أتقل حاجة فينا… أول يوم صيام.» At the last door Hamdi: «عشرين سنة بكتب في الكشكول… أول مرة أشيل كرتونة لحد باب.» |
 
-**The tent door, every way.** Zeinhom's round starts at خيمة عم سيد, as it does every suhoor night. It's the first suhoor night of Ramadan: the tent is lit up to the roofs, the band comes through the cloth, and you can see a tanoura and something big and furry through the doorway. Youssef: «حمو قالّي العصر إن الخيمة السنة دي فيها غوريلا!» Zeinhom calls in for his plate: «يا عم سيد! خلّيلي طبق فول… وخبّيه من حمو!» «متشال يا زينهم! بعد اللفّة!» On the 10, 50 and 200 ways what you paid for is handed over right there. Nobody at the tent asks where it's going.
+**The tent door, every way.** Zeinhom's round starts at خيمة عم سيد, as it does every suhoor night. You walk there with him from the lane, his drum going; a kid at the tent shouts «عم زينهم جه!». The tent is lit up to the roofs, the band comes through the cloth, and you can see a tanoura and something big and furry through the doorway. Youssef: «حمو قالّي العصر إن الخيمة السنة دي فيها غوريلا!» Zeinhom calls in for his plate: «يا سيد! خلّيلي طبق فول… وخبّيه من حمو!» «متشال يا زينهم! بعد اللفّة!» On the 10, 50 and 200 ways what you paid for is handed over right there. Nobody at the tent asks where it's going.
 
-**The round** is the same each time. You hang the bag on the handle (a box goes on the step). Zeinhom knocks twice, softly, plays his drum low, and walks on without looking back. Then the window lights up behind you. «ما تبصّش ورا يا يوسف. دي أصول المهنة.» On the three-door ways the camera pans across the mosque from one lit window to the other.
+**The round** happens on screen, on foot, with no cut to black: Zeinhom walks ahead beating his drum, and you and Youssef walk behind him (and Hamo, or Hamdi and Saad, when they carry). On the way he calls up at the lit windows and people answer over their own heads: «يا عم حسن! الفرن صاحي قبلي الليلة!» «من الساعة واحدة يا زينهم!», «يا أهل القهوة… السحور قبل الدور الجاي!» «دور واحد بس يا عم زينهم!», and at the mosque door «سحور يا شيخ عبد الله!» «لسه بدري على الأذان يا زينهم!».
+
+At each dark window one of you hangs the bag on the handle (a box goes on the step). Zeinhom knocks twice, softly, two low strokes of the drum, and walks on without looking back. At the café door the window lights up behind you: «ما تبصّش ورا يا يوسف. دي أصول المهنة.» Youssef hangs the one at the ochre house himself. On the three-door ways, at the corner of the mosque square everyone turns; the camera goes to the pink house, lit («واحد…»), then the ochre one («اتنين…»), «والبنفسجي اللي عند القهوة… تلاتة!» «مش قلت لك ما تبصّش ورا؟» «أنا ما بصّيتش… أنا بعدّ.» Then back to the tent, Youssef running ahead: «الغوريلا! أنا جاي يا غوريلا!»
 
 ### 6 · Inside the tent, and the last call
-The round ends where it always does, in Sayed's tent. Inside, the band is playing, Medhat and Raafat spin their tanouras in opposite directions on the stage, and the whole hara is at the low tables. On the floor in front of the stage, a gorilla is dancing. «غوريلا!!! حمو ما كانش بيكدب!» The gorilla beats his chest at Youssef and points at the floor, so Youssef dances, and calls you to dance too. «مين اللي جوّه الغوريلا؟» «محدش يعرف. تلاتين سنة وأنا بسأل.» Sayed brings Zeinhom the plate he kept for him.
+The round ends where it always does: you walk in through the tent door. Inside, the band is playing, Medhat and Raafat spin their tanouras in opposite directions on the stage, and the whole hara is at the low tables. On the floor in front of the stage, a gorilla is dancing. «غوريلا!!! حمو ما كانش بيكدب!» The gorilla beats his chest at Youssef and points at the floor, so Youssef dances, and calls you to dance too. «مين اللي جوّه الغوريلا؟» «محدش يعرف. ودي أحلى حاجة فيه.» (It's his first year: Sayed says the whole hara is guessing.) Sayed brings Zeinhom the plate he kept for him.
 
 Then the band stops, the tanouras stand still, and so does the gorilla. «آخر نداء قبل الإمساك… والليلة مش بتاعي. يلا يا مسحراتي.» Youssef: «أنا؟!»
 
 **Choice 6:**
 - **Zeinhom gives Youssef the drum.** He hits it once with everything he's got. The tabla answers, then the riq, then the mizmar, and the tanouras start spinning again: «دي مش طبلة يا يوسف… دي مدفع.»
-- **Youssef calls into the singer's mic.** Am Barakat hands it down from the stage. «اصحى يا نايم… وحّد الدايم!» comes out of the speakers, his voice cracks, and the whole tent answers «وحّد الدايم!». Then «اصحى يا يوسف!» «إنت صاحي يا يوسف.» «بتأكّد بس.»
+- **Youssef calls into the singer's mic.** Am Barakat hands it down from the stage. «اصحى يا نايم… وحّد الدايم!» comes out of the speakers, his voice cracks, and the whole tent answers as people always answer that call: «لا إله إلا الله!». Then «اصحى يا يوسف!» «إنت صاحي يا يوسف.» «بتأكّد بس.»
 - **You ask Zeinhom about the two knocks.** He and Youssef knock the drum twice together, softly, the same two knocks as on the doors, and the band starts up again. «دي خبطة أبويا. اللي يسمعها يعرف إن اللي على الباب ده من عند ربنا… مش من عند حد. وعشان كده محدش بيبص ورا.» «حتى نورة؟» «نورة بالذات.»
 
 ### 7 · Imsak and fajr, at her door
-- Straight from the tent back to the lane, two minutes before imsak. She hands Youssef the qulla, the imsak cannon sounds far off, and he drinks the whole jug: «أنا بخزّن.»
+- Out of the tent door and down to the lane on foot, two minutes before imsak, Youssef running ahead: «جاي يا ماما! جاي!» She hands Youssef the qulla and he drinks the whole jug before the imsak cannon sounds far off: «أنا بخزّن.»
 - The fajr adhan, and the sky over the roofs goes grey, then pink. «كده… أنا صايم؟» «كده إنت صايم يا حبيبي.» Zeinhom: «الواد ده هيطلع مسحراتي.»
 
 **Choice 7:**
 - **Fajr at the mosque with Youssef,** standing on tiptoe next to Saber. Then Saber's first chair of the morning: «نشوف مين فينا يوصل المغرب الأول.»
-- **Her doorstep** until the light comes. «تفتكر هوصل للمدفع؟» «هتوصل.» «ولو جعت؟» «افتكر البيض.» He falls asleep sitting against the door. «أول يوم صيام… وأول مرة ينام على العتبة.»
+- **Her doorstep** until the light comes. «{تفتكر|تفتكري} هوصل للمدفع؟» «هتوصل.» «ولو جعت؟» «افتكر البيض.» He falls asleep sitting against the door. «أول يوم صيام… وأول مرة ينام على العتبة.»
 - **The roof with mama:** «عم زينهم عدّى من تحت الشباك وقال: {ابنك لفّ|بنتك لفّت} معايا الحارة كلها.»
 
 ### The lantern (درب الفوانيس, frame 2)
-Nourah's tile shows her brother in his red tee with the musaharati's drum, under the crescent: «يوسف · أول صيام · ٢ رمضان». «ما {تقولش|تقوليش} له إنها حلوة… هيتغرّ.»
+Nourah's tile shows her brother in his red tee with the musaharati's drum, under the crescent: «يوسف · أول صيام · ٢ رمضان». «ما {تقولّوش|تقوليلوش} إنها حلوة… هيتغرّ.»
 
 ## Running jokes, kept to two or three mentions per path
 - **Youssef sleeps like a stone.** The bet and the doorstep pay this off.
@@ -157,4 +159,6 @@ Nourah's tile shows her brother in his red tee with the musaharati's drum, under
 - **New things people carry:** eggs, cheese, halawa, yoghurt, tea, sugar, her small bag and the full one, the credit book and a torn page, bread and suhoor bags, the Ramadan box, Youssef's egg sandwich and the drum.
 - **Three ground-floor windows the story controls.** At suhoor they're dark until the round has been; then what was left hangs on the door, and the window lights.
 - **Sayed's tent, bigger and livelier** (`js/hara-sahra.js`). Outside: three striped peaks, seven panels, a tall doorway where a tanoura and the gorilla show through, big speakers and more bulbs. Inside it's bigger than the screen and you walk through it: two tanoura dancers turning against each other, a singer with a mic, the band, the gorilla dancing round the floor (kids shout when he beats his chest), sweeping spotlights, four tables, the ful cart, the aragoz, the drinks bar, and a photo crescent where a mother photographs her kids for their father working abroad. Stand still on the dance floor and you dance too. A scene can stop the music for the last call (`["prop", "hush", 1]` with `["hush"]`, and `["hush", false]` to bring it back).
+- **The musaharati's drum** (`js/audio.js`): a baza, a small copper kettle drum with a goatskin head, beaten with a leather strap. Each beat is one stroke, in time with his arm: a low round "dum" in the middle of the skin or a dry "tak" near the rim, with the copper ringing under it and the lane's walls answering a beat later. Between calls he plays his phrase: dum . dum . dum-tak-dum. (Before, every beat played a whole four-stroke phrase on top of the last one.)
+- **Walking along in a scene** (`js/map.js`): `["along", id, lead, back, side]` has someone walk behind someone else until `["along", id]`, and `["beat", "mesa", v]` has the musaharati drum as he walks. The round uses both. Street-name banners stay quiet while you walk along behind someone; the street sounds still change.
 - **A fix in the engine** (`js/map.js`): a line said while the screen is black now sits over the black and a tap anywhere moves it on. Before, it was hidden under the black and the game looked stuck.

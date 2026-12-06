@@ -649,6 +649,21 @@
   }
 
   /* ---------------- moving about ---------------- */
+  // in a scene, walking along behind someone (the round, behind the musaharati): a spot behind him (back px) and to his
+  // side (side px), found again every quarter second; faster when left behind, slower when close
+  function tagAlong(a, dt) {
+    var g = a.tag, ld = g.lead;
+    if (actors.indexOf(ld) < 0 && ld !== player) { a.tag = null; return; }
+    g.t -= dt;
+    if (g.t > 0) return;
+    g.t = 0.25;
+    var f = ld.dir, bx = f === 2 ? 1 : f === 3 ? -1 : 0, by = f === 1 ? 1 : f === 0 ? -1 : 0;
+    var tx = ld.x + bx * g.back - by * g.side, ty = ld.y + by * g.back + bx * g.side * 0.5, d = hyp(a.x, a.y, tx, ty);
+    if (d > 6 || (ld.moving && d > 3)) {
+      a.path = findPath(a.x, a.y, tx, ty) || [[tx, ty]];
+      a.speed = Math.max(ld.speed || SPEED * 0.6, SPEED * 0.5) * (d > 34 ? 1.35 : d > 14 ? 1.08 : 0.9);
+    } else if (!a.path) { var fx = ld.x - a.x, fy = ld.y - a.y; a.dir = ld.moving ? ld.dir : Math.abs(fx) > Math.abs(fy) ? (fx < 0 ? 2 : 3) : (fy < 0 ? 1 : 0); }
+  }
   function moveActor(a, dt) {
     if (!a.path || !a.path.length) { a.moving = false; a.path = null; return false; }
     var p = a.path[0], dx = p[0] - a.x, dy = p[1] - a.y, d = Math.hypot(dx, dy), step = a.speed * dt;
@@ -1281,6 +1296,7 @@
       var info = placeText(P), a = audio();
       if (a && a.scene) a.scene(info.bed, time);
       if (intro || (bannerSeen[id] && T - bannerSeen[id] < (cutOn ? 180 : 45))) return; // in a scene, coming back to the street it's in isn't news
+      if (cutOn && player.tag) return; // walking along behind someone in a scene (the round): their calls are the news, not the street names
       bannerSeen[id] = T;
       showBanner(info.name, fmt(info.sub), "");
     }
@@ -1306,15 +1322,20 @@
 
   /* ---------------- life ---------------- */
   // someone with a round to walk: the musaharati through the hara at suhoor, the tea boy between the tables
+  // the musaharati's phrase (js/audio.js BAZA), one stroke at a time, his arm coming down on each; v 0 is out of earshot
+  function beatPhrase(a, v) {
+    var au = audio(), P = (au && au.BAZA) || [[0, "dum", 1]];
+    P.forEach(function (h) { setTimeout(function () { a.kick = 0.16; if (v > 0 && au && au.baza) au.baza(v * h[2], h[1]); }, h[0] * 1000); });
+  }
   function stepRoute(a, dt) {
     var r = a.route, M = WD.MESA, pts = r.pts || (M && M.route) || [];
     if (!pts.length) return;
     if (!r.pts) { // the musaharati beats his drum as he goes: dum, dum, dum-dum
       r.drum = (r.drum == null ? 1 : r.drum) - dt;
       if (r.drum <= 0) {
-        r.drum = a.path ? 2.4 : 1.6; a.kick = 0.22;
-        var d = hyp(player.x, player.y, a.x, a.y), au = audio();
-        if (d < 150 && au && au.fxv) au.fxv("baza", Math.max(0.12, 1 - d / 150));
+        r.drum = a.path ? 2.6 : 1.9;
+        var d = hyp(player.x, player.y, a.x, a.y);
+        beatPhrase(a, d < 150 ? Math.max(0.12, 1 - d / 150) : 0);
       }
     }
     function stop() {
@@ -2344,6 +2365,8 @@
     actors.forEach(function (a) {
       if (a.kick > 0) a.kick -= dt; stepFx(a, dt);
       if (a.scripted && a.dance != null && !a.moving) { a.dance += dt; a.danceF = ((a.dance * 4.2) | 0) % 4; a.dir = [0, 2, 0, 3][((a.dance / 1.1) | 0) % 4]; } // ["pose", id, "dance"] in a scene
+      if (a.tag && cutOn) tagAlong(a, dt);
+      if (a.beat && cutOn) { a.beat.t -= dt; if (a.beat.t <= 0) { a.beat.t = 2.7; beatPhrase(a, a.beat.v * Math.max(0, 1 - hyp(player.x, player.y, a.x, a.y) / 240)); } } // fainter as he walks off
     });
     if (RM && RM.pray && dark()) stepPray(dt);
     if (RM && RM.tick) RM.tick(RA(), dt, roomApi);
@@ -2525,7 +2548,7 @@
       cutOn = false;
       root.classList.remove("cut");
       shot = null; zoomGoal = (RM && RM.zoom) || 1;
-      actors.forEach(function (a) { a.scripted = false; if (!a.keepItem) a.item = null; a.onArrive = null; if (a !== player && a.path && !a.kind) a.path = null; });
+      actors.forEach(function (a) { a.scripted = false; a.tag = null; a.beat = null; if (!a.keepItem) a.item = null; a.onArrive = null; if (a !== player && a.path && !a.kind) a.path = null; });
       player.item = null; player.sit = false; player.prayPose = null; player.pray = null;
       refreshHud();
     },
@@ -2645,6 +2668,16 @@
     each: function (fn) { actors.forEach(function (a) { if (a !== player) fn(a); }); },
     near: function (at, r) { var p = pointOf(at); return p ? actors.filter(function (a) { return a !== player && hyp(a.x, a.y - 14, p.x, p.y) < r; }) : []; },
     follow: function (id, on) { var a = findActor(id); if (a && a !== player) { a.follow = !!on; a.scripted = false; a.sit = false; } },
+    // ["along", id, lead, back, side]: id walks along behind lead until ["along", id]
+    along: function (id, lead, back, side) {
+      var a = findActor(id), l = lead && findActor(lead);
+      if (!a) return;
+      if (!l) { a.tag = null; return; }
+      a.tag = { lead: l, back: back == null ? 14 : back, side: side || 0, t: 0 };
+      a.sit = false; a.dance = null; if (a !== player) a.scripted = true;
+    },
+    // ["beat", id, v]: the musaharati beats his phrase as he goes, every few steps, until ["beat", id]
+    beat: function (id, v) { var a = findActor(id); if (a) a.beat = v ? { v: v, t: 0 } : null; },
     wait: wait,
     shake: function (ms, amp) { shakeT = (ms || 400) / 1000; shakeAmp = amp || 1.5; },
     flash: function (c, ms) {
@@ -2666,10 +2699,19 @@
     says: function (id, t, ms) { var a = findActor(id); if (a) says.push({ a: a, t: t, until: T + (ms || 1800) / 1000 }); },
     ball: ballCmd,
     loc: function () { return LOC; },
-    // the musaharati's drum, by hand: n beats, soft or loud (v), his arm coming down on each
+    // the musaharati's drum, by hand: n strokes gap ms apart, soft or loud (v), his arm coming down on each. The first
+    // and the last are full strokes in the middle of the skin; the ones between go dum, tak, dum... n "phrase": his phrase
     drum: function (id, v, n, gap) {
-      var a = findActor(id), q = Promise.resolve();
-      for (var i = 0; i < (n || 1); i++) q = q.then(function () { if (a) a.kick = 0.22; var au = audio(); if (au && au.fxv) au.fxv("baza", v == null ? 1 : v); return wait(gap || 650); });
+      var a = findActor(id), q = Promise.resolve(), vol = v == null ? 1 : v, au = audio();
+      if (n === "phrase") { if (a) beatPhrase(a, vol); return wait(1700); }
+      n = n || 1;
+      for (var i = 0; i < n; i++) (function (i) {
+        q = q.then(function () {
+          if (a) a.kick = 0.2;
+          if (au && au.baza) au.baza(vol * (i === 0 ? 1 : 0.85), i === 0 || i === n - 1 || i % 2 === 0 ? "dum" : "tak");
+          return wait(gap || 650);
+        });
+      })(i);
       return q;
     },
     // someone drawn by hand every frame (the tanoura dancer out in the lane): fn(R, x, y, a), or null for their sprite again

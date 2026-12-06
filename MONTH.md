@@ -29,7 +29,7 @@ These are the days that build attachment between the player and the hara's peopl
 
 | Day | Gathering |
 |---|---|
-| 2 | Youssef's first fast: at Hamdi's grocery his mother quietly puts back his suhoor; at 3 AM Zeinhom's round, which starts and ends at Sayed's tent, leaves suhoor on the windows that stay dark (DAY2.md) |
+| 2 | Youssef's first fast: at Hamdi's grocery his mother quietly puts back his suhoor; at suhoor Zeinhom's round, which starts and ends at Sayed's tent, leaves suhoor on the windows that stay dark (DAY2.md) |
 | 5 | The first Friday: a family iftar on your roof, with the cousins, and Nemat coming up from her flat with a tray |
 | 12 | Saber's workshop reopens; kids watch him make the first wooden lantern |
 | 16 | Suhoor on the roofs: three rooftops share one pot of ful across the parapets |
