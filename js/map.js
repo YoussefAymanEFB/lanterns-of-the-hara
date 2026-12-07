@@ -259,7 +259,7 @@
       showWay(td);
     });
     choiceBox = el("div", "mp-choices", ui);
-    hint = el("p", "mp-hint", ui); hint.textContent = "اضغط على أي حتة عشان تمشي، أو على حد عشان تكلّمه. في الحارة خبايا مستخبية ✦";
+    hint = el("p", "mp-hint", ui); hint.textContent = fmt("{اضغط|اضغطي} على أي حتة عشان تمشي، أو على حد عشان {تكلّمه|تكلّميه}. في الحارة خبايا مستخبية ✦");
     // the dialogue box: the words, and the speaker's portrait in its own frame with the name under it
     dlg = el("div", "mp-dlg", ui); dlg.hidden = true; dlg.setAttribute("aria-live", "polite");
     var body = el("div", "mp-dlg-b", dlg);
@@ -2430,11 +2430,11 @@
     qs.forEach(function (q) {
       var li = el("li", "mq" + (q.done ? " done" : " now"), qList);
       if (q.face && !q.done) { var fimg = el("img", "", li); fimg.src = "assets/faces/" + q.face + ".webp"; fimg.alt = ""; }
-      var sp = el("span", "", li); sp.textContent = q.t;
+      var sp = el("span", "", li); sp.textContent = fmt(q.t);
       el("i", "ck", li).setAttribute("aria-hidden", "true");
       if (!q.done) (q.subs || []).forEach(function (x) {
         var sl = el("li", "mq-sub" + (x.done ? " done" : ""), qList);
-        el("span", "", sl).textContent = x.t;
+        el("span", "", sl).textContent = fmt(x.t);
         el("i", "ck", sl).setAttribute("aria-hidden", "true");
       });
     });
@@ -2467,7 +2467,7 @@
       });
     }
     var mem = el("li", "mp-qmem", qList);
-    mem.textContent = "يوم " + ar(day) + " من ٣٠ رمضان · خبايا لقيتها: " + ar(memCount()) + " من " + ar(WD.SECRETS.length);
+    mem.textContent = "يوم " + ar(day) + " من ٣٠ رمضان · " + fmt("خبايا {لقيتها|لقيتيها}: ") + ar(memCount()) + " من " + ar(WD.SECRETS.length);
   }
   function refreshHud() {
     if (!taskEl) return;

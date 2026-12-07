@@ -220,6 +220,27 @@ for (const ep of Object.values(sandbox.HARA.worldEpisodes)) {
   if (errors.length) { failed = true; console.log(`✗ ${label}`); errors.slice(0, 40).forEach((e) => console.log("   - " + e)); }
   else console.log(`✓ ${label}: ${ids.length} nodes, ${paths} paths, ${minC}–${maxC} choices per path, ${GIVES} donation moments on every path`);
 }
+// spelling: words that are said one way in Egyptian but written another (ظ said as ض, ذ said as د), and slips we've had.
+// Each entry is [wrong, right]; a match anywhere in the game's text fails the check. Harakat between letters are ignored.
+{
+  const WRONG = [
+    ["ضهر", "ظهر"], ["ضلمة", "ظلمة"], ["ضلمه", "ظلمة"], ["نضارة", "نظارة"], ["نضيف", "نظيف"], ["نضف", "نظف"], ["نضّف", "نظّف"],
+    ["انتضر", "انتظر"], ["ضرف", "ظرف"], ["ضل الجميزة", "ظل الجميزة"], ["أدان", "أذان"], ["مادنة", "مئذنة"], ["دهب", "ذهب"],
+    ["دقن", "ذقن"], ["كاس العالم", "كأس العالم"], ["لللي", "للي"], ["كإن", "كأن"], ["إمبارح", "امبارح"], ["متقسومة", "مقسومة"],
+    ["ملك الصغيرة", "(that name is retired)"]
+  ];
+  const H = "[\\u064B-\\u0652]*";
+  const res = WRONG.map(([a, b]) => [new RegExp([...a].join(H), "g"), a, b]); // anywhere in a word, so «الضهر» and «وضهرها» count too
+  const texts = ["js", "episodes"].flatMap((d) => fs.readdirSync(path.join(root, d)).filter((f) => f.endsWith(".js")).map((f) => d + "/" + f)).concat(["walk.html", "index.html", "classic.html"]);
+  const hits = [];
+  texts.forEach((f) => {
+    const p = path.join(root, f);
+    if (!fs.existsSync(p)) return;
+    fs.readFileSync(p, "utf8").split("\n").forEach((l, i) => res.forEach(([re, a, b]) => { re.lastIndex = 0; if (re.test(l)) hits.push(`${f}:${i + 1} «${a}» → «${b}»`); }));
+  });
+  if (hits.length) { failed = true; console.log("✗ spelling"); hits.slice(0, 40).forEach((e) => console.log("   - " + e)); }
+  else console.log(`✓ spelling: none of ${WRONG.length} known misspellings in ${texts.length} files`);
+}
 // the live link plays the built files in dist/, so they must match the sources before pushing
 {
   const r = require("child_process").spawnSync(process.execPath, [require("path").join(__dirname, "build-walk.js"), "--check"], { encoding: "utf8" });

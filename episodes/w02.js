@@ -108,14 +108,14 @@ window.HARA = window.HARA || {}; HARA.worldEpisodes = HARA.worldEpisodes || {};
       [8100, "maalem", "«دور واحد بس يا عم زينهم!»"]
     ], crew)).concat([
       ["cam", [503, 446], 2.2, 700],
-      "البيت البنفسجي اللي جنب القهوة. الشباك اللي جنب الباب لسه ضلمة."
+      "البيت البنفسجي اللي جنب القهوة. الشباك اللي جنب الباب لسه ظلمة."
     ], hangAt({ key: "roundC2", door: [503, 452], gift: o.gift, hang: hang[0], keep: o.keep }), [
-      "عم زينهم خبط على الباب خبطتين خفاف… خبطته هو. ودقّ دقتين واطيين على الطبلة، ومشي على طول."
+      "عم زينهم خبط على الباب خبطتين خفاف… خبطته هو. ودقّ دقتين واطيين على الطبلة، ومشى على طول."
     ], leg([458, 474, 2], [], crew, 1.3), [
       ["cam", [482, 462], 2, 600],
       ["wait", 500], ["prop", "roundC2", 2], ["sfx", "tap"],
       ["face", "youssef", 3], ["emote", "youssef", "!", 300],
-      "ووراكم… الشباك الضلمة نوّر.",
+      "ووراكم… الشباك الظلمة نوّر.",
       { who: "youssef", t: "«نوّر!»" },
       ["face", "mesa", "youssef"],
       { who: "mesa", t: "«ما تبصّش ورا يا يوسف. دي أصول المهنة.»" }
@@ -134,7 +134,7 @@ window.HARA = window.HARA || {}; HARA.worldEpisodes = HARA.worldEpisodes || {};
       [3500, "youssef", "«السحور!»"]
     ], crew), [
       ["cam", [410, 238], 2.1, 700],
-      "البيت الأصفر اللي جنب الجامع. ونفس الحكاية: الشباك اللي جنب الباب… ضلمة."
+      "البيت الأصفر اللي جنب الجامع. ونفس الحكاية: الشباك اللي جنب الباب… ظلمة."
     ], hangAt({ key: "roundN3", door: [405, 236], gift: o.gift, hang: hang[1], before: o.n3 && o.n3.before, after: o.n3 && o.n3.after }),
     // across the square, past the sheikh at the mosque door: the pink house
     leg([132, 264, 2], [
@@ -203,7 +203,7 @@ window.HARA = window.HARA || {}; HARA.worldEpisodes = HARA.worldEpisodes || {};
       { who: "me", t: "«حلوة.»" },
       ["wait", 400], ["face", "nourah", 1],
       { who: "nourah", t: "«ما {تقولّوش|تقوليلوش} إنها حلوة… هيتغرّ.»" },
-      "فانوسين. والضلمة رجعت لورا برواز كمان."
+      "فانوسين. والظلمة رجعت لورا برواز كمان."
     ],
 
     nodes: {
@@ -225,14 +225,14 @@ window.HARA = window.HARA || {}; HARA.worldEpisodes = HARA.worldEpisodes || {};
           ["item", "nourah", "plateCov"],
           ["walk&", "youssef", 116, 176, 2], ["walk", "nourah", 100, 172, 2],
           "نورة شايلة طبق متغطّي بفوطة بيضا بإيديها الاتنين، كأنه كنز. ويوسف وراها بينطّ.",
-          { who: "nourah", t: "«ماما بتقولّكم رمضان كريم… وبعتالكم قطايف.»" },
+          { who: "nourah", t: "«ماما بتقولّكم رمضان كريم… وباعتالكم قطايف.»" },
           ["face", "mama", 0], ["emote", "mama", "!"], ["jump", "mama", 200],
           { who: "mama", t: "«قطايف أم يوسف؟! أيوه بقى… كده رمضان بقى رمضان.»" },
           ["face", "mama", 1],
           ["jump", "youssef"],
           { who: "youssef", t: "«وبكرة أنا صايم! يوم كامل، من السحور للمدفع!»" },
           ["face", "nourah", "youssef"],
-          { who: "nourah", t: "«امبارح صام لحد الضهر… وبعدين شرب من الحنفية.»" },
+          { who: "nourah", t: "«امبارح صام لحد الظهر… وبعدين شرب من الحنفية.»" },
           ["emote", "youssef", "angry", 300],
           { who: "youssef", t: "«كنت بتمضمض!»" },
           ["face", "nourah", 1], ["face", "youssef", 1],
@@ -333,7 +333,7 @@ window.HARA = window.HARA || {}; HARA.worldEpisodes = HARA.worldEpisodes || {};
         lines: [
           ["face", "me", 3],
           ["cam", [514, 636], 2.3, 900],
-          "قدام بقالة عم حمدي. أم يوسف واقفة عند الترابيزة، وضهرها {ليك|ليكي}.",
+          "قدام بقالة عم حمدي. أم يوسف واقفة عند الترابيزة، وظهرها {ليك|ليكي}.",
           "وعلى الترابيزة: بيض، وجبنة بيضا، وحتة حلاوة، وباكو شاي، وكيس سكر.",
           ["face", "hamdi", "omyoussef"],
           { who: "hamdi", name: "عم حمدي", t: "«سحور ملوكي يا أم يوسف! بيض وجبنة وحلاوة…»" },
@@ -493,7 +493,7 @@ window.HARA = window.HARA || {}; HARA.worldEpisodes = HARA.worldEpisodes || {};
           { if: "gave_g1_free", who: "mama", t: "«الطبق ما يرجعش فاضي… ومحدش هيسأل رجع بإيه.»" },
           // the paid ways: her béchamel, as every year
           { if: "!gave_g1_free", do: [["walk", "mama", 19, 86, 1], ["item", "mama", "pastaTray", 500]] },
-          { if: "!gave_g1_free", t: "ماما فتحت الفرن وطلّعت صينية مكرونة بالبشاميل… متقسومة نصين من الصبح." },
+          { if: "!gave_g1_free", t: "ماما فتحت الفرن وطلّعت صينية مكرونة بالبشاميل… مقسومة نصين من الصبح." },
           { if: "!gave_g1_free", do: [["walk", "mama", 58, 160, 3], ["face", "mama", "me"]] },
           { if: "!gave_g1_free", who: "mama", t: "«أنا عاملة حسابهم فيها من الصبح. طبق أم يوسف بييجي كل سنة تاني يوم رمضان.»" },
           { if: "!gave_g1_free", do: [["item", "mama", "platePasta", 400]] },
@@ -686,7 +686,7 @@ window.HARA = window.HARA || {}; HARA.worldEpisodes = HARA.worldEpisodes || {};
           ["spawn", "mesa", "mesa", 214, 694, 2], ["spawn", "jana", "k2+l", 224, 698, 2], ["spawn", "adam", "k8+l", 232, 700, 2],
           ["cam", [84, 672], 1.8, 0],
           ["fade", 0, 600],
-          "{نزلت|نزلتي} الزقاق على طراطيف صوابعك. شباك يوسف ضلمة.",
+          "{نزلت|نزلتي} الزقاق على طراطيف صوابعك. شباك يوسف ظلمة.",
           ["walk", "me", 46, 678, 1],
           ["cam", [46, 640], 3, 800],
           ["sfx", "tap"], ["wait", 350], ["sfx", "tap"], ["wait", 800],
@@ -820,7 +820,7 @@ window.HARA = window.HARA || {}; HARA.worldEpisodes = HARA.worldEpisodes || {};
           ["emote", "mesa", "♪", 400],
           { who: "mesa", t: "«الواد ده هيطلع مسحراتي.»" }
         ],
-        give: { prompt: "تلات شبابيك في الحارة لسه ضلمة… وعم زينهم بيعدّي على أبوابهم كل ليلة.", options: [
+        give: { prompt: "تلات شبابيك في الحارة لسه ظلمة… وعم زينهم بيعدّي على أبوابهم كل ليلة.", options: [
           { key: "z_free", price: 0, icon: "🥁", t: "{تخبط|تخبطي} مع عم زينهم على الجيران: كل بيت منوّر يطلّع حاجة", log: "{لمّيت|لمّيتي} سحور من الجيران مع عم زينهم", next: "z_free" },
           { key: "z_10", price: 10, icon: "🍞", t: "عيش سخن من أول خبزة عند عم حسن، على الأبواب التلاتة", log: "{علّقت|علّقتي} عيش سخن على تلات أبواب", next: "z_10" },
           { key: "z_50", price: 50, icon: "🛍️", t: "شنطة سحور من خيمة عم سيد على باب منهم", log: "{علّقت|علّقتي} شنطة سحور على باب", next: "z_50" },
@@ -838,7 +838,7 @@ window.HARA = window.HARA || {}; HARA.worldEpisodes = HARA.worldEpisodes || {};
           ["emote", "mesa", "♪", 300],
           { who: "mesa", t: "«دي أحلى فكرة سمعتها من تلاتين سنة.»" },
           ["walk", "mesa", 112, 694, 3], ["face", "mesa", 1], ["drum", "mesa", 0.7, 3, 420],
-          { who: "mesa", t: "«يا حاجة نعمات! عندك حاجة للي شبابيكهم ضلمة؟»" },
+          { who: "mesa", t: "«يا حاجة نعمات! عندك حاجة للي شبابيكهم ظلمة؟»" },
           ["cam", [140, 628], 2, 800],
           { who: "nemat", t: "«عندي جبنة… ومش عايزة أعرف رايحة لمين!»" },
           ["sfx", "basket"], ["prop", "nbasketK", 1], ["tween", "nbasket", 0, 1, 1600],
@@ -998,7 +998,7 @@ window.HARA = window.HARA || {}; HARA.worldEpisodes = HARA.worldEpisodes || {};
           ["walk", "me", 196, 234, 1],
           ["cam", [180, 196], 1.9, 700],
           ["jump", "youssef"], ["emote", "youssef", "!", 300],
-          { who: "youssef", t: "«غوريلا!!! حمو ما كانش بيكدب!»" },
+          { who: "youssef", t: "«غوريلا!!! حمو ما كانش بيكذب!»" },
           ["walk", "gorilla", 180, 184, 0],
           ["emote", "gorilla", "♥", 500],
           "الغوريلا وقف قدام يوسف، وخبط على صدره… وبعدين شاور على الأرض: يعني ارقص.",
@@ -1041,7 +1041,7 @@ window.HARA = window.HARA || {}; HARA.worldEpisodes = HARA.worldEpisodes || {};
         lines: [
           ["prop", "hush", 1], ["hush"],
           ["item", "mesa", null], ["item", "youssef", "baza", 500],
-          "عم زينهم إدّى يوسف الطبلة والعصاية… ويوسف بصّ لها كأنها كاس العالم.",
+          "عم زينهم إدّى يوسف الطبلة والعصاية… ويوسف بصّ لها كأنها كأس العالم.",
           ["wait", 500], ["jump", "youssef"], ["sfx", "drum"], ["shake", 400, 1.4],
           "دقة واحدة… بكل قوته.",
           ["wait", 600],
@@ -1213,7 +1213,7 @@ window.HARA = window.HARA || {}; HARA.worldEpisodes = HARA.worldEpisodes || {};
           ["wait", 900],
           ["pose", "youssef", "doze"],
           "وبعد دقيقة… يوسف نام وهو قاعد، وراسه على الباب.",
-          { if: "bet", t: "والرهان؟ نام بعد الأدان بدقيقة… يعني {خسرت|خسرتي} بدقيقة. بس محدش هياخد كورة نورة." },
+          { if: "bet", t: "والرهان؟ نام بعد الأذان بدقيقة… يعني {خسرت|خسرتي} بدقيقة. بس محدش هياخد كورة نورة." },
           ["prop", "omyDoor", 1], ["spawn", "omyoussef", "omyoussef", 19, 664, 0], ["walk", "omyoussef", 20, 670, 0],
           ["emote", "omyoussef", "♥", 500],
           { who: "omyoussef", t: "«أول يوم صيام… وأول مرة ينام على العتبة.»" },

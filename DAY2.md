@@ -40,7 +40,7 @@ The rules for this version:
 ### 1 · The door (asr)
 Nourah brings a plate under a white cloth, like treasure. Mama: «قطايف أم يوسف؟! أيوه بقى… كده رمضان بقى رمضان.»
 - Youssef: «وبكرة أنا صايم! يوم كامل، من السحور للمدفع!»
-- Nourah: «امبارح صام لحد الضهر… وبعدين شرب من الحنفية.» Youssef: «كنت بتمضمض!»
+- Nourah: «امبارح صام لحد الظهر… وبعدين شرب من الحنفية.» Youssef: «كنت بتمضمض!»
 - Youssef: «اللي يصوم يتسحّر زي الكبار. وعم زينهم المسحراتي هينادي اسمي!» Nourah: «وإنت بتنام زي الحجر.»
 
 **Choice 1:**
@@ -114,7 +114,7 @@ The three dark windows are on the ground floors of the lilac house by the café,
 At each dark window one of you hangs the bag on the handle (a box goes on the step). Zeinhom knocks twice, softly, two low strokes of the drum, and walks on without looking back. At the café door the window lights up behind you: «ما تبصّش ورا يا يوسف. دي أصول المهنة.» Youssef hangs the one at the ochre house himself. On the three-door ways, at the corner of the mosque square everyone turns; the camera goes to the pink house, lit («واحد…»), then the ochre one («اتنين…»), «والبنفسجي اللي عند القهوة… تلاتة!» «مش قلت لك ما تبصّش ورا؟» «أنا ما بصّيتش… أنا بعدّ.» Then back to the tent, Youssef running ahead: «الغوريلا! أنا جاي يا غوريلا!»
 
 ### 6 · Inside the tent, and the last call
-The round ends where it always does: you walk in through the tent door. Inside, the band is playing, Medhat and Raafat spin their tanouras in opposite directions on the stage, and the whole hara is at the low tables. On the floor in front of the stage, a gorilla is dancing. «غوريلا!!! حمو ما كانش بيكدب!» The gorilla beats his chest at Youssef and points at the floor, so Youssef dances, and calls you to dance too. «مين اللي جوّه الغوريلا؟» «محدش يعرف. ودي أحلى حاجة فيه.» (It's his first year: Sayed says the whole hara is guessing.) Sayed brings Zeinhom the plate he kept for him.
+The round ends where it always does: you walk in through the tent door. Inside, the band is playing, Medhat and Raafat spin their tanouras in opposite directions on the stage, and the whole hara is at the low tables. On the floor in front of the stage, a gorilla is dancing. «غوريلا!!! حمو ما كانش بيكذب!» The gorilla beats his chest at Youssef and points at the floor, so Youssef dances, and calls you to dance too. «مين اللي جوّه الغوريلا؟» «محدش يعرف. ودي أحلى حاجة فيه.» (It's his first year: Sayed says the whole hara is guessing.) Sayed brings Zeinhom the plate he kept for him.
 
 Then the band stops, the tanouras stand still, and so does the gorilla. «آخر نداء قبل الإمساك… والليلة مش بتاعي. يلا يا مسحراتي.» Youssef: «أنا؟!»
 

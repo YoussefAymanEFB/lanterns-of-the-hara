@@ -209,8 +209,8 @@
     var ok = h("button", { type: "button", "class": "wl-btn", text: "تمام" });
     ok.disabled = !gender;
     function pick(g) { gender = g; mB.setAttribute("aria-pressed", g === "m"); fB.setAttribute("aria-pressed", g === "f"); ok.disabled = false; }
-    var mB = h("button", { type: "button", "class": "wl-who", "aria-pressed": gender === "m" ? "true" : "false", onclick: function () { pick("m"); } }, [spinner("boy"), h("span", { text: "انت" })]);
-    var fB = h("button", { type: "button", "class": "wl-who", "aria-pressed": gender === "f" ? "true" : "false", onclick: function () { pick("f"); } }, [spinner("girl"), h("span", { text: "انتي" })]);
+    var mB = h("button", { type: "button", "class": "wl-who", "aria-pressed": gender === "m" ? "true" : "false", onclick: function () { pick("m"); } }, [spinner("boy"), h("span", { text: "إنت" })]);
+    var fB = h("button", { type: "button", "class": "wl-who", "aria-pressed": gender === "f" ? "true" : "false", onclick: function () { pick("f"); } }, [spinner("girl"), h("span", { text: "إنتي" })]);
     ok.addEventListener("click", function () {
       S.prefs.name = input.value.replace(/[{}|<>]/g, "").trim().slice(0, 18);
       S.prefs.gender = gender; save();
@@ -237,11 +237,11 @@
     sheet("wl-card", [h("div", { "class": "wl-panel" }, [
       h("h2", { "class": "wl-h", text: "فوانيس الحارة" }),
       h("p", { "class": "wl-k", text: T(inStory ? "الحكاية بتتحفظ لوحدها. لما {ترجع|ترجعي} {هتكمّل|هتكمّلي} من نفس المشهد." : "الحارة {مستنياك|مستنياكي}.") }),
-      h("button", { type: "button", "class": "wl-btn", text: "ارجع للحارة", onclick: closeSheet }),
+      h("button", { type: "button", "class": "wl-btn", text: T("{ارجع|ارجعي} للحارة"), onclick: closeSheet }),
       h("p", { "class": "wl-darb" }, ["درب الفوانيس: ", h("b", { text: ar(H.darbLit()) + " من ٣٠" }), H.darbLit() ? " فانوس منوّر." : T(" فانوس منوّر. كل يوم {تساعد|تساعدي} فيه حد، فانوس بينوّر.")]),
       walkSwitch(),
-      h("p", { "class": "wl-k wl-small", text: T("لو {عايز|عايزة} الحكاية بس من غير لف في الحارة، {شغّل|شغّلي} المشي التلقائي: {دوس|دوسي} على السهم الدهبي ويوديك على المهمة على طول.") }),
-      PREVIEW && MAP.isOpen() ? h("button", { type: "button", "class": "wl-btn ghost", text: "غيّر الوقت · " + (CLOCKS[MAP.time()] || ""), onclick: nextTime }) : null,
+      h("p", { "class": "wl-k wl-small", text: T("لو {عايز|عايزة} الحكاية بس من غير لف في الحارة، {شغّل|شغّلي} المشي التلقائي: {دوس|دوسي} على السهم الذهبي {ويوديك|ويوديكي} على المهمة على طول.") }),
+      PREVIEW && MAP.isOpen() ? h("button", { type: "button", "class": "wl-btn ghost", text: T("{غيّر|غيّري} الوقت · ") + (CLOCKS[MAP.time()] || ""), onclick: nextTime }) : null,
       lastDone() ? h("button", { type: "button", "class": "wl-btn ghost", text: "صفحة يومك", onclick: function () { var ld = lastDone(); journal(ld, S.done[ld.id], true); } }) : null,
       h("button", { type: "button", "class": "wl-btn ghost", text: "الشاشة الأولى", onclick: function () { closeSheet(); showTitle(); } })
     ])]);
@@ -263,11 +263,11 @@
     setTimeout(function () {
       if (!MAP.isOpen() || !layer.hidden) return;
       sheet("wl-card wl-tip", [h("div", { "class": "wl-panel" }, [
-        h("h2", { "class": "wl-h", text: "السهم الدهبي" }),
-        h("p", { text: T("مهمتك مكتوبة فوق، والسهم الدهبي بيشاور على مكانها. {امشي|امشي} في الحارة براحتك، {وكلّم|وكلّمي} الناس، {ودوّر|ودوّري} على الخبايا.") }),
-        h("p", { text: T("ولو {عايز|عايزة} الحكاية بس من غير لف، {شغّل|شغّلي} «المشي التلقائي»: {دوس|دوسي} على السهم، ويوديك على المهمة لوحده. {وتقدر|وتقدري} {تغيّره|تغيّريه} في أي وقت من القائمة 📖.") }),
+        h("h2", { "class": "wl-h", text: "السهم الذهبي" }),
+        h("p", { text: T("مهمتك مكتوبة فوق، والسهم الذهبي بيشاور على مكانها. {امشي|امشي} في الحارة براحتك، {وكلّم|وكلّمي} الناس، {ودوّر|ودوّري} على الخبايا.") }),
+        h("p", { text: T("ولو {عايز|عايزة} الحكاية بس من غير لف، {شغّل|شغّلي} «المشي التلقائي»: {دوس|دوسي} على السهم، {ويوديك|ويوديكي} على المهمة لوحده. {وتقدر|وتقدري} {تغيّره|تغيّريه} في أي وقت من القائمة 📖.") }),
         h("button", { type: "button", "class": "wl-btn", text: T("{هلف|هلف} بنفسي"), onclick: closeSheet }),
-        h("button", { type: "button", "class": "wl-btn ghost", text: T("{شغّل|شغّلي} المشي التلقائي"), onclick: function () { setAutoWalk(true); closeSheet(); toast(T("تمام. {دوس|دوسي} على السهم ويوديك.")); } })
+        h("button", { type: "button", "class": "wl-btn ghost", text: T("{شغّل|شغّلي} المشي التلقائي"), onclick: function () { setAutoWalk(true); closeSheet(); toast(T("تمام. {دوس|دوسي} على السهم {ويوديك|ويوديكي}.")); } })
       ])]);
     }, 1400);
   }
@@ -645,10 +645,10 @@
     var giftList = h("ul", { "class": "wl-gifts" }, gifts.map(function (g) { return h("li", null, [T(g.t), " — ", h("b", { text: g.price && g.status === "paid" ? ar(g.price) + " جنيه" : "ببلاش" })]); }));
     var giftCard = h("div", { "class": "wl-gift" }, [
       h("p", { "class": "wl-gift-main", text: free ? T(ep.freeLine || "{اخترت|اخترتي} تنادي الحارة، مرتين.") : "تبرعاتك النهارده: " + ar(total) + " جنيه" }),
-      h("p", { "class": "wl-gift-sub", text: free ? T("الدالّ على الخير كفاعله. {ابعت|ابعتي} الحكاية لحد يكمّلها.") : T("راحت لحملات EFB في رمضان. الرقم ده بيظهر {ليك انت|ليكي انتي} بس، ومش بيظهر في المشاركة.") }),
+      h("p", { "class": "wl-gift-sub", text: free ? T("الدالّ على الخير كفاعله. {ابعت|ابعتي} الحكاية لحد يكمّلها.") : T("راحت لحملات EFB في رمضان. الرقم ده بيظهر {ليك إنت|ليكي إنتي} بس، ومش بيظهر في المشاركة.") }),
       giftList
     ]);
-    var share = h("button", { type: "button", "class": "wl-btn" + (free ? "" : " ghost"), text: "شارك الحكاية", onclick: function () { COH.track("share", { episode: ep.id }); COH.share({ episode: ep.id, title: "فوانيس الحارة", text: ep.shareText }); } });
+    var share = h("button", { type: "button", "class": "wl-btn" + (free ? "" : " ghost"), text: T("{شارك|شاركي} الحكاية"), onclick: function () { COH.track("share", { episode: ep.id }); COH.share({ episode: ep.id, title: "فوانيس الحارة", text: ep.shareText }); } });
     var nextEp = ep.next && EPS[ep.next.id];
     var next = ep.next ? h("div", { "class": "wl-next" }, [
       ep.next.face ? h("img", { src: "assets/faces/" + ep.next.face + ".webp", alt: "" }) : null,
@@ -663,7 +663,7 @@
       h("p", { "class": "wl-counter" }, ["الليلة في الحارة: ", h("b", { text: ar(SAMPLE_COUNTER) }), " جار اتساعدوا ", h("span", { text: "(رقم تجريبي)" })]),
       next,
       nextEp && !S.run ? h("button", { type: "button", "class": "wl-btn", text: "يلا على اليوم " + ar(nextEp.day) + " · " + nextEp.title, onclick: function () { closeSheet(); begin(nextEp.id); } }) : null,
-      h("button", { type: "button", "class": "wl-btn" + (nextEp && !S.run ? " ghost" : ""), text: fromMenu ? "ارجع للحارة" : (ep.roam ? ep.roam.label : "امشي في الحارة بالليل"), onclick: function () { if (fromMenu) closeSheet(); else freeRoam(false, ep); } }),
+      h("button", { type: "button", "class": "wl-btn" + (nextEp && !S.run ? " ghost" : ""), text: fromMenu ? T("{ارجع|ارجعي} للحارة") : (ep.roam ? ep.roam.label : "امشي في الحارة بالليل"), onclick: function () { if (fromMenu) closeSheet(); else freeRoam(false, ep); } }),
       S.run ? null : h("button", { type: "button", "class": "wl-btn ghost", text: T("{العب|العبي} اليوم تاني باختيارات تانية"), onclick: function () { closeSheet(); begin(ep.id); } })
     ])]);
   }
@@ -722,7 +722,7 @@
         h("p", { "class": "wl-g-k", text: "COH · تجربة" }),
         h("h3", { "class": "wl-g-q", text: "تبرع " + ar(o.amount) + " جنيه" }),
         h("p", { "class": "wl-fine", text: "دي شاشة تجريبية. جوّه COH هتظهر شاشة الدفع الحقيقية." }),
-        h("button", { type: "button", "class": "wl-btn", text: "ادفع " + ar(o.amount) + " جنيه", onclick: function () { close("paid"); } }),
+        h("button", { type: "button", "class": "wl-btn", text: T("{ادفع|ادفعي} ") + ar(o.amount) + " جنيه", onclick: function () { close("paid"); } }),
         h("button", { type: "button", "class": "wl-btn ghost", text: "إلغاء", onclick: function () { close("cancelled"); } })
       ]));
       layer.appendChild(box);

@@ -225,10 +225,10 @@
     ]).then(function () { if (again) go(); });
   }
   var GAMEMAP = {
-    duck: ["duck", "omshaimaa", "يا {حبيبي|حبيبتي} {تعالى|تعالي}! البطة اللي {تصطادها|تصطاديها} بنمرتها. والبطة الدهبي… دي بخمسين!"],
-    shoot: ["shoot", "hanafy", "النيشان ده بيعرف الرجالة من العيال. عشر رصاصات… والبالونة الدهبي بتلاتين."],
+    duck: ["duck", "omshaimaa", "يا {حبيبي|حبيبتي} {تعالى|تعالي}! البطة اللي {تصطادها|تصطاديها} بنمرتها. والبطة الذهبي… دي بخمسين!"],
+    shoot: ["shoot", "hanafy", "النيشان ده بيعرف الرجالة من العيال. عشر رصاصات… والبالونة الذهبي بتلاتين."],
     rings: ["rings", "risha", "حلقة في رقبة إزازة… وعشرين نقطة في جيبك! أنا بقالي سنة بحاول، والإزاز بيضحك عليا."],
-    hammer: ["hammer", "antar", "ده جرس عنتر! محدش رنّه النهارده غيري. {ورّيني|ورّيني} {دراعك|دراعك}."],
+    hammer: ["hammer", "antar", "ده جرس عنتر! محدش رنّه النهارده غيري. {ورّيني|ورّيني} {ذراعك|ذراعك}."],
     swings: ["swing", "sika", "المرجيحة دي طلعت لحد السما السنة اللي فاتت! {زقّ|زقّي} صح وهتطير."]
   };
   WD.ACTS = WD.ACTS || {};
@@ -241,19 +241,19 @@
     if (!S.owned.hat) items.push(["hat", "الطرطور · " + ar(HAT) + " تذكرة", HAT]);
     if (!S.owned.balloon) items.push(["balloon", "بالونة · " + ar(BALLOON) + " تذكرة", BALLOON]);
     var opts = items.map(function (x) { return x[1]; }).concat(["بتفرّج بس"]);
-    var hello = S.owned.hat ? "الطرطور لايق عليك! كأنك اتولدت بيه." : "الطرطور ده أشهر حاجة في الملاهي. اللي يلبسه، الحارة كلها تعرف إنه كسب.";
+    var hello = S.owned.hat ? "الطرطور لايق {عليك|عليكي}! كأنك {اتولدت|اتولدتي} بيه." : "الطرطور ده أشهر حاجة في الملاهي. اللي يلبسه، الحارة كلها تعرف إنه كسب.";
     PL.scene([
       { who: "sawsan", name: NAMES.sawsan, t: "معاك " + ar(S.tickets) + " تذكرة. " + hello },
       items.length ? { who: "sawsan", name: NAMES.sawsan, t: "{عايز|عايزة} إيه؟", opts: opts, pick: function (i) { pick = items[i] || null; } } : null,
       function () {
         if (!pick) return null;
-        if (S.tickets < pick[2]) return C.say({ who: "sawsan", name: NAMES.sawsan, t: "ناقصك " + ar(pick[2] - S.tickets) + " تذكرة. {العب|العبي} نيشان ولا صيد بط و{تعالى|تعالي}، أنا مستنياك." });
+        if (S.tickets < pick[2]) return C.say({ who: "sawsan", name: NAMES.sawsan, t: "ناقصك " + ar(pick[2] - S.tickets) + " تذكرة. {العب|العبي} نيشان ولا صيد بط و{تعالى|تعالي}، أنا {مستنياك|مستنياكي}." });
         S.tickets -= pick[2]; S.owned[pick[0]] = true; PL.save();
         sfx("ding", 1); C.burst("confetti", "me", 16); C.emote("me", "♥");
         return C.cam({ on: "me", zoom: 1.9, ms: 600 }).then(function () {
-          return C.say({ who: "sawsan", name: NAMES.sawsan, t: pick[0] === "hat" ? "{وطّي|وطّي} راسك… كده! {بقيت|بقيتي} ملك الملاهي." : "{امسك|امسكي} الخيط كويس، البالونة دي عايزة تطير." });
+          return C.say({ who: "sawsan", name: NAMES.sawsan, t: pick[0] === "hat" ? "{وطّي|وطّي} راسك… كده! {بقيت ملك|بقيتي ملكة} الملاهي." : "{امسك|امسكي} الخيط كويس، البالونة دي عايزة تطير." });
         }).then(function () {
-          PL.banner(pick[0] === "hat" ? "✦ طرطور الملاهي" : "✦ بالونة الملاهي", pick[0] === "hat" ? "هتلبسه في الحارة كلها، لحد العيد" : "مربوطة في إيدك، في الحارة كلها", "deed");
+          PL.banner(pick[0] === "hat" ? "✦ طرطور الملاهي" : "✦ بالونة الملاهي", pick[0] === "hat" ? "{هتلبسه|هتلبسيه} في الحارة كلها، لحد العيد" : "مربوطة في إيدك، في الحارة كلها", "deed");
           H.map.refresh();
         });
       }
@@ -287,7 +287,7 @@
       function () { return C.go("hara", [379, 222, 1], { keepDark: true }); },
       function () { H.map.me().hidden = true; C.time("night", true); C.cam({ on: [300, 460], zoom: 0.5, ms: 0 }); return C.fade(0, 1100); },
       function () { C.cam({ on: [280, 380], zoom: 0.55, ms: 6500 }); return C.wait(1200); },
-      "من فوق العجلة، الحارة كلها باينة: الجامع والمادنة منوّرين، والفرن، والقهوة تحت الجميزة، وبيتنا… والفوانيس متعلقة بين البيوت زي عقد نور.",
+      "من فوق العجلة، الحارة كلها باينة: الجامع والمئذنة منوّرين، والفرن، والقهوة تحت الجميزة، وبيتنا… والفوانيس متعلقة بين البيوت زي عقد نور.",
       function () { return C.wait(1800); },
       function () { return C.fade(1, 700); },
       function () { return C.go("fair", [214, 140, 1], { keepDark: true }); },
@@ -301,7 +301,7 @@
   WD.ACTS.fair_carousel = function () { rideCarousel(); return true; };
   WD.ACTS.fair_wheel = function () { rideWheel(); return true; };
   WD.LOOK.fair_popcorn = [{ t: "فشار سخن بالسكر والملح. الريحة واصلة لحد البوابة." }];
-  WD.LOOK.fair_corn = [{ t: "درة مشوي على الفحم. الحبة بتطقطق وهي بتتشوي." }];
+  WD.LOOK.fair_corn = [{ t: "ذرة مشوي على الفحم. الحبة بتطقطق وهي بتتشوي." }];
 
   /* ================= the room ================= */
   function makeFair() {
@@ -385,7 +385,7 @@
         ST.calls -= dt;
         if (ST.calls <= 0 && !api.busy()) { // the stall keepers call out to the crowd
           ST.calls = rnd(5, 9);
-          var calls = [["antar", "«مين يقدر يرن الجرس؟! مين؟!»"], ["hanafy", "«النيشان يا رجالة! عشر رصاصات بس!»"], ["sawsan", "«الطرطور بستين تذكرة بس! طرطور الأبطال!»"], ["omshaimaa", "«بطة دهبي في المية يا ولاد! مين يصطادها؟»"], ["sika", "«المرجيحة طايرة! مين يطير معانا؟»"], ["kamal", "«العجلة! الحارة كلها من فوق!»"]];
+          var calls = [["antar", "«مين يقدر يرن الجرس؟! مين؟!»"], ["hanafy", "«النيشان يا رجالة! عشر رصاصات بس!»"], ["sawsan", "«الطرطور بستين تذكرة بس! طرطور الأبطال!»"], ["omshaimaa", "«بطة ذهبي في المية يا ولاد! مين يصطادها؟»"], ["sika", "«المرجيحة طايرة! مين يطير معانا؟»"], ["kamal", "«العجلة! الحارة كلها من فوق!»"]];
           var c = calls[(Math.random() * calls.length) | 0], a = api.by(c[0]);
           if (a && api.dist(a.x, a.y) < 150) api.say(a, c[1], 2.6);
         }
@@ -409,7 +409,7 @@
           { cast: "v2", name: "أم مازن", at: [96, 236, 3], loop: [[96, 236, 3], [176, 234, 2], [146, 180, 1], [96, 236, 3]], speed: 0.38, say: ["«{خد|خدي} بالك من الزحمة يا {حبيبي|حبيبتي}.»"] },
           { cast: "v3", name: "الست زينب", at: [250, 214, 2], say: ["«أنا جاية من الحارة اللي جنبكم. الملاهي دي اتكلم عنها الكل!»"] },
           { cast: "v4", name: "شريف", at: [44, 200, 1], say: ["«أنا كسبت تلات بالونات! {خد|خدي} واحدة.»"] },
-          { cast: "k10", name: "ليلى", at: [56, 252, 1], say: ["«البطة الدهبي هربت مني تاني!»"] },
+          { cast: "k10", name: "ليلى", at: [56, 252, 1], say: ["«البطة الذهبي هربت مني تاني!»"] },
           { cast: "k7", name: "مريم", at: [30, 252, 1], say: ["«ماما قالتلي لفة واحدة… أنا عملت أربعة.»"] },
           { cast: "k8", name: "آدم", at: [282, 224, 1], say: ["«عنتر ده أقوى من الجرس نفسه!»"] }
         ];
@@ -422,7 +422,7 @@
   // the errands list: your tickets, and what they buy
   PL.quests.push(function (day, time) {
     if (day < PL.OPEN.fair || !(time === "maghrib" || time === "night")) return null;
-    if (S.owned.hat) return { icon: "🎟️", t: "معاك " + ar(S.tickets) + " تذكرة · لابس طرطور الملاهي", done: true };
+    if (S.owned.hat) return { icon: "🎟️", t: "معاك " + ar(S.tickets) + " تذكرة · {لابس|لابسة} طرطور الملاهي", done: true };
     return { icon: "🎟️", t: "معاك " + ar(S.tickets) + " تذكرة. الطرطور بـ" + ar(HAT) + " تذكرة في كشك الجوايز بالملاهي", go: "fair" };
   });
 })();

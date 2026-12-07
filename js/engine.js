@@ -511,7 +511,7 @@
         ])
       : h("div", { "class": "gift" }, [
           h("p", { "class": "gift-main", text: "تبرعاتك النهارده: " + ar(total) + " جنيه" }),
-          h("p", { "class": "gift-sub", text: T("راحت لحملات EFB في رمضان. الرقم ده بيظهر {ليك انت|ليكي انتي} بس، ومش بيظهر في المشاركة.") }),
+          h("p", { "class": "gift-sub", text: T("راحت لحملات EFB في رمضان. الرقم ده بيظهر {ليك إنت|ليكي إنتي} بس، ومش بيظهر في المشاركة.") }),
           giftList
         ]);
     var shareBtn = h("button", {
@@ -592,7 +592,7 @@
       h("div", { "class": "hub-body" }, [
         h("p", { "class": "hub-k", text: MAP ? "نسخة تجريبية · امشي في الحارة بنفسك" : "نسخة تجريبية · الحلقة الأولى" }),
         h("h1", { "class": "hub-title", text: "فوانيس الحارة" }),
-        h("p", { "class": "hub-sub", text: "كل يوم في رمضان، حد في الحارة محتاجك. نوّرت " + ar(lit) + " من " + ar(TOTAL) + " فانوس." }),
+        h("p", { "class": "hub-sub", text: T("كل يوم في رمضان، حد في الحارة محتاجك. {نوّرت|نوّرتي} ") + ar(lit) + " من " + ar(TOTAL) + " فانوس." }),
         card,
         h("p", { "class": "hub-note", text: "كل حلقة بتفتح قبل المغرب بساعتين. واللي فاته يوم، يقدر يلعبه في أي وقت ويكمّل." }),
         h("div", { "class": "hub-links" }, [
@@ -637,8 +637,8 @@
     var gender = S.prefs.gender;
     var input = h("input", { id: "nameInput", type: "text", maxlength: "18", autocomplete: "off", placeholder: "اكتب اسمك", "aria-label": "اسمك", dir: "rtl" });
     input.value = S.prefs.name || "";
-    var mBtn = h("button", { type: "button", "class": "seg", text: "انت", "aria-pressed": gender === "m" ? "true" : "false" });
-    var fBtn = h("button", { type: "button", "class": "seg", text: "انتي", "aria-pressed": gender === "f" ? "true" : "false" });
+    var mBtn = h("button", { type: "button", "class": "seg", text: "إنت", "aria-pressed": gender === "m" ? "true" : "false" });
+    var fBtn = h("button", { type: "button", "class": "seg", text: "إنتي", "aria-pressed": gender === "f" ? "true" : "false" });
     var ok = h("button", { type: "button", "class": "btn primary", text: "تمام" });
     ok.disabled = !gender;
     function pick(g) {

@@ -86,10 +86,10 @@
     setTimeout(function () {
       resEl.textContent = ""; resEl.hidden = false;
       el("p", "gm-res-k", resEl, c.game.verdict ? c.game.verdict(c) : "خلصت!");
-      el("p", "gm-res-p", resEl, "جمعت " + ar(pts) + " نقطة");
-      el("p", "gm-res-t", resEl, tk ? "🎟️ كسبت " + ar(tk) + " " + (tk > 10 || tk < 3 ? "تذكرة" : "تذاكر") : "المرة الجاية!");
+      el("p", "gm-res-p", resEl, fmt("{جمعت|جمعتي} ") + ar(pts) + " نقطة");
+      el("p", "gm-res-t", resEl, tk ? fmt("🎟️ {كسبت|كسبتي} ") + ar(tk) + " " + (tk > 10 || tk < 3 ? "تذكرة" : "تذاكر") : "المرة الجاية!");
       var acts = el("div", "gm-res-acts", resEl);
-      var again = el("button", "wl-btn", acts, "العب تاني"); again.type = "button";
+      var again = el("button", "wl-btn", acts, fmt("{العب|العبي} تاني")); again.type = "button";
       var done = el("button", "wl-btn ghost", acts, "كفاية كده"); done.type = "button";
       again.addEventListener("click", function () { var cb = c.res; c.res = null; close(c, { points: pts, tickets: tk, again: true }, cb); });
       done.addEventListener("click", function () { close(c, { points: pts, tickets: tk }); });
@@ -132,7 +132,7 @@
 
   // صيد البط: the hook hangs at the front of the trough; ducks drift round; tap to drop it
   GAMES.duck = {
-    title: "صيد البط", how: "البط بيلف في المية. {اضغط|اضغطي} لما بطة تعدّي تحت السنارة. البطة الدهبي بخمسين!",
+    title: "صيد البط", how: "البط بيلف في المية. {اضغط|اضغطي} لما بطة تعدّي تحت السنارة. البطة الذهبي بخمسين!",
     init: function (c) {
       c.time = 25; c.ducks = [];
       for (var i = 0; i < 9; i++) c.ducks.push({ a: i / 9 * Math.PI * 2, v: [5, 10, 5, 20, 5, 10, 5, 10, 50][i], bob: rnd(0, 6) });
@@ -183,7 +183,7 @@
 
   // النيشان: ten pellets, a board of balloons, a wandering sight
   GAMES.shoot = {
-    title: "النيشان", how: "النيشان بيلف لوحده. {اضغط|اضغطي} لما يقف على بالونة. معاك عشر رصاصات… البالونة الدهبي بتلاتين!",
+    title: "النيشان", how: "النيشان بيلف لوحده. {اضغط|اضغطي} لما يقف على بالونة. معاك عشر رصاصات… البالونة الذهبي بتلاتين!",
     init: function (c) {
       c.shots = 10; c.bal = [];
       var cols = ["#E8503F", "#4F97E8", "#4CBF73", "#F2C14A", "#B86BE0", "#FF8F3F"];
@@ -355,7 +355,7 @@
       P.r(112, 30, 4, 90, "#2A1C26"); P.r(112, 120 - hk * 90, 4, hk * 90, hk > 0.9 ? "#FF5A4A" : "#7CFFB0");
       if (Math.abs(Math.sin(c.ph)) > 0.86) { P.alpha(0.7); P.r(52, 136, 16, 3, "#7CFFB0"); P.alpha(1); }
     },
-    verdict: function (c) { return c.best > 1.2 ? "طرت لحد السما!" : c.best > 0.8 ? "عليت قوي!" : "{زقّ|زقّي} أقوى المرة الجاية!"; }
+    verdict: function (c) { return c.best > 1.2 ? "{طرت|طرتي} لحد السما!" : c.best > 0.8 ? "{عليت|عليتي} قوي!" : "{زقّ|زقّي} أقوى المرة الجاية!"; }
   };
 
   // the words of a game follow who you are (him or her)
