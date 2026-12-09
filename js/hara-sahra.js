@@ -278,7 +278,7 @@
   // to the dance floor and the stage. The ful cart and the aragoz down the left, the drinks bar and the photo
   // crescent down the right. On the stage: two tanoura dancers turning against each other, the band, the singer.
   // On the floor: the gorilla, dancing his way round. Stand still on the floor and you dance too.
-  // The story can stop the music for the last call before imsak: ["prop", "hush", 1] (episodes/w02.js).
+  // The story can stop the music for the night's last call: ["prop", "hush", 1] (episodes/w02.js).
   var TW = 360, TH = 300, WALL = 64, MID = 180;
   var FLOOR = [100, 112, 160, 50]; // the dance floor in front of the stage
   var C = 40, S = { t0: null, last: "", cn: 1, abCyc: -1, gMove: "", danced: 0, flash: -1 }; // the show runs on a 40-second loop from when you walk in
@@ -758,7 +758,7 @@
             "«حمو فين؟ قال رايح يقف على الباب… أكيد بياكل طعمية من ورايا.»"] },
           { cast: "mandour", name: "عم مندور", at: [323, 138, 0], talk: [323, 166], say: [
             "«سبت العربية في الساحة وجيت الخيمة… الزباين كلهم هنا!»",
-            "«سوبيا ولا تمر هندي ولا عرقسوس؟ {اشرب|اشربي} دلوقتي قبل الإمساك!»",
+            "«سوبيا ولا تمر هندي ولا عرقسوس؟ {اشرب|اشربي} دلوقتي قبل الفجر!»",
             "«العرقسوس ده بيروي يوم صيام كامل. ده كلام الجدود مش كلامي.»"] },
           { cast: "bilya", name: "بلية بتاع الشاي", at: [MID, 282, 1], hold: "tea", loop: [[MID, 180, 0], [120, 186, 2], [62, 176, 3], [MID, 250, 0], [300, 186, 3], [244, 186, 2], [MID, 282, 1]], pause: [1, 2.5], speed: 0.55, say: [
             "«شاي بالنعناع؟ الكوباية بتلف الخيمة كلها وترجعلك سخنة.»",

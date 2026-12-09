@@ -456,12 +456,16 @@
       seed: 1
     });
     var P = s.P;
+    // the door to my room, in the right-hand wall
+    P.r(W - 6, 92, 6, 30, WOOD[2]); P.r(W - 5, 95, 5, 26, "#3A2830"); P.r(W - 5, 117, 5, 4, "#D4BC94"); P.r(W - 6, 95, 1, 26, WOOD[3]);
     windowAt(P, 32, 12, 24, 22, { sky: "#A9DAEE", shutters: "#4F97A0", open: true });
     P.r(27, 9, 35, 1, "#8A6224"); P.r(27, 8, 2, 3, "#C8963E"); P.r(60, 8, 2, 3, "#C8963E"); // the curtain rod
     // the street through the open window, by the hour: sky, the house across, the zeena, Nemat's rope and basket
-    var SKY = { asr: ["#8EC8E8", "#CFE9F3"], pre: ["#F0A070", "#FFD9A0"], maghrib: ["#6E4A8E", "#F08A5A"], night: ["#141C3C", "#26305A"], suhoor: ["#10163A", "#222C58"], fajr: ["#5A5F92", "#E8B0A8"] };
+    var SKY = { asr: ["#8EC8E8", "#CFE9F3"], pre: ["#E8B894", "#FFE2B0"], maghrib: ["#6E4A8E", "#F08A5A"], night: ["#141C3C", "#26305A"], suhoor: ["#10163A", "#222C58"], fajr: ["#5A5F92", "#E8B0A8"] };
+    var PRE_DEEP = ["#E2703E", "#FFB25E"]; // the window goes orange with the sky outside as maghrib comes (R.dusk, js/map.js)
     function street(R) {
       var sk = SKY[R.time] || SKY.asr, t = R.T, dark = R.time === "night" || R.time === "suhoor" || R.time === "fajr";
+      if (R.time === "pre" && R.dusk) { var dd = Math.round(R.dusk * 8) / 8; sk = [A.mix(sk[0], PRE_DEEP[0], dd), A.mix(sk[1], PRE_DEEP[1], dd)]; }
       for (var y = 0; y < 18; y++) R.rect(34, 14 + y, 20, 1, y < 9 ? sk[0] : sk[1]);
       if (dark) { R.rect(49, 16, 1, 1, "#F4EFE4"); R.rect(39, 18, 1, 1, "rgba(244,239,228,0.7)"); R.rect(52, 21, 1, 1, "rgba(244,239,228,0.6)"); }
       // the house across the lane, with its own window
@@ -538,15 +542,15 @@
         R.rect(67, 5, 1, 9, "#3A2E36");
         R.rect(104, 10, 13, 4, "#F2C14A"); R.rect(105, 10, 11, 1, "#FFE7A0"); R.rect(106, 14, 9, 1, "#C8963E");
       },
-      walk: [[8, 76, W - 16, HG - 82], [80, HG - 8, 24, 6], [132, 66, 18, 12]],
+      walk: [[8, 76, W - 16, HG - 82], [80, HG - 8, 24, 6], [132, 66, 18, 12], [170, 98, 14, 20]],
       lights: [
         { x: 96, y: 60, r: 120, c: [255, 214, 150], when: "on", g: 0.5 },
         { x: 18, y: 52, r: 26, c: [255, 150, 80], when: "always", g: 0.4, fl: 1 },
         { x: 165, y: 56, r: 46, c: [140, 180, 255], when: "on", g: 0.5, fl: 2 }
       ],
       wins: [{ x: 32, y: 12, w: 24, h: 22 }],
-      exits: [exitAt(W, HG, "home"), { r: [132, 64, 18, 10], to: "roof" }],
-      spawn: { hara: [92, 176, 1], roof: [141, 80, 0] },
+      exits: [exitAt(W, HG, "home"), { r: [132, 64, 18, 10], to: "roof" }, { r: [W - 8, 96, 8, 24], to: "bedroom", label: "أوضتي" }],
+      spawn: { hara: [92, 176, 1], roof: [141, 80, 0], bedroom: [168, 108, 2] },
       people: function (time) {
         var mama = { id: "mama", cast: "mama", name: "ماما", face: "mama" };
         if (time === "asr") mama.at = [19, 84, 1];
@@ -562,6 +566,109 @@
           { t: "«المسلسل هيبدأ! {اقعد|اقعدي} جنبي.»" }];
         return [mama];
       }
+    };
+  };
+
+  // أوضتي: my room, off the living room. The bed against the back wall, the wardrobe with its mirror, the desk under the
+  // window on the lane, my fanous hanging in the window. ["pose", "me", "lie"] and ["prop", "inBed", 1]: asleep in the
+  // bed, the blanket up to the chin. ["prop", "glow", 1]: a lantern passing in the lane at suhoor (the musaharati).
+  PR.wardrobe = function () {
+    return sprite(22, 46, function (P) {
+      var c = "#8A5A3A";
+      P.r(1, 2, 20, 42, c); P.r(1, 2, 20, 1, lt(c, 0.25)); P.r(0, 0, 22, 3, dk(c, 0.15));
+      P.r(2, 4, 9, 36, lt(c, 0.08)); P.r(11, 4, 9, 36, lt(c, 0.08)); P.r(11, 4, 1, 36, dk(c, 0.3));
+      P.r(13, 7, 5, 26, "#B8D0DC"); P.r(13, 7, 5, 1, "#E4F2F8"); P.p(14, 9, "#FFFFFF"); P.p(15, 10, "#FFFFFF"); // the mirror
+      P.r(9, 20, 1, 3, BRASS[1]); P.r(12, 20, 1, 3, BRASS[1]);
+      P.r(2, 40, 18, 3, dk(c, 0.2)); P.r(4, 41, 6, 1, BRASS[0]); P.r(12, 41, 6, 1, BRASS[0]);
+      P.r(1, 44, 3, 2, dk(c, 0.4)); P.r(18, 44, 3, 2, dk(c, 0.4));
+    }, [0, 42, 22, 4, 0.25]);
+  };
+  PR.kidDesk = function () {
+    return sprite(36, 20, function (P) {
+      var c = "#B07A48";
+      P.r(0, 8, 36, 3, c); P.r(0, 8, 36, 1, lt(c, 0.25)); P.r(1, 11, 3, 9, dk(c, 0.2)); P.r(32, 11, 3, 9, dk(c, 0.2)); P.r(22, 11, 10, 6, dk(c, 0.1)); P.r(26, 13, 2, 1, BRASS[1]);
+      P.r(3, 4, 10, 2, "#3E78C2"); P.r(3, 2, 10, 2, "#E8503F"); P.r(4, 0, 9, 2, "#4CBF73"); // school books
+      P.r(16, 6, 8, 2, "#F2C14A"); P.p(17, 5, "#C8343A"); // the pencil case
+      P.r(29, 1, 1, 7, "#5A5A64"); P.r(27, 0, 6, 2, "#4F97A0"); P.r(28, 7, 4, 1, "#5A5A64"); // the lamp
+    }, [0, 17, 36, 3, 0.25]);
+  };
+  ROOMS.bedroom = function () {
+    var W = 132, HG = 120, WALL = 58, BX = 86, BW = 40; // the bed: x 86..126, the pillow at y 50, the foot at y 98
+    var s = shell(W, HG, WALL, {
+      floor: function (P, R) {
+        checker(P, 0, WALL, W, HG - WALL, "#E2CDA8", "#D4BC94", 8);
+        P.r(36, 84, 46, 24, "#2F6A8A"); P.r(38, 86, 42, 20, "#4F97C8"); P.r(42, 90, 34, 12, "#F2C14A"); P.r(46, 93, 26, 6, "#E8503F"); // the rug
+        for (var f = 37; f < 82; f += 3) { P.p(f, 83, "#F4EFE4"); P.p(f, 108, "#F4EFE4"); }
+      },
+      wall: function (P, R) {
+        plaster(P, 0, 6, W, WALL - 6, "#CFE0D8", R);
+        P.r(0, 44, W, WALL - 44, "#6E9A8A"); P.r(0, 43, W, 1, "#F4EFE4"); P.dots(0, 45, W, WALL - 45, ["#5E8A7A", "#7EAA9A"], 50, R);
+        windowAt(P, 40, 12, 24, 22, { sky: "#A9DAEE", shutters: "#4F97A0", open: true });
+        // a drawing taped to the wall: a fanous and a crescent, in crayon
+        P.r(68, 14, 12, 14, "#F8F4EA"); P.r(70, 16, 1, 1, "#E8C040"); P.r(71, 15, 2, 1, "#E8C040"); P.r(73, 18, 3, 1, "#C8963E"); P.r(72, 19, 5, 6, "#E8503F"); P.r(73, 20, 3, 4, "#F2C14A"); P.r(72, 25, 5, 1, "#C8963E");
+        P.r(68, 13, 2, 1, "rgba(255,255,255,0.7)"); P.r(78, 13, 2, 1, "rgba(255,255,255,0.7)");
+        // a little shelf over the bed: a football, a tin car, a cup
+        P.r(94, 24, 28, 2, WOOD[2]); P.r(94, 24, 28, 1, WOOD[1]);
+        P.el(96, 17, 7, 7, "#F4EFE4"); P.p(98, 19, "#2A2224"); P.p(101, 21, "#2A2224"); P.p(99, 22, "#2A2224");
+        P.r(106, 20, 8, 3, "#C8443A"); P.r(108, 18, 4, 2, "#C8443A"); P.p(107, 23, "#2A2224"); P.p(112, 23, "#2A2224");
+        P.r(116, 17, 4, 5, BRASS[1]); P.r(115, 17, 6, 1, BRASS[0]); P.r(117, 22, 2, 2, BRASS[2]);
+      },
+      noDoor: true, seed: 3
+    });
+    var P = s.P;
+    P.r(0, 74, 6, 30, WOOD[2]); P.r(0, 77, 5, 26, "#3A2830"); P.r(0, 99, 5, 4, "#D4BC94"); P.r(5, 77, 1, 26, WOOD[3]); // the door to the living room
+    var SKY = { asr: ["#8EC8E8", "#CFE9F3"], pre: ["#E8B894", "#FFE2B0"], maghrib: ["#6E4A8E", "#F08A5A"], night: ["#141C3C", "#26305A"], suhoor: ["#10163A", "#222C58"], fajr: ["#5A5F92", "#E8B0A8"] };
+    function bedFrame(R) { // drawn on the wall layer: nobody walks behind it
+      var x = BX, w = BW;
+      R.rect(x, 36, w, 16, "#7A4A31"); R.rect(x + 2, 38, w - 4, 12, "#9A6040"); R.rect(x, 36, w, 1, "#B07A48"); R.rect(x + (w >> 1) - 3, 40, 6, 6, "#B07A48"); // the headboard
+      R.rect(x, 50, w, 46, "#F4EFE4"); R.rect(x + 3, 51, w - 6, 8, "#FFFFFF"); R.rect(x + 3, 58, w - 6, 1, "#D8D2C4"); // the sheet and the pillow
+      if (!R.st.inBed) { // made: the red blanket with its pattern, folded down
+        R.rect(x, 62, w, 34, "#B5473B"); R.rect(x, 62, w, 2, "#D86A5A"); R.rect(x + 4, 70, w - 8, 18, "#8A2A2A"); R.rect(x + 8, 74, w - 16, 10, "#F2C14A"); R.rect(x + 12, 77, w - 24, 4, "#8A2A2A");
+      }
+      R.rect(x - 1, 94, w + 2, 5, "#7A4A31"); R.rect(x - 1, 94, w + 2, 1, "#B07A48"); R.rect(x, 99, 3, 2, "#5A3424"); R.rect(x + w - 3, 99, 3, 2, "#5A3424"); // the foot
+      R.rect(x + 4, 103, 5, 3, "#4F97C8"); R.rect(x + 11, 103, 5, 3, "#4F97C8"); R.rect(x + 4, 103, 5, 1, "#7AB8E0"); R.rect(x + 11, 103, 5, 1, "#7AB8E0"); // my slippers
+    }
+    function view(R) {
+      var sk = SKY[R.time] || SKY.asr, dark = R.time === "night" || R.time === "suhoor" || R.time === "fajr";
+      for (var y = 0; y < 18; y++) R.rect(42, 14 + y, 20, 1, y < 9 ? sk[0] : sk[1]);
+      if (dark) { R.rect(45, 16, 1, 1, "#F4EFE4"); R.rect(57, 18, 1, 1, "rgba(244,239,228,0.7)"); }
+      R.rect(42, 22, 20, 10, dark ? "#4A4258" : "#E2C8B0"); R.rect(42, 22, 20, 1, dark ? "#5E5670" : "#F2DCC8"); // the house across the lane
+      R.rect(46, 25, 4, 5, dark ? "#2A2434" : "#4F8A6A"); R.rect(54, 25, 4, 5, dark && R.time !== "suhoor" ? "#FFD98A" : dark ? "#2A2434" : "#4F8A6A");
+      if (R.st.glow) { var gx = 44 + ((R.T * 4) % 18); R.alpha(0.55); R.rect(gx - 2, 26, 6, 6, "#FFC860"); R.alpha(1); R.rect(gx, 28, 2, 3, "#FFE7A0"); } // a lantern passing below
+    }
+    return {
+      id: "bedroom", name: "أوضتي", sub: "وفانوسي في الشباك", W: W, HGT: HG, ground: s.c, bed: "homeIn", wall: WALL, suhoor: true, zoom: 1.3,
+      props: [
+        { k: "wardrobe", x: 8, y: 68, block: [22, 6] },
+        { k: "kidDesk", x: 34, y: 70, block: [36, 5] },
+        { k: "stool", o: { c: "#4F97C8" }, x: 47, y: 80, block: [9, 3] }
+      ],
+      fixtures: [
+        { layer: "wall", draw: function (R) { view(R); bedFrame(R); } },
+        { layer: "sort", y: 60.5, draw: function (R) { // asleep (me at [106, 60]): the blanket up to the chin, rising and falling
+          if (!R.st.inBed) return;
+          var x = BX, w = BW, br = Math.round((Math.sin(R.T * 1.6) + 1) * 0.5);
+          R.rect(x, 61 - br, w, 35 + br, "#B5473B"); R.rect(x, 61 - br, w, 2, "#D86A5A"); R.rect(x + 4, 70, w - 8, 18, "#8A2A2A"); R.rect(x + 8, 74, w - 16, 10, "#F2C14A"); R.rect(x + 12, 77, w - 24, 4, "#8A2A2A");
+          R.rect(x + 10, 65 - br, w - 20, 3, "#C85A4C"); // the shape of me under it
+        } }
+      ],
+      over: function (R) { // my fanous, hanging in the window on a string
+        var sw = Math.round(Math.sin(R.T * 1.1) * 0.6), x = 51 + sw;
+        for (var y = 6; y < 16; y++) R.rect(52, y, 1, 1, "#E8DCC4");
+        R.rect(x - 2, 16, 5, 2, BRASS[0]); R.rect(x - 3, 18, 7, 8, BRASS[0]); R.rect(x - 2, 19, 5, 6, "#4CBF73"); R.rect(x - 1, 20, 1, 4, "#FFE08A"); R.rect(x + 1, 20, 1, 4, "#E8503F");
+        R.rect(x - 2, 26, 5, 2, BRASS[0]); R.rect(x, 28, 1, 2, BRASS[2]);
+      },
+      walk: [[8, 74, 76, HG - 80], [84, 100, W - 92, HG - 106], [0, 78, 10, 22]],
+      lights: [
+        { x: 52, y: 24, r: 34, c: [255, 200, 110], when: "always", g: 0.7, fl: 1 },
+        { x: 64, y: 54, r: 40, c: [255, 220, 160], when: "on", g: 0.5 },
+        { x: 52, y: 40, r: 50, c: [220, 236, 255], when: "day", g: 0.35 }
+      ],
+      wins: [{ x: 40, y: 12, w: 24, h: 22 }],
+      exits: [{ r: [0, 78, 8, 22], to: "home", label: "الصالة" }],
+      spawn: { home: [16, 88, 3] },
+      people: function () { return []; },
+      state: {}
     };
   };
 
@@ -1074,6 +1181,7 @@
       fixtures: [
         { layer: "under", draw: function (R) { // the sky behind the hara: it follows the hour
           var top = { asr: ["#7EC0E8", "#CDEAF6"], pre: ["#F2A86A", "#FFE0A8"], maghrib: ["#6A4A8A", "#F28A8A"], night: ["#141640", "#2A2A62"] }[R.time] || ["#7EC0E8", "#CDEAF6"];
+          if (R.time === "pre" && R.dusk) { var dd = Math.round(R.dusk * 8) / 8; top = [A.mix(top[0], "#D8643C", dd), A.mix(top[1], "#FFB060", dd)]; }
           for (var y = 0; y < TOP; y += 4) R.rect(0, y, W, 4, A.mix(top[0], top[1], y / TOP));
           if (R.time === "night") {
             for (var i = 0; i < 30; i++) { var tw = Math.sin(R.T * 2 + i * 1.3); if (tw > 0.2) R.rect((i * 67 + 13) % W, (i * 37 + 5) % 50, 1, 1, tw > 0.8 ? "#FFFFFF" : "#C9CDF0"); }

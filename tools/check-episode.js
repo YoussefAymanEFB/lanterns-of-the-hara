@@ -137,11 +137,11 @@ for (const ep of Object.values(sandbox.HARA.episodes)) {
 if (!files.length) { console.log("No episode files found in episodes/"); failed = true; }
 
 /* ---------- the world version: episodes/wNN.js, played inside the hara (walk.html, js/world.js) ---------- */
-const ROOMS = ["home", "bakery", "mosque", "koshari", "kebab", "workshop", "roof", "tent"]; // tent: Sayed's, on suhoor nights (js/hara-sahra.js)
+const ROOMS = ["home", "bakery", "mosque", "koshari", "kebab", "workshop", "roof", "tent", "grocer", "bedroom"]; // tent: Sayed's, on suhoor nights (js/hara-sahra.js); grocer: Hamdi's (js/hara-lane.js); bedroom: off home
 const LOCS = ["hara"].concat(ROOMS);
 const CMDS = ["cam", "track", "free", "walk", "step", "face", "emote", "jump", "pose", "item", "shiver", "wait", "sfx", "fx", "music", "bed", "hush", "time",
   "repop", "fade", "flash", "shake", "burst", "spawn", "gone", "place", "clearAt", "follow", "prop", "tween", "count", "go", "says", "ball", "card", "crowd", "pray", "cannon", "flag", "fn",
-  "banner", "sfxv", "drum", "dancer", "imsak", "adhan", "darbLight", "calm", "along", "beat"];
+  "banner", "sfxv", "drum", "dancer", "dusk", "adhan", "darbLight", "calm", "along", "beat", "game", "carry", "stay"];
 sandbox.HARA.worldEpisodes = {};
 const wfiles = fs.readdirSync(dir).filter((f) => /^w\d+\.js$/.test(f)).sort();
 for (const f of wfiles) vm.runInContext(fs.readFileSync(path.join(dir, f), "utf8"), sandbox, { filename: f });
@@ -167,6 +167,7 @@ for (const ep of Object.values(sandbox.HARA.worldEpisodes)) {
         return;
       }
       if (l.do) return lines(id, l.do);
+      if (l.ask) { tpl(id, l.ask); (l.options || []).forEach((o) => { tpl(id, o.t); lines(id, o.then); }); if (!(l.options || []).length) errors.push(`${id} line ${i + 1}: a question with no answers`); }
       if (l.t) tpl(id, l.t);
       if (l.face && !FACES.includes(l.face)) errors.push(`${id} line ${i + 1}: no portrait "${l.face}"`);
     });
@@ -180,6 +181,7 @@ for (const ep of Object.values(sandbox.HARA.worldEpisodes)) {
     if (!n.lines || !n.lines.length) errors.push(`${id}: has no lines`);
     lines(id, n.lines);
     if (n.next && !nodes[n.next]) errors.push(`${id}: next "${n.next}" does not exist`);
+    (n.walk && n.walk.murmur || []).concat((n.choice || {}).murmur || []).forEach((m) => { if (m.t) tpl(id, m.t); });
     if (n.walk) { const e = goalOk(n.walk.to); if (e) errors.push(`${id}: walk.to ${e}`); if (!n.walk.task) errors.push(`${id}: walk needs a task`); else tpl(id, n.walk.task); }
     const ch = n.choice || n.give;
     if (ch) {
@@ -227,7 +229,9 @@ for (const ep of Object.values(sandbox.HARA.worldEpisodes)) {
     ["ضهر", "ظهر"], ["ضلمة", "ظلمة"], ["ضلمه", "ظلمة"], ["نضارة", "نظارة"], ["نضيف", "نظيف"], ["نضف", "نظف"], ["نضّف", "نظّف"],
     ["انتضر", "انتظر"], ["ضرف", "ظرف"], ["ضل الجميزة", "ظل الجميزة"], ["أدان", "أذان"], ["مادنة", "مئذنة"], ["دهب", "ذهب"],
     ["دقن", "ذقن"], ["كاس العالم", "كأس العالم"], ["لللي", "للي"], ["كإن", "كأن"], ["إمبارح", "امبارح"], ["متقسومة", "مقسومة"],
-    ["ملك الصغيرة", "(that name is retired)"]
+    ["ملك الصغيرة", "(that name is retired)"],
+    // words Egyptians don't say: before fajr is «قبل الفجر», and there is no cannon at fajr
+    ["الإمساك", "قبل الفجر (not said in Egypt)"], ["الامساك", "قبل الفجر (not said in Egypt)"], ["مدفع الفجر", "(no cannon at fajr)"]
   ];
   const H = "[\\u064B-\\u0652]*";
   const res = WRONG.map(([a, b]) => [new RegExp([...a].join(H), "g"), a, b]); // anywhere in a word, so «الضهر» and «وضهرها» count too

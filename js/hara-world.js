@@ -127,7 +127,7 @@
     { id: "c2", x: 490, w: 86, base: 452, fh: 86, rh: 20, wall: "lilac", dado: "#76658E", door: { x: 8, c: "blue", arch: true }, gwin: { ctrl: "round" }, balcony: { x: 30, w: 40, f: 2, kind: "wood", rug: "#B8343A" }, vine: [{ x: 4, len: 44, fl: "jasmine" }], roof: ["coop", "plants"] },
     // ---- home ----
     // Om Youssef's: she lives on the ground floor with Youssef and Nourah; her window is lit by her story (js/hara-lane.js)
-    { id: "h1", x: 0, w: 92, base: 660, fh: 86, rh: 22, wall: "pink", dado: "#9E5E56", door: { x: 12, c: "green", arch: true }, gwin: { w: 14, h: 12, ctrl: "omyoussef" }, balcony: { x: 36, w: 46, f: 1, kind: "wood", rug: "#3F8C5C" }, vine: [{ x: 88, len: 50 }], roof: ["laundry", "tank", "plants"] },
+    { id: "h1", x: 0, w: 78, base: 660, fh: 86, rh: 22, wall: "pink", dado: "#9E5E56", door: { x: 12, c: "green", arch: true }, gwin: { w: 14, h: 12, ctrl: "omyoussef" }, balcony: { x: 32, w: 38, f: 1, kind: "wood", rug: "#3F8C5C" }, vine: [{ x: 74, len: 50 }], roof: ["laundry", "tank", "plants"] }, // a narrow gap between her house and ours
     // our house: we're on the ground floor, and Nemat's flat is right over ours (her basket comes down past our window)
     { id: "h2", x: 92, w: 84, base: 660, fh: 72, rh: 22, wall: "ochre", dado: "#8C4A37", door: { x: 34, c: "blue", arch: true, home: true }, balcony: { x: 22, w: 46, f: 1, nemat: true }, roof: ["kidsroof"], home: true, nemat: true },
     // ---- Saber's yard ----
@@ -284,10 +284,13 @@
           P.r(gx, gsy - gh, 2, gh, gc); P.p(gx, gsy - gh, lt(gc, 0.3));
         }
       }
-      // the counter: wood, with a glass front of sweets; the scale at the end (what's on top is the story's: js/hara-lane.js)
-      P.r(x + 2, base - 9, w - 4, 9, "#8A5435"); P.r(x + 2, base - 9, w - 4, 1, "#BA8155"); P.r(x + 2, base - 2, w - 4, 1, "#6A3E27");
-      P.r(x + 5, base - 7, w - 20, 4, "#9CC8D8"); for (var sw0 = x + 6; sw0 < x + w - 16; sw0 += 3) P.p(sw0, base - 5, pick(R, ["#E8503F", "#F2C14A", "#6EBE58", "#F27AB0"]));
-      P.r(x + w - 12, base - 12, 7, 1, "#C8CED6"); P.r(x + w - 9, base - 11, 1, 2, "#8A8E94"); P.r(x + w - 11, base - 14, 5, 2, "#E8C040");
+      // the way in (js/hara-lane.js has the inside): the old tiles on the floor, the end of the counter with its jar of
+      // sweets, the bare bulb on its wire
+      for (var fx = x + 2; fx < x + w - 2; fx += 4) P.r(fx, base - 7, 4, 3, ((fx - x) / 4) % 2 ? "#C4B494" : "#D2C4A6");
+      P.r(x + 2, base - 4, w - 4, 4, "#8A7460"); P.r(x + 2, base - 4, w - 4, 1, "#B8A088");
+      P.r(x + w - 15, base - 15, 12, 8, "#8A5435"); P.r(x + w - 15, base - 15, 12, 1, "#C89A62"); P.r(x + w - 13, base - 13, 3, 4, "#7A4A2E");
+      P.r(x + w - 9, base - 21, 5, 6, "#D8EEF4"); P.r(x + w - 9, base - 22, 5, 1, "#C8343A"); P.p(x + w - 8, base - 18, "#E8503F"); P.p(x + w - 6, base - 17, "#F2C14A"); P.p(x + w - 7, base - 19, "#6EBE58");
+      P.r(x + (w >> 1), iy, 1, 7, "#2A1C22"); P.r(x + (w >> 1) - 1, iy + 7, 3, 3, "#FFF2C0");
       out.glow.push({ x: x + w / 2, y: base - 16, r: 34, c: [255, 222, 150], k: "shop" });
     } else if (k === "kebab") {
       P.r(x + 2, iy, w - 4, ih - 4, "#4A3430");
@@ -911,7 +914,10 @@
   /* ================= the sky, per time of day, with the moon of the day ================= */
   var SKIES = {
     asr: { g: ["#7EC3EC", "#A9D7F0", "#E6EED8", "#F6E8C2"], far: "#B9C4D6", near: "#A6B0C6", sun: [52, 30, 8, "#FFF6D8"] },
-    pre: { g: ["#86B4DE", "#E8CFA0", "#F7B878", "#F79A62"], far: "#D9A68A", near: "#C08A7A", sun: [40, 52, 10, "#FFE6A0"] },
+    // before maghrib the sky is painted at seven depths (dusk 0 to 1, see paintSky): golden at first, then the whole sky
+    // orange, then red-orange with the sun sitting on the roofs, as the cannon comes. "pre" is the first of them.
+    pre: { g: ["#9CC0DE", "#EED6A6", "#F8BE80", "#F8A266"], far: "#D9A88A", near: "#C28C7A", sun: [40, 46, 10, "#FFE8A6"] },
+    preDeep: { g: ["#D8744C", "#EE8A4C", "#FBA552", "#FFC66E"], far: "#B86A5E", near: "#9C5656", sun: [46, 86, 14, "#FFAE5A"] },
     maghrib: { g: ["#433878", "#9A4E86", "#EE7E62", "#FFBE6A"], far: "#8A527A", near: "#6E3E6A", sun: [30, 72, 12, "#FF8A4A"] },
     night: { g: ["#0C1034", "#151A48", "#202660", "#2C2E6E"], far: "#262A5C", near: "#1C1F4A" },
     // suhoor: the deepest hour, with the first grey of fajr just showing low in the east
@@ -930,9 +936,17 @@
       P.el(mx - r + dir * off, my - r - 1, r * 2, r * 2 + 1, skyCol);
     }
   }
-  function paintSky(time, day) {
+  // the pre sky at a depth of dusk between 0 and 1: every colour, and the sun sinking and reddening, mixed from pre to preDeep
+  function duskSky(k) {
+    var A0 = SKIES.pre, B0 = SKIES.preDeep, e = Math.pow(k, 0.85);
+    function m(x, y) { return mix(x, y, e); }
+    return { g: A0.g.map(function (x, i) { return m(x, B0.g[i]); }), far: m(A0.far, B0.far), near: m(A0.near, B0.near),
+      sun: [Math.round(A0.sun[0] + (B0.sun[0] - A0.sun[0]) * k), Math.round(A0.sun[1] + (B0.sun[1] - A0.sun[1]) * k),
+        Math.round(A0.sun[2] + (B0.sun[2] - A0.sun[2]) * k), m(A0.sun[3], B0.sun[3])] };
+  }
+  function paintSky(time, day, dusk) {
     day = day || 1;
-    var S = SKIES[time] || SKIES.asr, h = 150, c = cv(W, h), P = Pt(c), R = rng(99);
+    var S = time === "pre" && dusk > 0 ? duskSky(Math.min(1, dusk)) : SKIES[time] || SKIES.asr, h = 150, c = cv(W, h), P = Pt(c), R = rng(99);
     for (var y = 0; y < h; y++) {
       var t = y / (h - 1) * (S.g.length - 1), i = Math.min(S.g.length - 2, Math.floor(t)), f = t - i;
       P.r(0, y, W, 1, mix(S.g[i], S.g[i + 1], Math.round(f * 6) / 6));
@@ -1045,8 +1059,7 @@
     // ---- home ----
     { k: "zeer", x: 54, y: 690, block: [14, 4], look: "zeer" },
     { k: "mastaba", o: { w: 26, rug: true }, x: 104, y: 672, block: [26, 3] },
-    { k: "plantPots", o: { n: 4, seed: 14 }, x: 2, y: 676, noblock: true, look: "plants" },
-    { k: "plantPots", o: { n: 3, seed: 21 }, x: 152, y: 674, noblock: true },
+    { k: "plantPots", o: { n: 4, seed: 14 }, x: 144, y: 676, noblock: true, look: "plants" }, // Nemat's pots, under her balcony (Om Youssef's door stays clear)
     { k: "lamp", x: 176, y: 700, block: [6, 3], light: [5, -40, [255, 214, 140], 52] },
     { k: "gas", x: 82, y: 672, block: [6, 3] },
     // ---- Saber's yard ----
@@ -1207,10 +1220,7 @@
     { cast: "vol2", name: "الحاج رضا", at: [116, 304, 2], times: ["pre"], say: ["«التمر في النص، والمية على الأطراف! يلا يا مؤمن، المدفع مش هيستنانا.»"] },
     { cast: "w7", name: "الحاجة زينب", at: [292, 341, 0, "sit"], times: ["asr"], say: ["«قاعدة أستنى المغرب هنا. البيت حرّ، والساحة فيها هوا وناس.»", "«أول يوم رمضان دايمًا طويل… وبعدين الأيام تجري.»"] },
     { cast: "fawzy", name: "عم فوزي الفوانيسي", at: [188, 300, 2], times: ["asr", "pre", "night"], say: ["«فانوس بالشمعة ولا بالحجارة؟ اللي بالحجارة بيغني كمان!»", "«ده فانوس جدي. مش للبيع.»"] },
-    // Hamdi at his grocery in Saber's yard (on Day 2 the story stands him there itself: episodes/w02.js)
-    { cast: "hamdi", name: "عم حمدي", at: [532, 652, 2], times: ["asr", "pre", "night", "suhoor"], if: function (day) { return day !== 2; }, say: function (day) {
-      return day >= 3 ? ["«يوسف عدّى عليّا الصبح وقالي: أنا صايم يا عم حمدي. قلتله: عارف… الحارة كلها عارفة.»", "«{عايز|عايزة} حاجة يا {ابني|بنتي}؟ الزبادي لسه واصل.»"]
-        : ["«رز، سكر، عدس، زيت… وكشكول. البقالة من غير كشكول تبقى سوبر ماركت.»", "«{عايز|عايزة} حاجة يا {ابني|بنتي}؟»"]; } },
+    // (Hamdi is inside his grocery now, behind the counter: js/hara-lane.js)
     { cast: "bashir", name: "عم بشير", at: [384, 530, 0], behind: [517, 534.5], times: ["asr", "pre", "maghrib", "night"], say: ["«عندي كل حاجة: لبان، بسكوت، كارت شحن، وحكايات ببلاش.»", "«{خد|خدي} مصاصة للفطار. هدية من عم بشير.»"] },
     { cast: "maalem", name: "المعلم سعيد", at: [468, 464, 0], times: ["asr", "pre"], say: ["«الكنكة مستنية المدفع! {اقعد|اقعدي} {يا بطل|يا ست البنات}.»", "«التلفزيون ده شاف ماتشات أكتر من أي حد في الحارة.»"] },
     { cast: "maalem", name: "المعلم سعيد", at: [468, 464, 0], times: ["night"], say: ["«واحد شاي على الريحة! {اقعد|اقعدي} {يا بطل|يا ست البنات}.»", "«التلفزيون ده شاف ماتشات أكتر من أي حد في الحارة.»"] },
@@ -1310,7 +1320,9 @@
     kunafa: [{ t: "صاج الكنافة. عم زكي بيلف الكوز فوقه لفّة ورا لفّة، والخيوط بتنشف في ثانية. ريحة سمنة وعجين." }],
     cooler: [{ when: "night", t: "كولدير الجامع. المية ساقعة، وجنبه كوباية معدن مربوطة بسلسلة." }, { t: "كولدير الجامع. صوت المكنة بيزنّ زي النحلة." }],
     kiosk: [{ t: "كشك عم بشير. التلاجة فيها كل الألوان." }],
-    grocer: [{ when: "suhoor", t: "بقالة عم حمدي فاتحة لحد السحور، زي كل رمضان. الزبادي في التلاجة، والعيش لسه جاي من الفرن." },
+    grocer: [{ when: "maghrib", t: "بقالة عم حمدي: الباب الحديد نازل لحد ما يفطر ويصلي المغرب." },
+      { when: "fajr", t: "بقالة عم حمدي: الباب الحديد نازل. سهر لحد السحور، وهيفتح تاني الظهر." },
+      { when: "suhoor", t: "بقالة عم حمدي فاتحة لحد السحور، زي كل رمضان. الزبادي في التلاجة، والعيش لسه جاي من الفرن." },
       { t: "بقالة عم حمدي: رز وسكر وعدس في شوالات مفتوحة، وبرطمانات حلاوة وجبنة. وعلى الترابيزة كشكول أزرق قديم، ورقه منفوخ من كتر ما اتقلب." }],
     tree: [{ t: "الجميزة دي أقدم من الحارة نفسها. الحاجة نعمات بتقول إنها كانت هنا قبل الجامع." }],
     mural: [{ t: "جدارية رمضان. العيال رسموها السنة اللي فاتت." }],
@@ -1329,7 +1341,7 @@
     { id: "kioskRadio", look: "kiosk", at: [390, 500], t: "عم بشير مخبّي راديو قديم تحت الترابيزة. بيقول إنه بيجيب إذاعة القرآن أحسن من أي موبايل." },
     { id: "zeerNote", look: "zeer", at: [60, 672], t: "على الزير ورقة صغيرة: «المية دي صدقة على روح الحاج عبده». جوز الحاجة نعمات." },
     { id: "gateKey", look: "gate", at: [462, 716], t: "على باب الجنينة يافطة قديمة مكتوب عليها: «جنينة الحارة». يعني كانت جنينة زمان!" },
-    { id: "plantsBasil", look: "plants", at: [16, 652], t: "الحاجة نعمات زارعة ريحان كفاية للحارة كلها. بتقول: «الريحان بيجيب الخير»." }
+    { id: "plantsBasil", look: "plants", at: [160, 652], t: "الحاجة نعمات زارعة ريحان كفاية للحارة كلها. بتقول: «الريحان بيجيب الخير»." }
   ];
 
   // Small good deeds for each day, beside the story's errands. look: tap that thing. cat: pet a cat. talk: talk to that person.

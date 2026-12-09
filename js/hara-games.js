@@ -6,6 +6,10 @@
      رمي الحلقات   a ring, a field of bottles; the aim swings, tap to throw (six rings)
      اضرب الجرس    the strongman's tower; tap at the top of the swing to ring the bell (three hits)
      المرجيحة      the boat swing; push at the bottom of each swing to go higher
+   And the hara's own, played in the stories (no tickets: H.games.play(id, { noTickets: true })):
+     ضربات جزاء     five kicks at Youssef in goal; the mark slides along the goal mouth, tap to shoot there
+     طبلة المسحراتي  the beats fall onto the baza while Zeinhom calls; tap as each one lands
+     رقصة الغوريلا   the gorilla does his moves; do them back in the same order (longer each round)
    H.games.play(id) pauses the map and resolves with { points, tickets } when you're done. */
 (function () {
   "use strict";
@@ -81,19 +85,19 @@
   function finish(quit) {
     if (!cur || cur.over) return;
     cur.over = true;
-    var c = cur, pts = c.points, tk = quit ? 0 : Math.max(pts > 0 ? 1 : 0, Math.round(pts / 5));
+    var c = cur, pts = c.points, tk = quit || c.opts.noTickets ? 0 : Math.max(pts > 0 ? 1 : 0, Math.round(pts / 5));
     if (quit) { close(c, { points: 0, tickets: 0 }); return; }
     setTimeout(function () {
       resEl.textContent = ""; resEl.hidden = false;
       el("p", "gm-res-k", resEl, c.game.verdict ? c.game.verdict(c) : "خلصت!");
       el("p", "gm-res-p", resEl, fmt("{جمعت|جمعتي} ") + ar(pts) + " نقطة");
-      el("p", "gm-res-t", resEl, tk ? fmt("🎟️ {كسبت|كسبتي} ") + ar(tk) + " " + (tk > 10 || tk < 3 ? "تذكرة" : "تذاكر") : "المرة الجاية!");
+      if (!c.opts.noTickets) el("p", "gm-res-t", resEl, tk ? fmt("🎟️ {كسبت|كسبتي} ") + ar(tk) + " " + (tk > 10 || tk < 3 ? "تذكرة" : "تذاكر") : "المرة الجاية!");
       var acts = el("div", "gm-res-acts", resEl);
       var again = el("button", "wl-btn", acts, fmt("{العب|العبي} تاني")); again.type = "button";
       var done = el("button", "wl-btn ghost", acts, "كفاية كده"); done.type = "button";
       again.addEventListener("click", function () { var cb = c.res; c.res = null; close(c, { points: pts, tickets: tk, again: true }, cb); });
       done.addEventListener("click", function () { close(c, { points: pts, tickets: tk }); });
-      if (tk) sfx("ding", 0.8); else sfx("whoosh", 0.6);
+      if (tk || (c.opts.noTickets && pts > 0)) sfx("ding", 0.8); else sfx("whoosh", 0.6);
     }, 700);
   }
   function close(c, out, cb) {
@@ -104,14 +108,14 @@
     var r = cb || c.res; c.res = null;
     if (r) r(out);
   }
-  function play(id) {
+  function play(id, opts) {
     var game = GAMES[id];
     if (!game) return Promise.resolve({ points: 0, tickets: 0 });
     if (!root) build();
     if (!root.isConnected) (document.getElementById("app") || document.body).appendChild(root);
     if (H.map && H.map.pause) H.map.pause();
     return new Promise(function (res) {
-      cur = { game: game, points: 0, T: 0, pops: [], started: false, over: false, res: res };
+      cur = { game: game, points: 0, T: 0, pops: [], started: false, over: false, res: res, opts: opts || {} };
       game.init(cur);
       titleEl.textContent = game.title; howEl.textContent = game.how; howEl.classList.remove("dim");
       resEl.hidden = true; root.hidden = false; void root.offsetWidth; root.classList.add("on");
@@ -358,7 +362,194 @@
     verdict: function (c) { return c.best > 1.2 ? "{طرت|طرتي} لحد السما!" : c.best > 0.8 ? "{عليت|عليتي} قوي!" : "{زقّ|زقّي} أقوى المرة الجاية!"; }
   };
 
-  // the words of a game follow who you are (him or her)
+  /* ================= the hara's own games (the stories play them, no tickets) ================= */
+
+  // ضربات جزاء: Youssef in goal in the kids' lot, at asr. The mark slides about the goal mouth; tap to shoot at it.
+  // He throws himself one way: sometimes he reads you, mostly he guesses. The corners are the hardest to reach.
+  GAMES.penalty = {
+    title: "ضربات جزاء", how: "العلامة بتتحرك جوّه الجون. {اضغط|اضغطي} عشان {تشوط|تشوطي} عندها. يوسف هيرمي نفسه… خمس شوطات!",
+    init: function (c) { c.kicks = 5; c.goals = 0; c.ball = null; c.keeper = { x: 60, to: 60, dive: 0 }; c.wait = 0; c.cheer = 0; },
+    left: function (c) { return "شوطات: " + ar(c.kicks); },
+    aim: function (c) { var t = c.T; return [60 + Math.sin(t * 1.6) * 36, 46 + Math.sin(t * 2.5 + 1) * 11]; },
+    step: function (c, dt) {
+      var k = c.keeper;
+      k.x += (k.to - k.x) * Math.min(1, dt * 10);
+      if (c.cheer > 0) c.cheer -= dt;
+      if (c.ball) {
+        var b = c.ball; b.t += dt / 0.5;
+        if (b.t >= 1 && !b.done) {
+          b.done = true;
+          var reach = Math.abs(b.tx - 60) > 28 ? 5 : 9;
+          if (Math.abs(b.tx - k.to) < reach) { b.saved = true; pop(c, b.tx, b.ty - 10, "مسكها!", "#9ACCF4"); sfx("thud", 0.8); }
+          else { c.goals++; c.points += 20; c.cheer = 1; pop(c, b.tx, b.ty - 10, "جوووول!", "#FFE07A"); sfx("cheer", 0.6); }
+          c.wait = 1.2;
+        }
+      }
+      if (c.wait > 0) { c.wait -= dt; if (c.wait <= 0) { c.ball = null; k.to = 60; k.dive = 0; if (c.kicks <= 0) finish(); } }
+    },
+    tap: function (c) {
+      if (c.ball || c.kicks <= 0) return;
+      var a = GAMES.penalty.aim(c);
+      c.kicks--;
+      c.ball = { t: 0, tx: a[0], ty: a[1] };
+      var to = Math.random() < 0.3 ? a[0] : [28, 60, 92][(Math.random() * 3) | 0];
+      c.keeper.to = clamp(to, 28, 92); c.keeper.dive = c.keeper.to < 50 ? -1 : c.keeper.to > 70 ? 1 : 0;
+      sfx("kick", 0.9);
+    },
+    draw: function (c, P) {
+      // the evening over the lot: the sky, the back wall, the sand
+      P.r(0, 0, GW, 26, "#F2B880"); P.r(0, 14, GW, 12, "#F8D0A0");
+      P.r(0, 26, GW, 48, "#C89A72"); for (var y = 30; y < 74; y += 6) for (var x = ((y / 6) % 2) * 5; x < GW; x += 10) P.r(x, y, 9, 5, "#D2A67C");
+      P.r(0, 74, GW, 76, "#D8B88A"); [[12, 90], [40, 110], [88, 96], [104, 132], [22, 136], [70, 128]].forEach(function (s) { P.r(s[0], s[1], 2, 1, "#C4A274"); });
+      // the goal: two posts and a bar, a net
+      P.alpha(0.4); for (var nx = 22; nx < 99; nx += 4) P.r(nx, 25, 1, 49, "#FFFFFF"); for (var ny = 27; ny < 74; ny += 4) P.r(21, ny, 78, 1, "#FFFFFF"); P.alpha(1);
+      P.r(18, 22, 84, 3, "#F4EFE4"); P.r(18, 22, 3, 52, "#F4EFE4"); P.r(99, 22, 3, 52, "#F4EFE4");
+      // Youssef in goal: red tee, curly hair, arms out; flat out in the air when he dives
+      var k = c.keeper, kx = k.x, flying = c.ball && k.dive !== 0;
+      if (flying) {
+        var d = k.dive, by = 56;
+        P.r(kx - 11, by, 22, 7, "#D23B33"); P.r(kx + d * 11 - 3, by - 1, 6, 6, "#A8724C"); P.r(kx + d * 11 - 3, by - 2, 6, 3, "#24191E");
+        P.r(kx - d * 11 - 6 * (d > 0 ? 1 : 0), by + 1, 6, 5, "#2F4A7A"); P.r(kx + d * 15 - 2, by - 4, 4, 3, "#A8724C");
+      } else {
+        P.r(kx - 4, 62, 3, 11, "#2F4A7A"); P.r(kx + 1, 62, 3, 11, "#2F4A7A"); P.r(kx - 5, 72, 4, 2, "#F4EFE4"); P.r(kx + 1, 72, 4, 2, "#F4EFE4");
+        P.r(kx - 5, 50, 10, 12, "#D23B33"); P.r(kx - 12, 51, 7, 3, "#D23B33"); P.r(kx + 5, 51, 7, 3, "#D23B33"); P.r(kx - 14, 50, 3, 3, "#A8724C"); P.r(kx + 11, 50, 3, 3, "#A8724C");
+        P.r(kx - 3, 42, 7, 8, "#A8724C"); P.r(kx - 4, 40, 9, 4, "#24191E"); P.p(kx - 1, 46, "#2A1A2C"); P.p(kx + 2, 46, "#2A1A2C");
+      }
+      // Nourah on the side, cheering for whoever scores
+      var nj = c.cheer > 0 ? Math.round(Math.abs(Math.sin(c.cheer * 12)) * 3) : 0;
+      P.r(8, 116 - nj, 7, 10, "#C266A8"); P.r(9, 109 - nj, 5, 6, "#C08A64"); P.r(8, 108 - nj, 7, 3, "#5A3524"); P.r(7, 110 - nj, 1, 5, "#5A3524"); P.r(15, 110 - nj, 1, 5, "#5A3524");
+      if (nj) { P.r(5, 106 - nj, 2, 6, "#C08A64"); P.r(16, 106 - nj, 2, 6, "#C08A64"); }
+      // the spot, and the ball: in the air, or waiting
+      P.r(58, 129, 5, 1, "#F4EFE4");
+      var bx = 60, byy = 126, bs = 7;
+      if (c.ball) {
+        var b = c.ball, t = Math.min(1, b.t);
+        bx = 60 + (b.tx - 60) * t; byy = 126 + (b.ty - 126) * t - Math.sin(Math.PI * t) * 10; bs = 7 - t * 3;
+        if (b.done && b.saved) { var f = Math.min(1, (b.t - 1) * 2); bx += (b.tx < 60 ? -1 : 1) * f * 10; byy += f * 26; }
+      }
+      P.el(bx - bs / 2, byy - bs / 2, bs, bs, "#F4EFE4"); P.r(bx - 1, byy - 1, 2, 2, "#2A2224");
+      // the mark
+      if (!c.ball && c.kicks > 0) { var a = GAMES.penalty.aim(c); P.r(a[0] - 4, a[1], 3, 1, "#E8303A"); P.r(a[0] + 2, a[1], 3, 1, "#E8303A"); P.r(a[0], a[1] - 4, 1, 3, "#E8303A"); P.r(a[0], a[1] + 2, 1, 3, "#E8303A"); }
+      for (var i = 0; i < 5; i++) P.el(6 + i * 8, 140, 5, 5, i < 5 - c.kicks ? "#8A7A60" : "#F4EFE4");
+    },
+    verdict: function (c) { return c.goals >= 5 ? "خمسة من خمسة! يوسف قاعد على الأرض مش مصدّق." : c.goals >= 3 ? "ماتش حلو! يوسف بيقول: بكرة الثأر." : "يوسف حارس جامد… النهارده بس."; }
+  };
+
+  // طبلة المسحراتي: at Nemat's lit window. The beats fall onto the baza in the musaharati's rhythm (dum . tak tak dum
+  // . tak .), Zeinhom's call underneath; tap as each one lands on the skin.
+  GAMES.drum = {
+    title: "طبلة المسحراتي", how: "عم زينهم بينادي، {وإنت|وإنتي} على الطبلة. {اضغط|اضغطي} لما الدقة توصل للطبلة!",
+    init: function (c) {
+      var E = 0.34, bar = [0, 2, 3, 4, 6];
+      c.E = E; c.t = -1.6; c.notes = []; c.hitT = 0;
+      for (var b = 0; b < 6; b++) bar.forEach(function (e, i) { c.notes.push({ at: b * 8 * E + e * E, k: i === 0 || i === 3 ? "dum" : "tak", hit: 0 }); });
+      c.end = 6 * 8 * E + 0.8; c.max = c.notes.length * 10;
+    },
+    left: function (c) { return "دقّات: " + ar(c.notes.filter(function (n) { return !n.hit; }).length); },
+    step: function (c, dt) {
+      c.t += dt; if (c.hitT > 0) c.hitT -= dt;
+      c.notes.forEach(function (n) { if (!n.hit && c.t - n.at > 0.2) { n.hit = -1; pop(c, 60, 92, "فاتت", "#9ACCF4"); } });
+      if (c.t > c.end) finish();
+    },
+    tap: function (c) {
+      var best = null, bd = 1, au = H.audio;
+      c.notes.forEach(function (n) { if (n.hit) return; var d = Math.abs(c.t - n.at); if (d < bd) { bd = d; best = n; } });
+      if (best && bd < 0.17) {
+        best.hit = 1; c.points += bd < 0.08 ? 10 : 5; c.hitT = 0.15;
+        if (au && au.baza) au.baza(0.9, best.k);
+        pop(c, 60, 90, bd < 0.08 ? "مظبوط!" : "حلو", bd < 0.08 ? "#FFE07A" : "#FFFFFF");
+      } else if (au && au.baza) au.baza(0.4, "tak");
+    },
+    draw: function (c, P) {
+      // the lane at suhoor: the night, the zeena, Nemat's window lit up there, the houses dark
+      P.r(0, 0, GW, GH, "#141C3C"); P.r(0, 0, GW, 30, "#10163A");
+      [[10, 6], [44, 12], [92, 4], [70, 20], [110, 14]].forEach(function (s) { P.r(s[0], s[1], 1, 1, "#F4EFE4"); });
+      P.r(0, 30, GW, 80, "#3A3450"); P.r(0, 30, GW, 1, "#4E4866");
+      P.r(14, 40, 18, 16, "#FFD98A"); P.r(16, 42, 14, 12, "#FFE7A8"); for (var g = 15; g < 32; g += 4) P.r(g, 40, 1, 16, "#2A2224"); // her window
+      P.r(20, 46, 5, 6, "#5A4A58"); P.r(21, 43, 3, 3, "#5A4A58"); // her, at the bars
+      P.r(84, 44, 14, 12, "#2A2434"); P.r(84, 44, 14, 1, "#4E4866");
+      for (var z = 0; z < GW; z += 6) { var zy = 32 + Math.round(Math.sin(z / GW * Math.PI) * 4); P.r(z, zy, 6, 1, "#5A4A40"); P.r(z + 2, zy + 1, 2, 2, ["#E8503F", "#F2C14A", "#4F97C8", "#6EBE58"][(z / 6) % 4]); }
+      // the track, and the beats coming down it
+      P.alpha(0.18); P.r(52, 8, 16, 96, "#FFE7A0"); P.alpha(1);
+      c.notes.forEach(function (n) {
+        if (n.hit) return;
+        var dt = n.at - c.t; if (dt > 1.4 || dt < -0.2) return;
+        var y = 104 - dt / 1.4 * 94, s = n.k === "dum" ? 9 : 6;
+        P.el(60 - s / 2, y - s / 2, s, s, n.k === "dum" ? "#C8743A" : "#F2C14A"); P.el(60 - s / 2 + 2, y - s / 2 + 1, s - 4, s - 4, n.k === "dum" ? "#E8A060" : "#FFE7A0");
+      });
+      // the baza: a copper kettle with a goatskin head, the stick
+      var hit = c.hitT > 0;
+      P.el(36, 108, 48, 24, "#8A4A24"); P.el(37, 100, 46, 16, "#C8743A"); P.el(40, 101, 40, 12, hit ? "#FFF6E0" : "#F4EAD0"); P.el(44, 103, 32, 8, hit ? "#FFFFFF" : "#E8DCC0");
+      if (hit) { P.alpha(c.hitT / 0.15); P.el(32, 96, 56, 24, "rgba(255,231,160,0.35)"); P.alpha(1); }
+      P.r(86, hit ? 98 : 92, 2, 16, "#8A5A30");
+      // the call, as far as the beats have got
+      var bar = Math.floor(Math.max(0, c.t) / (8 * c.E)), words = ["اصحى يا نايم…", "وحّد الدايم…", "رمضان كريم!"];
+      P.text(words[Math.min(2, Math.floor(bar / 2))], 60, 141, 7.5, "#FFE7A0");
+    },
+    verdict: function (c) { var k = c.points / c.max; return k >= 0.8 ? fmt("{مسحراتي أصيل|مسحراتية أصيلة}!") : k >= 0.5 ? "إيدك ماشية مع الطبلة!" : "الطبلة لسه بتتعرّف عليك."; }
+  };
+
+  // رقصة الغوريلا: in the tent. He does his moves, one at a time; you do them back in the same order. Every round he
+  // adds one more. Three hearts; five rounds and the tent is yours.
+  var MOVES = [{ k: "up", t: "إيدين فوق", c: "#E0A830", fx: "ding" }, { k: "clap", t: "سقفة", c: "#C8443A", fx: "clap" }, { k: "spin", t: "لفّة", c: "#3E78C2", fx: "whoosh" }, { k: "stomp", t: "دبدبة", c: "#3F8C5C", fx: "thud" }];
+  function padAt(gx, gy) { if (gy < 100) return -1; return (gy < 124 ? 0 : 2) + (gx < 60 ? 0 : 1); }
+  GAMES.dance = {
+    title: "رقصة الغوريلا", how: "الغوريلا هيعمل حركات. {اتفرج|اتفرجي} كويس، وبعدين {اعملها|اعمليها} زيه بنفس الترتيب!",
+    init: function (c) { c.wins = 0; c.hearts = 3; c.seq = []; c.mode = "wait"; c.t = 0.6; c.i = 0; c.pose = null; c.poseT = 0; c.flash = -1; c.laugh = 0; c.retry = false; },
+    left: function (c) { var s = ""; for (var i = 0; i < c.hearts; i++) s += "♥"; return s || "…"; },
+    step: function (c, dt) {
+      if (c.poseT > 0) { c.poseT -= dt; if (c.poseT <= 0) { c.pose = null; c.flash = -1; } }
+      if (c.laugh > 0) c.laugh -= dt;
+      if (c.mode === "wait") {
+        c.t -= dt;
+        if (c.t > 0) return;
+        if (c.hearts <= 0 || c.wins >= 5) { c.mode = "end"; finish(); return; }
+        if (!c.retry) { c.seq.push((Math.random() * 4) | 0); if (c.seq.length < 2) c.seq.push((Math.random() * 4) | 0); }
+        c.retry = false; c.mode = "show"; c.i = 0; c.t = 0.4;
+      } else if (c.mode === "show") {
+        c.t -= dt;
+        if (c.t > 0) return;
+        if (c.i < c.seq.length) { var m = MOVES[c.seq[c.i]]; c.pose = m.k; c.poseT = 0.5; c.flash = c.seq[c.i]; sfx(m.fx, 0.7); c.i++; c.t = 0.7; }
+        else { c.mode = "you"; c.i = 0; pop(c, 60, 24, "دورك!", "#FFE07A"); }
+      }
+    },
+    tap: function (c, gx, gy) {
+      if (c.mode !== "you") return;
+      var pad = padAt(gx, gy);
+      if (pad < 0) return;
+      var m = MOVES[pad]; c.pose = m.k; c.poseT = 0.35; c.flash = pad; sfx(m.fx, 0.8);
+      if (pad === c.seq[c.i]) {
+        c.i++;
+        if (c.i >= c.seq.length) { c.wins++; c.points += 10 * c.seq.length; pop(c, 60, 24, "برافو!", "#FFE07A"); sfx("cheer", 0.5); c.mode = "wait"; c.t = 1.1; }
+      } else { c.hearts--; c.laugh = 1.2; c.retry = true; pop(c, 60, 24, fmt("لأ يا {حبيبي|حبيبتي}!"), "#F4B0A8"); c.mode = "wait"; c.t = 1.5; }
+    },
+    draw: function (c, P) {
+      tentBack(P, "#C8343A", "#1F7A54"); bulbs(P, c.T, 4);
+      P.r(0, 82, GW, 18, "#8A5A3A"); for (var x = 0; x < GW; x += 12) P.r(x, 82, 1, 18, "#6A4430"); // the dance floor
+      // the gorilla, doing the move
+      var gx = 60, pose = c.pose, sp = pose === "spin" ? Math.sin(c.T * 30) : 0, st = pose === "stomp", bob = Math.round(Math.sin(c.T * 6));
+      var B = "#2A2428", Bl = "#4A4248", F = "#9A8A90";
+      if (st) { P.alpha(0.5); P.r(gx - 18, 88, 8, 2, "#D8C8A8"); P.r(gx + 10, 88, 8, 2, "#D8C8A8"); P.alpha(1); }
+      P.r(gx - 9, 74 + bob, 7, 12, B); P.r(gx + 2, st ? 68 + bob : 74 + bob, 7, st ? 10 : 12, B); // legs, one up for the stomp
+      P.el(gx - 13, 46 + bob, 26, 32, B); P.el(gx - 8, 52 + bob, 16, 18, Bl); // body, chest
+      P.el(gx - 8, 30 + bob, 16, 18, B); P.el(gx - 5, 36 + bob, 10, 9, F); P.p(gx - 3, 38 + bob, "#FFFFFF"); P.p(gx + 2, 38 + bob, "#FFFFFF"); // head, face
+      if (c.laugh > 0) P.r(gx - 2, 42 + bob, 5, 2, "#7A2A2A"); else P.r(gx - 2, 42 + bob, 5, 1, "#3A2428");
+      if (pose === "up") { P.r(gx - 18, 22 + bob, 6, 28, B); P.r(gx + 12, 22 + bob, 6, 28, B); }
+      else if (pose === "clap") { P.r(gx - 14, 52 + bob, 12, 6, B); P.r(gx + 2, 52 + bob, 12, 6, B); P.r(gx - 2, 50 + bob, 4, 8, F); }
+      else if (pose === "spin") { P.r(gx - 22 + sp * 4, 50 + bob, 10, 5, B); P.r(gx + 12 + sp * 4, 50 + bob, 10, 5, B); P.alpha(0.4); P.r(gx - 26, 60, 6, 1, "#FFFFFF"); P.r(gx + 20, 56, 6, 1, "#FFFFFF"); P.alpha(1); }
+      else { P.r(gx - 18, 50 + bob, 6, 24, B); P.r(gx + 12, 50 + bob, 6, 24, B); }
+      // the four moves to tap
+      MOVES.forEach(function (m, i) {
+        var px = i % 2 ? 62 : 4, py = i < 2 ? 102 : 126, on = c.flash === i;
+        P.r(px, py, 54, 22, on ? "#FFE7A0" : m.c); P.r(px, py, 54, 1, "rgba(255,255,255,0.4)");
+        P.text(m.t, px + 27, py + 11.5, 7, on ? "#3A2418" : "#FFFFFF");
+      });
+      if (c.mode === "show") { P.alpha(0.6); P.text(fmt("{اتفرج|اتفرجي}…"), 60, 16, 6, "#FFFFFF"); P.alpha(1); }
+    },
+    verdict: function (c) { return c.wins >= 5 && c.hearts === 3 ? "الغوريلا انحنالك… الخيمة كلها بتسقّف!" : c.wins >= 3 ? "رقص ولا أحلى! الغوريلا عايز ياخدك معاه." : "الغوريلا بيضحك… بس مبسوط إنك رقصت معاه."; }
+  };
+
+  // the words of a game follow who you are (him or her), the hara's own games included
   Object.keys(GAMES).forEach(function (k) {
     var g = GAMES[k];
     ["how"].forEach(function (f) { var raw = g[f]; Object.defineProperty(g, f, { get: function () { return H.map && H.map.fmt ? H.map.fmt(raw) : raw; } }); });
@@ -366,4 +557,5 @@
   });
 
   H.games = { play: play, list: Object.keys(GAMES) };
+
 })();

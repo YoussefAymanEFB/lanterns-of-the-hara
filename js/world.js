@@ -123,7 +123,8 @@
       onArrow: function () { if (!arrowHinted) { arrowHinted = true; toast(T("{عايز|عايزة} السهم {يوديك|يوديكي} لوحده؟ {شغّل|شغّلي} «المشي التلقائي» من القائمة 📖")); } },
       onMove: function (loc) { if (S.run) { S.run.at = loc; } },
       onLoad: function (loc) { prestage(loc, true); },
-      onFlag: function (k) { if (S.run) { S.run.flags[k] = true; save(); } }
+      onFlag: function (k) { if (S.run) { S.run.flags[k] = true; save(); } },
+      onTalk: sideTalk, onLook: sideLook
     }, o));
   }
   // walk.html?day=2&time=suhoor opens on a suhoor night (a preview of the suhoor days, before their stories are written)
@@ -315,6 +316,7 @@
     if (fromStart) p = C.fade(0, 600);
     p.then(function () {
       if (inCut) { C.end(); inCut = false; }
+      [].concat((node.walk || {}).follow || []).forEach(function (id) { C.follow(id, true); }); // before the hour's people are set again, so they're kept
       MAP.setTime(node.time);
       MAP.clock(T(node.clock));
       var w = node.walk;
@@ -322,7 +324,8 @@
       prestage(C.loc(), false);
       murmur(w.murmur);
       MAP.objective({ task: T(w.task), goals: [w.to], onReach: function () { walking = null; enterNode(id, true); } });
-      if (w.follow) C.follow(w.follow, true);
+      [].concat(w.follow || []).forEach(function (id) { C.follow(id, true); });
+      if (w.beat) C.beat(w.beat, 0.55);
       announce();
       walkTip();
     });
@@ -347,29 +350,35 @@
     murmurT = setInterval(function () {
       var w = MAP.where(), m = list[i % list.length], a = C.actor(m.who);
       if (!a || inCut || w.loc !== (m.loc || "hara") || Math.hypot(a.x - w.x, a.y - w.y) > 110) return;
-      C.says(m.who, T(m.t), 2600); i++;
+      if (m.drum) C.drum(m.who, m.drum, 3, 380);
+      if (m.t) C.says(m.who, T(m.t), 2600);
+      i++;
     }, 3200);
   }
   var announced = {};
   // one goal at a time gets the banner; the small steps under it come with it (or, when one turns up later, a quieter note)
   function announce() {
+    var extra = []; // the optional ones that just turned up share one quiet card, after the main errand's
     (EP.quests || []).forEach(function (q, i) {
       if (!cond(q.if) || cond(q.done)) return;
+      if (q.opt) { if (!announced[i]) { announced[i] = true; extra.push(T(q.t)); } return; }
       var fresh = (q.subs || []).filter(function (x, j) { return cond(x.if) && !cond(x.done) && !announced[i + "." + j] && (announced[i + "." + j] = true); });
       if (!announced[i]) { announced[i] = true; setTimeout(function () { MAP.banner("مهمة جديدة", T(q.t), "deed"); audio.chime(); }, 600); return; }
       if (fresh.length) setTimeout(function () { MAP.banner("على السكة كمان", fresh.map(function (x) { return T(x.t); }).join(" · "), "deed"); }, 600);
     });
+    if (extra.length) setTimeout(function () { MAP.banner("اختياري", extra.join(" · "), "deed"); }, 900);
   }
   function quests() {
     if (!S.run || !EP) return [];
     return (EP.quests || []).filter(function (q) { return cond(q.if); }).map(function (q) {
-      return { t: T(q.t), face: q.from, done: cond(q.done),
+      return { t: T(q.t), face: q.from, done: cond(q.done), opt: !!q.opt, icon: q.icon || null, go: q.go || null,
         subs: (q.subs || []).filter(function (x) { return cond(x.if); }).map(function (x) { return { t: T(x.t), done: cond(x.done) }; }) };
     });
   }
 
   function playNode(id, node, fromStart, arrived) {
     MAP.objective(null);
+    faced = null; pinned = {};
     walking = null; murmur(null);
     var start = Promise.resolve();
     if (!inCut) { C.begin(); inCut = true; }
@@ -397,6 +406,45 @@
     return Promise.all(Object.keys(node.cast || {}).map(function (k) { var c = node.cast[k]; return C.stage(k, c[0], c[1], c[2], c[3], c[4], resumed); }));
   }
 
+  /* ---------------- who looks at whom ---------------- */
+  // Whoever speaks turns to the one they're answering (or to you), and you turn to whoever speaks. An explicit
+  // ["face", id, ...] holds through that person's next line. js/map.js leaves alone anyone praying, dancing, on a balcony.
+  var faced = null, pinned = {};
+  function turnTo(who) {
+    if (!who) return;
+    if (who === "me") {
+      if (faced && faced !== "me") { if (!pinned.me) C.turn("me", faced); if (!pinned[faced]) C.turn(faced, "me"); }
+    } else {
+      if (!pinned[who]) C.turn(who, faced && faced !== who ? faced : "me");
+      if (!pinned.me) C.turn("me", who);
+    }
+    delete pinned[who];
+    faced = who;
+  }
+
+  /* ---------------- optional things on the way (EP.sides) ---------------- */
+  // { id, who: person | look: thing, if, done: flag, lines, again } — talk to them or tap it while you walk the hara
+  // and a small scene plays (penalties with Youssef, a dance); its quest (opt: true in EP.quests) ticks off. again: the
+  // lines for another go, once it's done.
+  var sideOn = false;
+  function sideFor(test) {
+    if (!S.run || !EP || inCut || sideOn) return null;
+    return (EP.sides || []).filter(function (s) { return cond(s.if) && (!(s.done && S.run.flags[s.done]) || s.again) && test(s); })[0] || null;
+  }
+  function runSide(s) {
+    var again = s.done && S.run.flags[s.done];
+    sideOn = true; C.begin(); inCut = true; faced = null; pinned = {};
+    lines(again ? s.again : s.lines).then(function () {
+      if (s.done) S.run.flags[s.done] = true;
+      save();
+      C.end(); inCut = false; sideOn = false;
+      announce();
+    });
+    return true;
+  }
+  function sideTalk(a) { var id = a.cid || (a.person && a.person.id) || a.cast, s = sideFor(function (x) { return x.who === id; }); return s ? runSide(s) : false; }
+  function sideLook(id) { var s = sideFor(function (x) { return x.look === id; }); return s ? runSide(s) : false; }
+
   /* ---------------- the stage directions ---------------- */
   function lines(list) { return (list || []).reduce(function (p, l) { return p.then(function () { return line(l); }); }, Promise.resolve()); }
   function line(l) {
@@ -405,7 +453,11 @@
     if (l.if && !cond(l.if)) return Promise.resolve();
     if (l.do) return lines(l.do);
     if (l.fx) doFx(l.fx);
-    if (l.t) return C.say({ who: l.who, t: l.t, face: l.face, name: l.name });
+    if (l.ask) {
+      turnTo(l.who);
+      return C.ask({ who: l.who || null, t: l.ask, options: l.options.map(function (o) { return T(o.t); }) }).then(function (i) { return lines((l.options[i || 0] || {}).then); });
+    }
+    if (l.t) { turnTo(l.who); return C.say({ who: l.who, t: l.t, face: l.face, name: l.name }); }
     return Promise.resolve();
   }
   function doFx(fx) {
@@ -438,7 +490,7 @@
       case "free": C.free(); break;
       case "walk": p = C.walk(c[1], c[2], c[3], { face: c[4], speed: c[5], direct: c[6] === "direct" }); break; // "direct": a straight line, off the path grid (down the lane's stairs)
       case "step": p = C.walk(c[1], c[2], c[3], { rel: true, face: c[4], speed: c[5] }); break;
-      case "face": C.face(c[1], c[2]); break;
+      case "face": C.face(c[1], c[2]); pinned[c[1]] = true; break; // held through their next line
       case "emote": C.emote(c[1], c[2]); if (c[3]) p = wait(c[3]); break;
       case "jump": C.jump(c[1]); p = wait(c[2] || 120); break;
       case "pose": C.pose(c[1], c[2]); break;
@@ -451,6 +503,7 @@
       case "bed": C.bed(c[1]); break;
       case "hush": C.hush(c[1]); break; // ["hush"] the place goes quiet, ["hush", false] its sound comes back
       case "time": C.time(c[1], c[2], c[3]); break; // ["time", t, instant, slow]
+      case "dusk": if (MAP.dusk) MAP.dusk(c[1], c[2]); break; // the sun further down before maghrib: ["dusk", 0..1, instant]
       case "repop": C.repopulate(); break;
       case "fade": p = C.fade(c[1], c[2]); break;
       case "flash": C.flash(c[1], c[2]); break;
@@ -485,11 +538,19 @@
       case "sfxv": audio.fxv(c[1], c[2]); break; // a sound at a volume (far off, or close)
       case "drum": p = C.drum(c[1], c[2], c[3], c[4]); break; // the musaharati's drum: who, how loud, how many beats, the gap
       case "dancer": C.custom(c[1], c[2] === false ? null : H.sahra && (c[2] === "gorilla" ? H.sahra.drawGorilla : H.sahra.drawDancer)); break; // someone spins a tanoura (js/hara-sahra.js)
-      case "imsak": audio.fx("imsak"); COH.haptic("light"); C.shake(500, 0.6); p = wait(900); break; // the imsak cannon, far off
-      case "adhan": audio.fx("adhan"); break; // the fajr call to prayer from the mosque
-      case "calm": C.calm(); break; // nobody passing through: the scene is the street's (a suhoor in the lane)
+      case "adhan": if (audio.adhan) audio.adhan(); break; // the fajr adhan: the street goes quiet and listens (js/audio.js)
+      case "calm": C.calm(); break;
+      case "carry": C.carry(c[1], c[2] || null); break;
+      case "stay": C.stay(c[1], c[2] !== false); break; // left where they are through the walk that follows (js/map.js) // held on through the walk that follows (js/map.js)
+      case "game": p = playGame(c[1], 0).then(function (pts) { if (c[2]) { S.run.flags[c[2]] = pts >= (c[3] || 1); save(); } }); break; // nobody passing through: the scene is the street's (a suhoor in the lane)
     }
     return par || !p ? Promise.resolve() : p;
+  }
+
+  function playGame(id, best) {
+    var G = H.games;
+    if (!G) return Promise.resolve(best);
+    return G.play(id, { noTickets: true }).then(function (r) { var b = Math.max(best, (r && r.points) || 0); return r && r.again ? playGame(id, b) : b; });
   }
 
   /* ---------------- choosing ---------------- */
@@ -499,12 +560,14 @@
       return lines(ch.before || []).then(function () {
         C.end(); inCut = false;
         if (ch.follow) C.follow(ch.follow, true);
+        murmur(ch.murmur);
         walking = opts.map(function (o) { return EP.nodes[o.next]; }); // whichever place you pick, its people are already there
         MAP.objective({ task: T(ch.prompt), key: T("{اختار|اختاري}"), goals: opts.map(function (o) {
           return Object.assign({}, o.walk, { label: T(o.t), pick: function () { walking = null; pickOpt(o, true); } });
         }) });
       });
     }
+    if (ch.who) turnTo(ch.who);
     return C.ask({ who: ch.who || null, t: ch.prompt, options: opts.map(function (o) { return T(o.t); }) }).then(function (i) { pickOpt(opts[i || 0]); });
   }
   function pickOpt(o, walked) {

@@ -363,46 +363,7 @@
         burst({ t: t + d, freq: 1400, q: 1.5, gain: 0.05 * (v || 1), decay: 0.03, dest: dest });
       });
     },
-    // the imsak cannon, far off over the roofs: the last minutes to eat and drink before fajr (no music after it)
-    imsak: function () {
-      var t = now() + 0.02;
-      thump({ t: t, from: 80, to: 28, gain: 0.45, attack: 0.02, decay: 2 });
-      burst({ t: t, freq: 500, sweep: 60, type: "lowpass", gain: 0.3, attack: 0.02, decay: 1.8 });
-    },
-    // the fajr adhan from the mosque, heard from the lane: a voice far off between the houses (a stand-in for a recording)
-    adhan: function () { adhanCall(now() + 0.1); }
   };
-  // One phrase of a call to prayer, sung far away: a voice-like tone (two formants), long held notes with a slow vibrato
-  // and small turns between them, very quiet, mostly reverb. Two phrases, rising, then settling.
-  function adhanCall(t0) {
-    var PH = [
-      [[294, 0.5], [330, 0.45], [349, 1.5], [330, 0.3], [349, 0.3], [330, 0.35], [294, 1.6]],
-      [[349, 0.45], [392, 0.5], [440, 1.9], [392, 0.3], [440, 0.3], [392, 0.4], [349, 0.5], [330, 1.8]]
-    ];
-    var t = t0;
-    PH.forEach(function (ph, pi) {
-      var dur = ph.reduce(function (a, n) { return a + n[1]; }, 0), o = ctx.createOscillator(), o2 = ctx.createOscillator();
-      var lfo = ctx.createOscillator(), lg = ctx.createGain(), f1 = ctx.createBiquadFilter(), f2 = ctx.createBiquadFilter(), lp = ctx.createBiquadFilter(), g = ctx.createGain(), dry = ctx.createGain();
-      o.type = "sawtooth"; o2.type = "triangle";
-      lfo.frequency.value = 5.2; lg.gain.value = 4.5; lfo.connect(lg); lg.connect(o.frequency); lg.connect(o2.frequency);
-      f1.type = "bandpass"; f1.frequency.value = 720; f1.Q.value = 5;
-      f2.type = "bandpass"; f2.frequency.value = 1150; f2.Q.value = 6;
-      lp.type = "lowpass"; lp.frequency.value = 1700;
-      var tt = t;
-      ph.forEach(function (n, i) {
-        if (i === 0) { o.frequency.setValueAtTime(n[0], tt); o2.frequency.setValueAtTime(n[0] * 1.003, tt); }
-        else { o.frequency.setTargetAtTime(n[0], tt, 0.06); o2.frequency.setTargetAtTime(n[0] * 1.003, tt, 0.06); }
-        tt += n[1];
-      });
-      g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(0.05, t + 0.35);
-      g.gain.setValueAtTime(0.05, t + dur - 0.8); g.gain.linearRampToValueAtTime(0.0001, t + dur + 0.4);
-      o.connect(f1); o.connect(f2); o2.connect(f1);
-      f1.connect(lp); f2.connect(lp); lp.connect(g);
-      dry.gain.value = 0.55; g.connect(dry); dry.connect(sfxBus); g.connect(reverb); // far off: more room than voice
-      [o, o2, lfo].forEach(function (x) { x.start(t); x.stop(t + dur + 0.6); });
-      t += dur + (pi ? 0 : 1.1);
-    });
-  }
 
   /* ---------------- ambience per place ---------------- */
   // air: [lowpass Hz, level]. murmur: level of the crowd bed. roar/sizzle/hum: extra beds.
@@ -444,7 +405,9 @@
     fairOut: { air: [600, 0.05], murmur: 0.16, organ: { gain: 0.45, lp: 900 }, kids: [12, 22, 0.15] },
     cinemaIn: { air: [260, 0.03], hum: 0.008, murmur: 0.1, ev: [["crank", 0.9, 1.4, 0.5], ["rustle", 6, 12, 0.4]] },
     darbIn: { air: [240, 0.05], room: true, kids: [12, 24, 0.1], ev: [["drip", 3, 7, 0.7], ["flutter", 18, 34, 0.25]] },
-    toyshop: { air: [240, 0.03], ev: [["tick", 1, 1.02, 0.6], ["musicbox", 14, 24, 0.7], ["creak", 12, 22, 0.4]] }
+    toyshop: { air: [240, 0.03], ev: [["tick", 1, 1.02, 0.6], ["musicbox", 14, 24, 0.7], ["creak", 12, 22, 0.4]] },
+    // Hamdi's grocery: the old wooden radio on its bracket, playing low with a hiss, coins on the counter
+    grocerIn: { air: [300, 0.035], radio: { gain: 1 }, ev: [["coins", 9, 18, 0.35], ["rustle", 7, 14, 0.4], ["creak", 16, 28, 0.3]] }
   };
 
   function loopNoise(kind, filterType, freq, level, dest) {
@@ -502,7 +465,51 @@
     if (c.kids) every(c.kids[0], c.kids[1], function () { playSample("kids", { gain: c.kids[2], lowpass: 3200, rate: rnd(0.94, 1.04), dest: b.out }); });
     if (c.band) band(b, c.band);
     if (c.organ) organ(b, c.organ);
+    if (c.radio) radio(b, c.radio);
     return b;
+  }
+  /* Hamdi's radio: an oud and a soft tabla, a tune of our own in maqam bayati, through a small speaker (no lows, no
+     highs), a hiss under it and now and then a crackle. */
+  var RADIO_TUNE = [
+    [["D4", 1], ["F4", 1], ["Eh4", 0.5], ["D4", 0.5], ["F4", 1], ["G4", 2], ["A4", 2]],
+    [["Bb4", 1], ["A4", 1], ["G4", 1], ["F4", 1], ["G4", 2], ["A4", 2]],
+    [["A4", 1], ["C5", 1], ["Bb4", 1], ["A4", 1], ["G4", 1], ["F4", 1], ["Eh4", 2]],
+    [["F4", 1], ["Eh4", 1], ["D4", 1], ["C4", 1], ["D4", 4]]
+  ];
+  function radio(b, o) {
+    var out = ctx.createGain(), hp = ctx.createBiquadFilter(), lp = ctx.createBiquadFilter(), gn = o.gain || 1;
+    hp.type = "highpass"; hp.frequency.value = 380; lp.type = "lowpass"; lp.frequency.value = 2600;
+    out.gain.value = gn;
+    out.connect(hp); hp.connect(lp); lp.connect(b.out);
+    b.sources.push(loopNoise("white", "bandpass", 3200, 0.005 * gn, b.out));
+    var E = 0.32, bar = 0, next = now() + 0.4;
+    function pl(f, t, v, len) {
+      var s = ctx.createBufferSource(), g = ctx.createGain();
+      s.buffer = pluck(f); g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(0.0005, t + Math.max(0.4, len));
+      s.connect(g); g.connect(out); s.start(t); s.stop(t + Math.max(0.5, len + 0.1));
+    }
+    function schedule() {
+      if (b.dead) return;
+      while (next < now() + 1.4) {
+        var t0 = next;
+        [[0, "D"], [2, "T"], [3, "T"], [4, "D"], [6, "T"]].forEach(function (h) {
+          var t = t0 + h[0] * E;
+          if (h[1] === "D") thump({ t: t, from: 130, to: 70, gain: 0.08, decay: 0.2, dest: out });
+          else burst({ t: t, freq: 2200, q: 1.4, gain: 0.03, decay: 0.05, dest: out });
+        });
+        var line = RADIO_TUNE[bar % RADIO_TUNE.length], pos = 0;
+        line.forEach(function (n) {
+          var f = N[n[0]], len = n[1] * E, t1 = t0 + pos * E;
+          pl(f, t1, 0.09, len + 0.4);
+          if (n[1] >= 2) for (var k = 1; k * 0.12 < len - 0.1; k++) pl(f, t1 + k * 0.12, 0.03, 0.3); // the oud's tremolo on the long notes
+          pos += n[1];
+        });
+        if (Math.random() < 0.3) burst({ t: t0 + Math.random() * 2, freq: 5000, q: 0.8, gain: 0.02, decay: 0.02, dest: b.out }); // a crackle
+        next += 8 * E; bar++;
+      }
+      b.timers.push(setTimeout(schedule, 400));
+    }
+    schedule();
   }
   /* The fair's band: a bright street organ playing a tune of our own in maqam ajam (a major scale) over a quick
      maqsum on the tabla, the way the swings and the shooting stalls blare it at a Ramadan fair. */
@@ -707,17 +714,56 @@
     hushed = false;
     bed.out.gain.setTargetAtTime(1, now(), 0.4);
   };
+  // The iftar cannon (مدفع الإفطار) over the roofs: the street holds its breath, then one huge boom. A hard crack, a
+  // chest-deep body driven into a soft clip so its harmonics carry on a phone speaker (which can't play 40 Hz), the blast
+  // of air, a long rumble, and the houses throwing it back three times as it rolls away. The loudest thing in the game.
+  function softClip(k) { var n = 2048, c = new Float32Array(n), d = Math.tanh(k); for (var i = 0; i < n; i++) { var x = i * 2 / (n - 1) - 1; c[i] = Math.tanh(k * x) / d; } return c; }
+  function swell(g, t, peak, attack, decay) { g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(peak, t + attack); g.gain.exponentialRampToValueAtTime(0.0001, t + attack + decay); }
   A.cannon = function () {
-    if (!ctx) return;
-    var t = now() + 0.02;
-    [0, 0.42].forEach(function (delay, i) {
-      var amp = i ? 0.22 : 0.85, tt = t + delay;
-      thump({ t: tt, from: 95, to: 30, gain: amp, attack: 0.01, decay: 1.7 });
-      burst({ t: tt, freq: 900, sweep: 70, type: "lowpass", gain: amp * 0.75, attack: 0.01, decay: 1.4 });
+    if (!ctx || muted) return;
+    var t = now() + 0.14;
+    if (bed) bed.out.gain.setTargetAtTime(0.0001, now(), 0.03); // the breath before it
+    var drive = ctx.createGain(), sh = ctx.createWaveShaper(), lp = ctx.createBiquadFilter(), out = ctx.createGain();
+    drive.gain.value = 1.9; sh.curve = softClip(2.6); sh.oversample = "4x";
+    lp.type = "lowpass"; lp.frequency.setValueAtTime(6000, t); lp.frequency.exponentialRampToValueAtTime(700, t + 0.7);
+    out.gain.value = 0.8;
+    drive.connect(sh); sh.connect(lp); lp.connect(out); out.connect(master);
+    // the houses answer: three echoes, each further, darker and quieter
+    [[0.34, 0.34, 900], [0.78, 0.2, 600], [1.32, 0.11, 420]].forEach(function (e) {
+      var dl = ctx.createDelay(2), ef = ctx.createBiquadFilter(), eg = ctx.createGain();
+      dl.delayTime.value = e[0]; ef.type = "lowpass"; ef.frequency.value = e[2]; eg.gain.value = e[1];
+      out.connect(dl); dl.connect(ef); ef.connect(eg); eg.connect(master); eg.connect(reverb);
     });
+    var rv = ctx.createGain(); rv.gain.value = 0.5; out.connect(rv); rv.connect(reverb);
+    function src(node, at, stop) { node.start(at); node.stop(stop); }
+    // the body: a falling sine and a falling triangle under it
+    var o1 = ctx.createOscillator(), g1 = ctx.createGain();
+    o1.frequency.setValueAtTime(170, t); o1.frequency.exponentialRampToValueAtTime(44, t + 0.32); o1.frequency.exponentialRampToValueAtTime(34, t + 1.8);
+    swell(g1, t, 1, 0.004, 1.7); o1.connect(g1); g1.connect(drive); src(o1, t, t + 1.9);
+    var o2 = ctx.createOscillator(), g2 = ctx.createGain(); o2.type = "triangle";
+    o2.frequency.setValueAtTime(96, t); o2.frequency.exponentialRampToValueAtTime(31, t + 0.6);
+    swell(g2, t, 0.55, 0.006, 2.1); o2.connect(g2); g2.connect(drive); src(o2, t, t + 2.2);
+    // the crack, and the blast of air behind it
+    function noiseHit(kind, type, f0, f1, q, peak, attack, decay, dest) {
+      var s = ctx.createBufferSource(), f = ctx.createBiquadFilter(), g = ctx.createGain();
+      s.buffer = noiseBuf(kind); f.type = type; f.Q.value = q;
+      f.frequency.setValueAtTime(f0, t); if (f1) f.frequency.exponentialRampToValueAtTime(f1, t + attack + decay);
+      swell(g, t, peak, attack, decay); s.connect(f); f.connect(g); g.connect(dest || drive);
+      s.start(t, Math.random() * 1.5); s.stop(t + attack + decay + 0.05);
+    }
+    noiseHit("white", "highpass", 1500, 0, 0.7, 0.9, 0.001, 0.07);
+    noiseHit("white", "lowpass", 3800, 140, 0.8, 0.85, 0.003, 1.1);
+    noiseHit("brown", "lowpass", 320, 90, 0.7, 0.9, 0.06, 3.2, out); // the rumble rolling away
     hushed = false;
-    if (bed) bed.out.gain.setTargetAtTime(1, now() + 1.8, 1.2);
-    setTimeout(function () { A.music("iftar"); }, 2600);
+    if (bed) bed.out.gain.setTargetAtTime(1, t + 2.4, 1.2);
+    setTimeout(function () { A.music("iftar"); }, 3000);
+  };
+  // The fajr adhan: there is no recording of a muezzin in the game, and a synthesized voice would be a cartoon of one.
+  // So the street does what it does when the adhan starts: it goes quiet and listens. The words are on screen.
+  A.adhan = function () {
+    if (!ctx || !bed) return;
+    hushed = true;
+    bed.out.gain.setTargetAtTime(0.05, now(), 1.4);
   };
   A.fx = function (name) {
     if (!ctx || !FX[name]) return;
