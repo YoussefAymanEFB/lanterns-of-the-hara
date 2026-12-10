@@ -211,7 +211,7 @@
   function tickets(n) {
     S.tickets += n; PL.save();
     var more = !S.owned.hat && S.tickets >= HAT ? " · كفاية للطرطور! {روح|روحي} لكشك الهدايا" : "";
-    PL.banner("🎟️ +" + ar(n) + " تذكرة", "معاك " + ar(S.tickets) + " تذكرة" + more, "deed");
+    PL.banner("🎟️ +" + ar(n) + " تذكرة", "{معاك|معاكي} " + ar(S.tickets) + " تذكرة" + more, "deed");
     H.map.refresh();
   }
   function playGame(id, who, intro) {
@@ -243,7 +243,7 @@
     var opts = items.map(function (x) { return x[1]; }).concat(["بتفرّج بس"]);
     var hello = S.owned.hat ? "الطرطور لايق {عليك|عليكي}! كأنك {اتولدت|اتولدتي} بيه." : "الطرطور ده أشهر حاجة في الملاهي. اللي يلبسه، الحارة كلها تعرف إنه كسب.";
     PL.scene([
-      { who: "sawsan", name: NAMES.sawsan, t: "معاك " + ar(S.tickets) + " تذكرة. " + hello },
+      { who: "sawsan", name: NAMES.sawsan, t: "{معاك|معاكي} " + ar(S.tickets) + " تذكرة. " + hello },
       items.length ? { who: "sawsan", name: NAMES.sawsan, t: "{عايز|عايزة} إيه؟", opts: opts, pick: function (i) { pick = items[i] || null; } } : null,
       function () {
         if (!pick) return null;
@@ -422,7 +422,7 @@
   // the errands list: your tickets, and what they buy
   PL.quests.push(function (day, time) {
     if (day < PL.OPEN.fair || !(time === "maghrib" || time === "night")) return null;
-    if (S.owned.hat) return { icon: "🎟️", t: "معاك " + ar(S.tickets) + " تذكرة · {لابس|لابسة} طرطور الملاهي", done: true };
-    return { icon: "🎟️", t: "معاك " + ar(S.tickets) + " تذكرة. الطرطور بـ" + ar(HAT) + " تذكرة في كشك الجوايز بالملاهي", go: "fair" };
+    if (S.owned.hat) return { icon: "🎟️", t: "{معاك|معاكي} " + ar(S.tickets) + " تذكرة · {لابس|لابسة} طرطور الملاهي", done: true };
+    return { icon: "🎟️", t: "{معاك|معاكي} " + ar(S.tickets) + " تذكرة. الطرطور بـ" + ar(HAT) + " تذكرة في كشك الجوايز بالملاهي", go: "fair" };
   });
 })();

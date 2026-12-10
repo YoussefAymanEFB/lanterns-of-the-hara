@@ -205,7 +205,7 @@
   // who are you: your name, and how the neighbours talk to you; a little you, turning around
   function profile(next) {
     var gender = S.prefs.gender;
-    var input = h("input", { id: "wlName", type: "text", maxlength: "18", autocomplete: "off", placeholder: "اكتب اسمك", "aria-label": "اسمك", dir: "rtl" });
+    var input = h("input", { id: "wlName", type: "text", maxlength: "18", autocomplete: "off", placeholder: "اسمك هنا", "aria-label": "اسمك", dir: "rtl" });
     input.value = S.prefs.name || "";
     var ok = h("button", { type: "button", "class": "wl-btn", text: "تمام" });
     ok.disabled = !gender;

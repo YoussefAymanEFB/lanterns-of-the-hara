@@ -268,7 +268,7 @@
     var placeWrap = el("div", "mp-place-wrap", ui); placeWrap.setAttribute("aria-live", "polite");
     placeEl = el("div", "mp-place", placeWrap);
     placeName = el("b", "", placeEl); placeSub = el("span", "", placeEl);
-    arrow = el("button", "mp-arrow", ui); arrow.type = "button"; arrow.setAttribute("aria-label", "روح للمهمة");
+    arrow = el("button", "mp-arrow", ui); arrow.type = "button"; arrow.setAttribute("aria-label", "الطريق للمهمة");
     var ai = el("span", "mp-arrow-i", arrow);
     ai.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 L20 15 H14.5 V21 H9.5 V15 H4 Z" fill="#3A2418"/></svg>'; // constant markup
     el("b", "mp-arrow-k", arrow).textContent = "خدني";
@@ -530,13 +530,57 @@
   // set again, as long as you're still in the same place
   var popLoc = null;
   function populate() {
-    var keep = LOC === popLoc ? actors.filter(function (a) { return a !== player && (a.follow || a.stay); }) : [];
+    var same = LOC === popLoc;
+    var keep = same ? actors.filter(function (a) { return a !== player && (a.follow || a.stay); }) : [];
+    // the people you could be looking at right now (the screen isn't dark): nobody pops in, out, or across
+    var old = same && !(fadeEl && fadeEl.classList.contains("on")) ? actors.filter(function (a) { return a !== player && !a.follow && !a.stay && !a.hidden && !a.scripted && !a.leaving; }) : [];
     popLoc = LOC;
     populate0();
     keep.forEach(function (k) {
       var id = k.cid || k.cast;
       actors = actors.filter(function (b) { return b === player || !(b.cid === id || (!b.cid && b.cast === id) || (b.person && b.person.id === id)); });
       actors.push(k);
+    });
+    if (old.length) settle(old);
+  }
+  // When the hour's people are set again in front of you (a scene ends, the time moves on), whoever you can see walks
+  // from where they were to where they belong now; whoever isn't here any more walks off out of view; whoever is new
+  // walks in from out of view; someone strolling the hara just goes on with their stroll.
+  function aid(a) { return a.cid || (a.person && a.person.id) || a.cast || a.sid; }
+  function movable(a) { return !(a.route || a.trail || a.noTurn || a.serve || a.pray || a.prayPose || a.kite || a.dance != null || a.play || a.clip || a.custom || a.lie || a.queue); }
+  function offPoint(x, y) { // a way out of view: in a room its door, on the hara the nearest corner of it you can't see
+    var pts = RM ? myExits().map(function (e) { return [e.r[0] + e.r[2] / 2, e.r[1] + e.r[3] / 2]; }) : WD.WAYPOINTS.filter(function (p) { return !seen(p[0], p[1]); });
+    pts = pts.slice().sort(function (p, q) { return hyp(p[0], p[1], x, y) - hyp(q[0], q[1], x, y); });
+    for (var i = 0; i < Math.min(4, pts.length); i++) if (findPath(x, y, pts[i][0], pts[i][1])) return pts[i];
+    return null;
+  }
+  function walkFrom(b, x, y) {
+    if (!movable(b)) return;
+    var path = findPath(x, y, b.x, b.y);
+    if (!path) return;
+    var hd = b.dir, sit = b.sit, work = b.work, sortY = b.sortY;
+    b.x = x; b.y = y; b.sit = false; b.work = 0; b.sortY = null; b.path = path; b.moving = true;
+    b.onArrive = function () { b.dir = hd; b.sit = sit; b.work = work; b.sortY = sortY; };
+  }
+  function settle(old) {
+    var used = [];
+    actors.slice().forEach(function (b) {
+      if (b === player || b.follow || b.stay) return;
+      var id = aid(b), best = null, bd = 1e9;
+      old.forEach(function (o) { if (used.indexOf(o) < 0 && aid(o) === id) { var d = hyp(o.x, o.y, b.x, b.y); if (d < bd) { bd = d; best = o; } } });
+      if (best) used.push(best);
+      if (best && b.kind === "walker" && best.kind === "walker") { actors[actors.indexOf(b)] = best; return; }
+      if (best) { if (bd > 3 && (seen(b.x, b.y) || seen(best.x, best.y))) walkFrom(b, best.x, best.y); return; }
+      if (seen(b.x, b.y) && b.kind !== "walker") { var src = offPoint(b.x, b.y); if (src) walkFrom(b, src[0], src[1]); }
+      else if (seen(b.x, b.y)) { var s2 = offPoint(b.x, b.y); if (s2) { b.x = s2[0]; b.y = s2[1]; b.path = null; } } // a stroller just starts somewhere else
+    });
+    old.forEach(function (o) {
+      if (used.indexOf(o) >= 0 || !seen(o.x, o.y) || !movable(o)) return;
+      var to = offPoint(o.x, o.y), path = to && findPath(o.x, o.y, to[0], to[1]);
+      if (!path) return;
+      o.leaving = true; o.scripted = false; o.talking = false; o.sit = false; o.work = 0; o.sortY = null; o.kind = o.kind === "walker" ? "walker" : "extra"; o.path = path;
+      o.onArrive = function () { actors = actors.filter(function (b) { return b !== o; }); };
+      actors.push(o);
     });
   }
   function populate0() {
@@ -773,7 +817,7 @@
       var mine = myExits(), ex = mine.filter(function (x) { return x.to === gl; })[0] || mine.filter(function (x) { return x.to === "hara"; })[0] || mine[0];
       if (!ex) return null;
       var c2 = [ex.r[0] + ex.r[2] / 2, ex.r[1] + ex.r[3] / 2];
-      return { stand: c2, mark: [c2[0], c2[1] - 24], name: g.label || "اخرج", exit: ex };
+      return { stand: c2, mark: [c2[0], c2[1] - 24], name: fmt(g.label || "{اخرج|اخرجي}"), exit: ex };
     }
     var k = doorSpotFor(gl);
     if (!k) return null;
@@ -1395,6 +1439,28 @@
       if (!a.path) r.wait = 1;
     }
   }
+  // two people idle on the same spot (walkers stopping at one corner, two followers arriving together): one steps aside
+  function unstack(a) {
+    for (var i = 0; i < actors.length; i++) {
+      var b = actors[i];
+      if (b === a || b.hidden || b.lie || b.sit || b.clip) continue;
+      if (Math.abs(b.x - a.x) < 7 && Math.abs(b.y - a.y) < 5) {
+        var sg = a.x < b.x || (a.x === b.x && actors.indexOf(a) < i) ? -1 : 1;
+        // a step aside, else a step down or up, else a longer step aside: the first clear spot nobody else stands on
+        var tries = [[sg * 9, 0], [-sg * 9, 0], [0, 7], [0, -7], [sg * 15, 3], [-sg * 15, 3]];
+        for (var t = 0; t < tries.length; t++) {
+          var tx = a.x + tries[t][0], ty = a.y + tries[t][1];
+          if (walkable(tx, ty) && !standing(tx, ty, a)) { a.path = [[tx, ty]]; a.speed = SPEED * 0.45; return true; }
+        }
+        return false;
+      }
+    }
+    return false;
+  }
+  function standing(x, y, a) {
+    for (var i = 0; i < actors.length; i++) { var b = actors[i]; if (b !== a && !b.hidden && Math.abs(b.x - x) < 7 && Math.abs(b.y - y) < 5) return true; }
+    return false;
+  }
   function thinkActors(dt) {
     actors.forEach(function (a) {
       if (a === player) return;
@@ -1409,16 +1475,22 @@
           var fd = hyp(a.x, a.y, player.x, player.y);
           if (fd > 24) {
             // several walk along side by side: each one's place behind you (a.follow: 1, 2, 3…)
-            var k = (a.follow | 0) - 1, sd = [0, 10, -10, 18, -18][k % 5] || 0, bk = 14 + (k > 2 ? 8 : 0);
-            var bx = player.x + (player.dir === 3 ? -bk : player.dir === 2 ? bk : sd + 6), by = player.y + (player.dir === 0 ? -bk + 4 : player.dir === 1 ? bk - 4 : sd / 2 + 2);
+            // walking sideways they fall in staggered behind you, not in a column on one x
+            var k = (a.follow | 0) - 1, side = player.dir === 2 || player.dir === 3, sd = [0, 10, -10, 18, -18][k % 5] || 0;
+            var bk = side ? [14, 20, 20, 26, 26][k % 5] : 14 + (k > 2 ? 8 : 0);
+            var bx = player.x + (player.dir === 3 ? -bk : player.dir === 2 ? bk : sd + 6), by = player.y + (player.dir === 0 ? -bk + 4 : player.dir === 1 ? bk - 4 : [2, 9, -6, 14, -11][k % 5]);
+            if (standing(bx, by, a)) { // someone already stands there (Hamo at the tent door): the place next to it
+              var alt = [[0, 8], [0, -8], [player.dir === 3 ? -9 : player.dir === 2 ? 9 : 10, 0]];
+              for (var ai = 0; ai < alt.length; ai++) if (walkable(bx + alt[ai][0], by + alt[ai][1]) && !standing(bx + alt[ai][0], by + alt[ai][1], a)) { bx += alt[ai][0]; by += alt[ai][1]; break; }
+            }
             a.path = findPath(a.x, a.y, bx, by); a.speed = SPEED * (fd > 60 ? 1.15 : 0.9);
-          } else if (!a.path) { var fx = player.x - a.x, fy = player.y - a.y; a.dir = Math.abs(fx) > Math.abs(fy) ? (fx < 0 ? 2 : 3) : (fy < 0 ? 1 : 0); }
+          } else if (!a.path && !unstack(a)) { var fx = player.x - a.x, fy = player.y - a.y; a.dir = Math.abs(fx) > Math.abs(fy) ? (fx < 0 ? 2 : 3) : (fy < 0 ? 1 : 0); }
         }
         return;
       }
       if (a.scripted) { if (a.path) moveActor(a, dt); return; }
       if (a.pray) return;
-      if (a.talking) return;
+      if (a.talking) { if (a.moving) { a.moving = false; a.frame = 0; } return; } // stopped to talk: standing, not caught mid-stride
       if (a.route) { stepRoute(a, dt); return; }
       if (a.trail) { // a kid behind the musaharati, lantern up
         var ld = a.trail.lead;
@@ -1467,6 +1539,7 @@
       }
       if (a.kind === "walker") {
         if (a.path) { if (moveActor(a, dt)) { a.wait = rnd(1.5, 5); a.dir = (Math.random() * 4) | 0; } return; }
+        if (!a.chat && unstack(a)) return;
         a.wait -= dt;
         if (!a.chat) {
           for (var i = 0; i < actors.length; i++) {
@@ -1488,6 +1561,7 @@
       }
       if (a.play) return;
       if (a.path) { moveActor(a, dt); return; }
+      if (a.follow && cutOn && unstack(a)) return; // the crew caught up as a scene began: nobody stops on top of someone
       var close = !a.sit && !a.clip && a.pose !== "roof" && hyp(player.x, player.y, a.x, a.y) < 30;
       if (close) {
         var dx2 = player.x - a.x, dy2 = player.y - a.y;
@@ -1516,6 +1590,8 @@
       if ((k >= 1 || (sc.stop && k >= sc.stop)) && sc.res) { var rr = sc.res; sc.res = null; if (k >= 1 && sc.bounce) sfx("bounce"); rr(); }
       return;
     }
+    // a kid on the way to a new spot gets there, whoever has the ball (nobody stands frozen mid-stride)
+    b.kids.forEach(function (k) { if (k.path && k.play && !k.scripted && k !== b.holder && !(b.other === k && !b.holder && !b.frozen)) moveActor(k, dt); });
     if (b.frozen) { if (b.holder) { b.x = b.holder.x + (b.holder.dir === 2 ? -5 : 5); b.y = b.holder.y + 1; b.z = 0; } return; }
     if (b.holder) {
       var h = b.holder, o = b.other;
@@ -2477,7 +2553,7 @@
     qList.textContent = "";
     var top = el("li", "mp-qtop", qList);
     el("b", "", top).textContent = "مهامك النهارده";
-    var x0 = el("button", "mp-qx", top); x0.type = "button"; x0.setAttribute("aria-label", "اقفل المهام"); x0.textContent = "×";
+    var x0 = el("button", "mp-qx", top); x0.type = "button"; x0.setAttribute("aria-label", "قفل المهام"); x0.textContent = "×";
     x0.addEventListener("click", function (e) { e.stopPropagation(); qOpen(false); });
     qs.forEach(function (q) {
       var li = el("li", "mq" + (q.done ? " done" : " now"), qList);
@@ -2560,8 +2636,8 @@
   function findActor(id) {
     if (!id) return null;
     if (id === "me" || id === "player") return player;
-    for (var i = 0; i < actors.length; i++) if (actors[i].cid === id) return actors[i];
-    for (var j = 0; j < actors.length; j++) { var a = actors[j]; if (a !== player && (a.cast === id || (a.person && a.person.id === id))) return a; }
+    for (var i = 0; i < actors.length; i++) if (actors[i].cid === id && !actors[i].leaving) return actors[i];
+    for (var j = 0; j < actors.length; j++) { var a = actors[j]; if (a !== player && !a.leaving && (a.cast === id || (a.person && a.person.id === id))) return a; }
     return null;
   }
   function talkSpec(o) {
@@ -2614,7 +2690,8 @@
       cutOn = false;
       root.classList.remove("cut");
       shot = null; zoomGoal = (RM && RM.zoom) || 1;
-      actors.forEach(function (a) { a.scripted = false; a.tag = null; a.beat = null; if (!a.keepItem) a.item = null; a.onArrive = null; if (a !== player && a.path && !a.kind) a.path = null; });
+      actors.forEach(function (a) { if (a.leaving && a.scripted && a.path) return; // still walking off after ["gone"]: leaves when there
+        a.scripted = false; a.tag = null; a.beat = null; if (!a.keepItem) a.item = null; a.onArrive = null; if (a !== player && a.path && !a.kind) a.path = null; });
       if (!player.keepItem) player.item = null;
       player.sit = false; player.prayPose = null; player.pray = null;
       refreshHud();
@@ -2663,7 +2740,14 @@
       return true;
     },
     dark: function () { return fadeEl.classList.contains("on"); },
-    gone: function (id) { var a = findActor(id); if (a && a !== player) actors = actors.filter(function (b) { return b !== a; }); },
+    // someone still walking off in view (["walk&", …] then ["gone", …]) finishes the walk and leaves then, not in front of you
+    gone: function (id) {
+      var a = findActor(id);
+      if (!a || a === player) return;
+      var drop = function () { actors = actors.filter(function (b) { return b !== a; }); };
+      if (a.path && a.path.length && seen(a.x, a.y)) { var then = a.onArrive; a.leaving = true; a.onArrive = function () { if (then) then(); drop(); }; return; }
+      drop();
+    },
     walk: function (id, x, y, o) {
       o = o || {};
       var a = findActor(id);

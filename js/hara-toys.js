@@ -105,7 +105,7 @@
       steps.push({ who: "shawky", name: "عم شوقي", t: t.ask, opts: t.opts, pick: function (k) { pick = k; } });
       steps.push(function () {
         var wrongs = t.opts.map(function (o, k) { return k; }).filter(function (k) { return k !== t.right; });
-        var line = pick === t.right ? (i === 0 ? "صح! عينك حلوة." : i === 1 ? "برافو! {إنت كده صنايعي|إنتي كده صنايعية}." : "الله ينور! زرار زي أختها بالظبط.") : t.wrong[wrongs.indexOf(pick)];
+        var line = pick === t.right ? (i === 0 ? "صح! عينك حلوة." : i === 1 ? "برافو! {إنت كده صنايعي|إنتي كده صنايعية}." : "الله ينور! زرار زي أختها بالضبط.") : t.wrong[wrongs.indexOf(pick)];
         return C.say({ who: "shawky", name: "عم شوقي", t: line });
       });
       steps.push(function () { C.sfx("knock"); setTimeout(function () { C.sfx("knock"); }, 260); S.q["toy_" + t.id] = "fixed"; PL.save(); C.burst("twinkle", [80 + i * 18, 96], 8); return C.wait(700); });

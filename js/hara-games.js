@@ -9,6 +9,7 @@
    And the hara's own, played in the stories (no tickets: H.games.play(id, { noTickets: true })):
      ضربات جزاء     five kicks at Youssef in goal; the mark slides along the goal mouth, tap to shoot there
      طبلة المسحراتي  the beats fall onto the baza while Zeinhom calls; tap as each one lands
+     طبلة عم سلامة   the same beats in Sayed's tent, on Salama the drummer's tabla (Day 2's duel)
      رقصة الغوريلا   the gorilla does his moves; do them back in the same order (longer each round)
    H.games.play(id) pauses the map and resolves with { points, tickets } when you're done. */
 (function () {
@@ -38,7 +39,7 @@
     g2 = cvs.getContext("2d");
     howEl = el("p", "gm-how", box);
     resEl = el("div", "gm-res", box); resEl.hidden = true;
-    var x = el("button", "gm-x", box, "×"); x.type = "button"; x.setAttribute("aria-label", "اقفل اللعبة");
+    var x = el("button", "gm-x", box, "×"); x.type = "button"; x.setAttribute("aria-label", "قفل اللعبة");
     x.addEventListener("click", function (e) { e.stopPropagation(); if (cur) finish(true); });
     cvs.addEventListener("pointerdown", function (e) {
       e.preventDefault();
@@ -78,10 +79,14 @@
     g2.setTransform(1, 0, 0, 1, 0, 0); g2.imageSmoothingEnabled = false; g2.globalAlpha = 1;
     cur.game.draw(cur, P);
     cur.pops.forEach(function (p) { P.alpha(1 - p.t * p.t); P.text(p.t0, p.x, p.y, 7, p.c || "#FFE07A"); P.alpha(1); });
-    if (!cur.started) { P.alpha(0.55 + 0.45 * Math.sin(cur.T * 4)); P.text(fmt("{اضغط|اضغطي} عشان {تبدأ|تبدأي}"), 60, 144, 6.5, "#FFFFFF"); P.alpha(1); }
+    if (!cur.started) {
+      var sy = cur.game.startY || 144;
+      P.alpha(0.6); P.r(16, sy - 6, 88, 12, "#1A1030"); P.alpha(0.55 + 0.45 * Math.sin(cur.T * 4)); P.text(fmt("{اضغط|اضغطي} عشان {تبدأ|تبدأي}"), 60, sy, 6.5, "#FFFFFF"); P.alpha(1);
+    }
     hud();
     raf = requestAnimationFrame(frame);
   }
+  function count(n, one, two, few, many) { return n === 1 ? one + " واحدة" : n === 2 ? two : ar(n) + " " + (n >= 3 && n <= 10 ? few : many); }
   function finish(quit) {
     if (!cur || cur.over) return;
     cur.over = true;
@@ -90,8 +95,8 @@
     setTimeout(function () {
       resEl.textContent = ""; resEl.hidden = false;
       el("p", "gm-res-k", resEl, c.game.verdict ? c.game.verdict(c) : "خلصت!");
-      el("p", "gm-res-p", resEl, fmt("{جمعت|جمعتي} ") + ar(pts) + " نقطة");
-      if (!c.opts.noTickets) el("p", "gm-res-t", resEl, tk ? fmt("🎟️ {كسبت|كسبتي} ") + ar(tk) + " " + (tk > 10 || tk < 3 ? "تذكرة" : "تذاكر") : "المرة الجاية!");
+      el("p", "gm-res-p", resEl, pts ? fmt("{جمعت|جمعتي} ") + count(pts, "نقطة", "نقطتين", "نقط", "نقطة") : fmt("{ما جمعتش|ما جمعتيش} ولا نقطة… المرة الجاية!"));
+      if (!c.opts.noTickets) el("p", "gm-res-t", resEl, tk ? fmt("🎟️ {كسبت|كسبتي} ") + count(tk, "تذكرة", "تذكرتين", "تذاكر", "تذكرة") : "المرة الجاية!");
       var acts = el("div", "gm-res-acts", resEl);
       var again = el("button", "wl-btn", acts, fmt("{العب|العبي} تاني")); again.type = "button";
       var done = el("button", "wl-btn ghost", acts, "كفاية كده"); done.type = "button";
@@ -187,7 +192,7 @@
 
   // النيشان: ten pellets, a board of balloons, a wandering sight
   GAMES.shoot = {
-    title: "النيشان", how: "النيشان بيلف لوحده. {اضغط|اضغطي} لما يقف على بالونة. معاك عشر رصاصات… البالونة الذهبي بتلاتين!",
+    title: "النيشان", how: "النيشان بيلف لوحده. {اضغط|اضغطي} لما يقف على بالونة. {معاك|معاكي} عشر رصاصات… البالونة الذهبي بتلاتين!",
     init: function (c) {
       c.shots = 10; c.bal = [];
       var cols = ["#E8503F", "#4F97E8", "#4CBF73", "#F2C14A", "#B86BE0", "#FF8F3F"];
@@ -321,12 +326,12 @@
       var sw = c.puck && c.puck.t < 0.2 ? 1 : 0;
       P.r(20, 96 + sw * 22, 4, 34 - sw * 22, "#8A5A3A"); P.r(12, 90 + sw * 22, 20, 9, "#6A6E74"); P.r(12, 90 + sw * 22, 20, 2, "#9A9EA4");
     },
-    verdict: function (c) { return c.best > 0.95 ? "الجرس رن! أقوى واحد في الحارة!" : c.best > 0.8 ? "قربت من الجرس!" : "الشاكوش تقيل… {جرّب|جرّبي} تاني."; }
+    verdict: function (c) { return c.best > 0.95 ? "الجرس رن! {أقوى واحد|أقوى واحدة} في الحارة!" : c.best > 0.8 ? "{قربت|قربتي} من الجرس!" : "الشاكوش تقيل… {جرّب|جرّبي} تاني."; }
   };
 
   // المرجيحة: the boat swing; push when it passes the bottom; the higher you go, the more points
   GAMES.swing = {
-    title: "المرجيحة", how: "{اضغط|اضغطي} لما المركب يعدّي من تحت خالص عشان {تزقّه|تزقّيه}. كل ما تعلى… النقط تزيد!",
+    title: "المرجيحة", how: "{اضغط|اضغطي} لما المركب يعدّي من تحت خالص عشان {تزقّه|تزقّيه}. كل ما {تعلى|تعلي}… النقط تزيد!",
     init: function (c) { c.amp = 0.25; c.ph = 0; c.time = 18; c.best = 0; c.push = 0; },
     left: function (c) { return "⏱ " + ar(Math.ceil(Math.max(0, c.time))); },
     step: function (c, dt) {
@@ -367,7 +372,7 @@
   // ضربات جزاء: Youssef in goal in the kids' lot, at asr. The mark slides about the goal mouth; tap to shoot at it.
   // He throws himself one way: sometimes he reads you, mostly he guesses. The corners are the hardest to reach.
   GAMES.penalty = {
-    title: "ضربات جزاء", how: "العلامة بتتحرك جوّه الجون. {اضغط|اضغطي} عشان {تشوط|تشوطي} عندها. يوسف هيرمي نفسه… خمس شوطات!",
+    startY: 100, title: "ضربات جزاء", how: "العلامة بتتحرك جوّه الجون. {اضغط|اضغطي} عشان {تشوط|تشوطي} عندها. يوسف هيرمي نفسه… خمس شوطات!",
     init: function (c) { c.kicks = 5; c.goals = 0; c.ball = null; c.keeper = { x: 60, to: 60, dive: 0 }; c.wait = 0; c.cheer = 0; },
     left: function (c) { return "شوطات: " + ar(c.kicks); },
     aim: function (c) { var t = c.T; return [60 + Math.sin(t * 1.6) * 36, 46 + Math.sin(t * 2.5 + 1) * 11]; },
@@ -437,8 +442,17 @@
 
   // طبلة المسحراتي: at Nemat's lit window. The beats fall onto the baza in the musaharati's rhythm (dum . tak tak dum
   // . tak .), Zeinhom's call underneath; tap as each one lands on the skin.
+  function beats(c, P) { // the track, and the beats coming down it
+    P.alpha(0.18); P.r(52, 8, 16, 96, "#FFE7A0"); P.alpha(1);
+    c.notes.forEach(function (n) {
+      if (n.hit) return;
+      var dt = n.at - c.t; if (dt > 1.4 || dt < -0.2) return;
+      var y = 104 - dt / 1.4 * 94, s = n.k === "dum" ? 9 : 6;
+      P.el(60 - s / 2, y - s / 2, s, s, n.k === "dum" ? "#C8743A" : "#F2C14A"); P.el(60 - s / 2 + 2, y - s / 2 + 1, s - 4, s - 4, n.k === "dum" ? "#E8A060" : "#FFE7A0");
+    });
+  }
   GAMES.drum = {
-    title: "طبلة المسحراتي", how: "عم زينهم بينادي، {وإنت|وإنتي} على الطبلة. {اضغط|اضغطي} لما الدقة توصل للطبلة!",
+    startY: 72, title: "طبلة المسحراتي", how: "عم زينهم بينادي، {وإنت|وإنتي} على الطبلة. {اضغط|اضغطي} لما الدقة توصل للطبلة!",
     init: function (c) {
       var E = 0.34, bar = [0, 2, 3, 4, 6];
       c.E = E; c.t = -1.6; c.notes = []; c.hitT = 0;
@@ -448,7 +462,7 @@
     left: function (c) { return "دقّات: " + ar(c.notes.filter(function (n) { return !n.hit; }).length); },
     step: function (c, dt) {
       c.t += dt; if (c.hitT > 0) c.hitT -= dt;
-      c.notes.forEach(function (n) { if (!n.hit && c.t - n.at > 0.2) { n.hit = -1; pop(c, 60, 92, "فاتت", "#9ACCF4"); } });
+      c.notes.forEach(function (n) { if (!n.hit && c.t - n.at > 0.2) { n.hit = -1; c.pops.length = 0; pop(c, 60, 92, "فاتت", "#9ACCF4"); } });
       if (c.t > c.end) finish();
     },
     tap: function (c) {
@@ -457,7 +471,7 @@
       if (best && bd < 0.17) {
         best.hit = 1; c.points += bd < 0.08 ? 10 : 5; c.hitT = 0.15;
         if (au && au.baza) au.baza(0.9, best.k);
-        pop(c, 60, 90, bd < 0.08 ? "مظبوط!" : "حلو", bd < 0.08 ? "#FFE07A" : "#FFFFFF");
+        c.pops.length = 0; pop(c, 60, 90, bd < 0.08 ? "مضبوط!" : "حلو", bd < 0.08 ? "#FFE07A" : "#FFFFFF");
       } else if (au && au.baza) au.baza(0.4, "tak");
     },
     draw: function (c, P) {
@@ -469,14 +483,7 @@
       P.r(20, 46, 5, 6, "#5A4A58"); P.r(21, 43, 3, 3, "#5A4A58"); // her, at the bars
       P.r(84, 44, 14, 12, "#2A2434"); P.r(84, 44, 14, 1, "#4E4866");
       for (var z = 0; z < GW; z += 6) { var zy = 32 + Math.round(Math.sin(z / GW * Math.PI) * 4); P.r(z, zy, 6, 1, "#5A4A40"); P.r(z + 2, zy + 1, 2, 2, ["#E8503F", "#F2C14A", "#4F97C8", "#6EBE58"][(z / 6) % 4]); }
-      // the track, and the beats coming down it
-      P.alpha(0.18); P.r(52, 8, 16, 96, "#FFE7A0"); P.alpha(1);
-      c.notes.forEach(function (n) {
-        if (n.hit) return;
-        var dt = n.at - c.t; if (dt > 1.4 || dt < -0.2) return;
-        var y = 104 - dt / 1.4 * 94, s = n.k === "dum" ? 9 : 6;
-        P.el(60 - s / 2, y - s / 2, s, s, n.k === "dum" ? "#C8743A" : "#F2C14A"); P.el(60 - s / 2 + 2, y - s / 2 + 1, s - 4, s - 4, n.k === "dum" ? "#E8A060" : "#FFE7A0");
-      });
+      beats(c, P);
       // the baza: a copper kettle with a goatskin head, the stick
       var hit = c.hitT > 0;
       P.el(36, 108, 48, 24, "#8A4A24"); P.el(37, 100, 46, 16, "#C8743A"); P.el(40, 101, 40, 12, hit ? "#FFF6E0" : "#F4EAD0"); P.el(44, 103, 32, 8, hit ? "#FFFFFF" : "#E8DCC0");
@@ -486,7 +493,36 @@
       var bar = Math.floor(Math.max(0, c.t) / (8 * c.E)), words = ["اصحى يا نايم…", "وحّد الدايم…", "رمضان كريم!"];
       P.text(words[Math.min(2, Math.floor(bar / 2))], 60, 141, 7.5, "#FFE7A0");
     },
-    verdict: function (c) { var k = c.points / c.max; return k >= 0.8 ? fmt("{مسحراتي أصيل|مسحراتية أصيلة}!") : k >= 0.5 ? "إيدك ماشية مع الطبلة!" : "الطبلة لسه بتتعرّف عليك."; }
+    verdict: function (c) { var k = c.points / c.max; return k >= 0.8 ? fmt("{مسحراتي أصيل|مسحراتية أصيلة}!") : k >= 0.5 ? "إيدك ماشية مع الطبلة!" : "الطبلة لسه بتتعرّف {عليك|عليكي}."; }
+  };
+
+  // طبلة عم سلامة: in Sayed's tent, a round against Salama the drummer: his rhythm comes down, you play it on his tabla
+  GAMES.tabla = {
+    startY: 40, title: "طبلة عم سلامة", how: "عم سلامة بيدق الإيقاع، {وإنت|وإنتي} {ترد|تردي} عليه. {اضغط|اضغطي} لما الدقة توصل للطبلة!",
+    init: function (c) { GAMES.drum.init(c); }, left: function (c) { return GAMES.drum.left(c); },
+    step: function (c, dt) { GAMES.drum.step(c, dt); }, tap: function (c) { GAMES.drum.tap(c); },
+    draw: function (c, P) {
+      tentBack(P, "#C8343A", "#1F7A54"); bulbs(P, c.T, 4);
+      // Salama on his stool at the side: white galabeya and cap, a moustache, his own tabla under his arm, skin to the beat, his hand going
+      var sb = Math.round(Math.sin(c.T * 9));
+      P.r(92, 70, 18, 26, "#F2EEE4"); P.r(95, 58, 12, 12, "#8A5A3A"); P.r(95, 55, 12, 4, "#F2EEE4");
+      P.r(97, 63, 2, 1, "#2A1A1C"); P.r(103, 63, 2, 1, "#2A1A1C"); P.r(98, 66, 6, 1, "#3A2418");
+      P.r(90, 96, 22, 3, "#6A4430");
+      for (var i = 0; i < 15; i++) { var h = i < 9 ? 12 - i * 0.7 : 5.7 + (i - 9) * 0.9; P.r(84 + i, Math.round(84 - h / 2), 1, Math.round(h), i % 6 < 2 ? "#3E78C2" : i % 6 < 4 ? "#F0DCA8" : "#C8A050"); }
+      P.el(81, 78, 5, 12, "#F4EAD0"); P.r(79, 75 + sb * 2, 5, 4, "#8A5A3A");
+      beats(c, P);
+      // the tabla: a goblet of brass and mother-of-pearl, the skin on top
+      var hit = c.hitT > 0;
+      for (var y = 106; y < 136; y++) {
+        var w = y < 126 ? 17 - (y - 106) * 0.55 : 6 + (y - 126) * 0.9;
+        P.r(60 - w, y, w * 2, 1, y % 6 < 2 ? "#3E78C2" : y % 6 < 4 ? "#F0DCA8" : "#C8A050");
+      }
+      P.el(42, 99, 36, 11, "#8A6A30"); P.el(43, 100, 34, 9, hit ? "#FFFFFF" : "#F4EAD0"); P.el(48, 102, 24, 5, hit ? "#FFFFFF" : "#E8DCC0");
+      if (hit) { P.alpha(c.hitT / 0.15); P.el(32, 94, 56, 22, "rgba(255,231,160,0.35)"); P.alpha(1); }
+      var bar = Math.floor(Math.max(0, c.t) / (8 * c.E)), words = ["دم… تك تك…", "تك… دم…", "الله الله!"];
+      P.text(words[Math.min(2, Math.floor(bar / 2))], 60, 143, 7.5, "#FFE7A0");
+    },
+    verdict: function (c) { var k = c.points / c.max; return k >= 0.8 ? "عم سلامة رفع إيده: «الله!»" : k >= 0.5 ? "إيدك ماشية مع الإيقاع!" : "الطبلة لسه بتتعرّف {عليك|عليكي}."; }
   };
 
   // رقصة الغوريلا: in the tent. He does his moves, one at a time; you do them back in the same order. Every round he
@@ -494,7 +530,7 @@
   var MOVES = [{ k: "up", t: "إيدين فوق", c: "#E0A830", fx: "ding" }, { k: "clap", t: "سقفة", c: "#C8443A", fx: "clap" }, { k: "spin", t: "لفّة", c: "#3E78C2", fx: "whoosh" }, { k: "stomp", t: "دبدبة", c: "#3F8C5C", fx: "thud" }];
   function padAt(gx, gy) { if (gy < 100) return -1; return (gy < 124 ? 0 : 2) + (gx < 60 ? 0 : 1); }
   GAMES.dance = {
-    title: "رقصة الغوريلا", how: "الغوريلا هيعمل حركات. {اتفرج|اتفرجي} كويس، وبعدين {اعملها|اعمليها} زيه بنفس الترتيب!",
+    startY: 91, title: "رقصة الغوريلا", how: "الغوريلا هيعمل حركات. {اتفرج|اتفرجي} كويس، وبعدين {اعملها|اعمليها} زيه بنفس الترتيب!",
     init: function (c) { c.wins = 0; c.hearts = 3; c.seq = []; c.mode = "wait"; c.t = 0.6; c.i = 0; c.pose = null; c.poseT = 0; c.flash = -1; c.laugh = 0; c.retry = false; },
     left: function (c) { var s = ""; for (var i = 0; i < c.hearts; i++) s += "♥"; return s || "…"; },
     step: function (c, dt) {
@@ -546,7 +582,7 @@
       });
       if (c.mode === "show") { P.alpha(0.6); P.text(fmt("{اتفرج|اتفرجي}…"), 60, 16, 6, "#FFFFFF"); P.alpha(1); }
     },
-    verdict: function (c) { return c.wins >= 5 && c.hearts === 3 ? "الغوريلا انحنالك… الخيمة كلها بتسقّف!" : c.wins >= 3 ? "رقص ولا أحلى! الغوريلا عايز ياخدك معاه." : "الغوريلا بيضحك… بس مبسوط إنك رقصت معاه."; }
+    verdict: function (c) { return c.wins >= 5 && c.hearts === 3 ? "الغوريلا انحنالك… الخيمة كلها بتسقّف!" : c.wins >= 3 ? "رقص ولا أحلى! الغوريلا عايز ياخدك معاه." : "الغوريلا بيضحك… بس مبسوط إنك {رقصت|رقصتي} معاه."; }
   };
 
   // the words of a game follow who you are (him or her), the hara's own games included

@@ -441,7 +441,7 @@
     open: function (day, f, t) { return cinemaOpen(day) && t === "night"; },
     shut: function (day, t) {
       if (cinemaOpen(day) && t === "suhoor") return "العرض خلص. عم مرسي قافل البوابة وبيصفّر، وشايل علب الفيلم تحت باطه زي العيال.";
-      if (!cinemaOpen(day)) return "سينما النصر. مقفولة من سنة ٢٠٠٢. على الباب ورقة جديدة: «افتتاح ليلة ٢٢ رمضان · عرض خاص لأهل الحارة». " + soon(day, OPEN.cinema) + " مين اللي هيفتحها؟";
+      if (!cinemaOpen(day)) return "سينما النصر. مقفولة من سنة ١٩٩٩. على الباب ورقة جديدة: «افتتاح ليلة ٢٢ رمضان · عرض خاص لأهل الحارة». " + soon(day, OPEN.cinema) + " مين اللي هيفتحها؟";
       return "العرض بعد التراويح. عم مرسي جوّه بيمسح العدسة للمرة العاشرة.";
     } };
   // the pigeon tower: Nemat has to see the key first
